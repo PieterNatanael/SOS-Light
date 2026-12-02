@@ -9,8 +9,6 @@
 /* Begin PBXBuildFile section */
 		215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459212CFB0E1600EA3D58 /* CompassView.swift */; };
 		215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459232CFB11A400EA3D58 /* MainAppView.swift */; };
-		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
-		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
 		2179895D2C17F4460036040C /* SOS_LightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895C2C17F4460036040C /* SOS_LightApp.swift */; };
 		2179895F2C17F4460036040C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895E2C17F4460036040C /* ContentView.swift */; };
 		217989612C17F4480036040C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 217989602C17F4480036040C /* Assets.xcassets */; };
@@ -24,34 +22,34 @@
 		21F44C512DD0000000FC8F19 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SettingsView.swift */; };
 		21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C522DD0000100FC8F19 /* SOSViewModel.swift */; };
 		21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C542DD0000200FC8F19 /* SOSSignalService.swift */; };
-		21F44C992DD2000000FC8F19 /* SOSIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C982DD2000000FC8F19 /* SOSIntents.swift */; };
-		21F44C9B2DD2000000FC8F19 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21F44C9A2DD2000000FC8F19 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
-		21F44C972DD2000000FC8F19 /* SOSToneGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */; };
-		21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */; };
-		21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C922DD2000000FC8F19 /* LocationMessageService.swift */; };
-		21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C942DD2000000FC8F19 /* SendLocationView.swift */; };
-		21F44CA12DD2000000FC8F19 /* SignalReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */; };
-		21F44CA32DD2000000FC8F19 /* EmergencyCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA22DD2000000FC8F19 /* EmergencyCallView.swift */; };
-		21F44CA52DD2000000FC8F19 /* TellRescuersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA42DD2000000FC8F19 /* TellRescuersView.swift */; };
-		21F44CA72DD2000000FC8F19 /* ResponderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */; };
-		21F44CA92DD2000000FC8F19 /* SurvivalGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */; };
-		21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */; };
 		21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6A2DD1001000FC8F19 /* LocationManager.swift */; };
 		21F44C6D2DD1001100FC8F19 /* CompassMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */; };
 		21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */; };
 		21F44C712DD1001300FC8F19 /* AngerEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C702DD1001300FC8F19 /* AngerEntry.swift */; };
 		21F44C732DD1001400FC8F19 /* DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C722DD1001400FC8F19 /* DataStore.swift */; };
 		21F44C772DD1001600FC8F19 /* SOSRelaxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C762DD1001600FC8F19 /* SOSRelaxView.swift */; };
+		21F44C792DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C782DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift */; };
+		21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */; };
+		21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C922DD2000000FC8F19 /* LocationMessageService.swift */; };
+		21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C942DD2000000FC8F19 /* SendLocationView.swift */; };
+		21F44C972DD2000000FC8F19 /* SOSToneGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */; };
+		21F44C992DD2000000FC8F19 /* SOSIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C982DD2000000FC8F19 /* SOSIntents.swift */; };
+		21F44C9B2DD2000000FC8F19 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21F44C9A2DD2000000FC8F19 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		21F44C9D2DD2000000FC8F19 /* CalmContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C9C2DD2000000FC8F19 /* CalmContent.swift */; };
 		21F44C9F2DD2000000FC8F19 /* BreathingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C9E2DD2000000FC8F19 /* BreathingView.swift */; };
-		21F44C792DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C782DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift */; };
+		21F44CA12DD2000000FC8F19 /* SignalReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */; };
+		21F44CA32DD2000000FC8F19 /* EmergencyCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA22DD2000000FC8F19 /* EmergencyCallView.swift */; };
+		21F44CA52DD2000000FC8F19 /* TellRescuersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA42DD2000000FC8F19 /* TellRescuersView.swift */; };
+		21F44CA72DD2000000FC8F19 /* ResponderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */; };
+		21F44CA92DD2000000FC8F19 /* SurvivalGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */; };
+		21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */; };
+		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
+		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		215459212CFB0E1600EA3D58 /* CompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassView.swift; sourceTree = "<group>"; };
 		215459232CFB11A400EA3D58 /* MainAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppView.swift; sourceTree = "<group>"; };
-		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
 		217989592C17F4460036040C /* SOS Light.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SOS Light.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		2179895C2C17F4460036040C /* SOS_LightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOS_LightApp.swift; sourceTree = "<group>"; };
 		2179895E2C17F4460036040C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -66,27 +64,29 @@
 		21F44C502DD0000000FC8F19 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		21F44C522DD0000100FC8F19 /* SOSViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModel.swift; sourceTree = "<group>"; };
 		21F44C542DD0000200FC8F19 /* SOSSignalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSSignalService.swift; sourceTree = "<group>"; };
-		21F44C982DD2000000FC8F19 /* SOSIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSIntents.swift; sourceTree = "<group>"; };
-		21F44C9A2DD2000000FC8F19 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
-		21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSToneGenerator.swift; sourceTree = "<group>"; };
-		21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyContactsStore.swift; sourceTree = "<group>"; };
-		21F44C922DD2000000FC8F19 /* LocationMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageService.swift; sourceTree = "<group>"; };
-		21F44C942DD2000000FC8F19 /* SendLocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendLocationView.swift; sourceTree = "<group>"; };
-		21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalReminderService.swift; sourceTree = "<group>"; };
-		21F44CA22DD2000000FC8F19 /* EmergencyCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyCallView.swift; sourceTree = "<group>"; };
-		21F44CA42DD2000000FC8F19 /* TellRescuersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TellRescuersView.swift; sourceTree = "<group>"; };
-		21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponderCardView.swift; sourceTree = "<group>"; };
-		21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGuideView.swift; sourceTree = "<group>"; };
-		21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
 		21F44C6A2DD1001000FC8F19 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
 		21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassMarkView.swift; sourceTree = "<group>"; };
 		21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationHandler.swift; sourceTree = "<group>"; };
 		21F44C702DD1001300FC8F19 /* AngerEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngerEntry.swift; sourceTree = "<group>"; };
 		21F44C722DD1001400FC8F19 /* DataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataStore.swift; sourceTree = "<group>"; };
 		21F44C762DD1001600FC8F19 /* SOSRelaxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSRelaxView.swift; sourceTree = "<group>"; };
+		21F44C782DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSRelaxSubscriptionView.swift; sourceTree = "<group>"; };
+		21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyContactsStore.swift; sourceTree = "<group>"; };
+		21F44C922DD2000000FC8F19 /* LocationMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageService.swift; sourceTree = "<group>"; };
+		21F44C942DD2000000FC8F19 /* SendLocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendLocationView.swift; sourceTree = "<group>"; };
+		21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSToneGenerator.swift; sourceTree = "<group>"; };
+		21F44C982DD2000000FC8F19 /* SOSIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSIntents.swift; sourceTree = "<group>"; };
+		21F44C9A2DD2000000FC8F19 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		21F44C9C2DD2000000FC8F19 /* CalmContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalmContent.swift; sourceTree = "<group>"; };
 		21F44C9E2DD2000000FC8F19 /* BreathingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreathingView.swift; sourceTree = "<group>"; };
-		21F44C782DD1001700FC8F19 /* SOSRelaxSubscriptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSRelaxSubscriptionView.swift; sourceTree = "<group>"; };
+		21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalReminderService.swift; sourceTree = "<group>"; };
+		21F44CA22DD2000000FC8F19 /* EmergencyCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyCallView.swift; sourceTree = "<group>"; };
+		21F44CA42DD2000000FC8F19 /* TellRescuersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TellRescuersView.swift; sourceTree = "<group>"; };
+		21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponderCardView.swift; sourceTree = "<group>"; };
+		21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGuideView.swift; sourceTree = "<group>"; };
+		21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
+		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -494,11 +494,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES = "AppIcon-Midnight AppIcon-Ocean AppIcon-Forest AppIcon-Twilight";
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2.5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -515,7 +515,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.5;
+				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -528,11 +528,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES = "AppIcon-Midnight AppIcon-Ocean AppIcon-Forest AppIcon-Twilight";
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2.5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -549,7 +549,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.5;
+				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

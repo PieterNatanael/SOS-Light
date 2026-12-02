@@ -205,6 +205,13 @@ struct SOSRelaxSubscriptionView: View {
                         Spacer()
                         Text("\(yearly.displayPrice) / year").font(.headline).foregroundColor(theme.accent)
                     }
+                    if store.hasTipped && !store.isSubscribed {
+                        // Be upfront: a tip already unlocked every extra.
+                        Label("You already have all Supporter extras. The yearly option is simply ongoing support.", systemImage: "info.circle")
+                            .font(.footnote)
+                            .foregroundColor(theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Button(action: { Task { await store.purchase(yearly) } }) {
                         Text(store.isSubscribed ? "You're subscribed" : "Become a Yearly Supporter")
                     }
