@@ -147,8 +147,9 @@ struct DiaryView: View {
     }
 
     private func saveEntry() {
-        guard !newText.isEmpty else { return }
-        let newEntry = AngerEntry(date: Date(), text: newText, angerLevel: selectedAngerLevel)
+        let trimmed = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let newEntry = AngerEntry(date: Date(), text: trimmed, angerLevel: selectedAngerLevel)
         dataStore.entries.append(newEntry)
         newText = ""
     }
@@ -157,12 +158,14 @@ struct DiaryView: View {
         dataStore.entries.remove(atOffsets: offsets)
     }
 
-    private var dateFormatter: DateFormatter {
+    private static let entryDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
         return formatter
-    }
+    }()
+
+    private var dateFormatter: DateFormatter { Self.entryDateFormatter }
 }
 
 struct DiaryView_Previews: PreviewProvider {

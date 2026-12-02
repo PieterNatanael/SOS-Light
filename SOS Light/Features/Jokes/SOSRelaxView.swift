@@ -8,7 +8,7 @@ struct SOSRelaxView: View {
     @State private var showingSheet = false
     @State private var showUpgradeAlert = false
 
-    @StateObject private var subscriptionManager = SubscriptionManager.shared
+    @ObservedObject private var subscriptionManager = SubscriptionManager.shared
 
     @State private var jokeCardViewportHeight: CGFloat = 0
     @State private var jokeCardContentHeight: CGFloat = 0
@@ -191,14 +191,18 @@ struct SOSRelaxView: View {
 
     private func fetchJokeIfAllowed() async {
         if subscriptionManager.isSubscribed || canFetchJoke() {
-            incrementJokeCount()
-            await fetchJoke()
+            // Only spend a daily joke when one actually arrives — a network
+            // failure shouldn't eat into the free 3-per-day allowance.
+            if await fetchJoke() {
+                incrementJokeCount()
+            }
         } else {
             showUpgradeAlert = true
         }
     }
 
-    private func fetchJoke() async {
+    @discardableResult
+    private func fetchJoke() async -> Bool {
         joke = nil
         showPunchline = false
         isLoading = true
@@ -207,18 +211,21 @@ struct SOSRelaxView: View {
         guard let url = URL(string: "https://official-joke-api.appspot.com/random_joke") else {
             errorMessage = "Invalid joke URL."
             isLoading = false
-            return
+            return false
         }
 
+        var succeeded = false
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             let decoded = try JSONDecoder().decode(Joke.self, from: data)
             joke = decoded
+            succeeded = true
         } catch {
             errorMessage = "Failed to fetch joke: \(error.localizedDescription)"
         }
 
         isLoading = false
+        return succeeded
     }
 
     private func canFetchJoke() -> Bool {

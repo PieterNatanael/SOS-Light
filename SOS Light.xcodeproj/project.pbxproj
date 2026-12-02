@@ -17,7 +17,6 @@
 		21AE6EF62DC0B93000026837 /* DirectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AE6EF52DC0B93000026837 /* DirectionView.swift */; };
 		21AE6EFA2DC1F4FC00026837 /* Joke.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AE6EF92DC1F4FC00026837 /* Joke.swift */; };
 		21AE6EFD2DC332C500026837 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21AE6EFC2DC332C500026837 /* StoreKit.framework */; };
-		21AE6EFF2DC332F200026837 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AE6EFE2DC332F200026837 /* StoreManager.swift */; };
 		21B448542CFD4D2D00FDC970 /* DiaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21B448532CFD4D2700FDC970 /* DiaryView.swift */; };
 		21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C4E2DC863A300FC8F19 /* SubscriptionManager.swift */; };
 		21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */; };
@@ -45,7 +44,6 @@
 		21AE6EF52DC0B93000026837 /* DirectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionView.swift; sourceTree = "<group>"; };
 		21AE6EF92DC1F4FC00026837 /* Joke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Joke.swift; sourceTree = "<group>"; };
 		21AE6EFC2DC332C500026837 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
-		21AE6EFE2DC332F200026837 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		21B448532CFD4D2700FDC970 /* DiaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryView.swift; sourceTree = "<group>"; };
 		21F44C4E2DC863A300FC8F19 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
 		21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSInfoSheetView.swift; sourceTree = "<group>"; };
@@ -210,7 +208,6 @@
 		21F44C692DD1000000FC8F19 /* Store */ = {
 			isa = PBXGroup;
 			children = (
-				21AE6EFE2DC332F200026837 /* StoreManager.swift */,
 				21F44C4E2DC863A300FC8F19 /* SubscriptionManager.swift */,
 			);
 			path = Store;
@@ -296,7 +293,6 @@
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,
 				215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */,
 				21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */,
-				21AE6EFF2DC332F200026837 /* StoreManager.swift in Sources */,
 				21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */,
 				21F44C6D2DD1001100FC8F19 /* CompassMarkView.swift in Sources */,
 				21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */,
@@ -445,8 +441,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SOS Light/Info.plist";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "SOS Light needs access to your location to provide location functionality";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light needs access to your location to provide compass functionality";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to show your coordinates and place name on the compass, and to record a trail on the map that guides you back to where you started.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -477,8 +473,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SOS Light/Info.plist";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "SOS Light needs access to your location to provide location functionality";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light needs access to your location to provide compass functionality";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to show your coordinates and place name on the compass, and to record a trail on the map that guides you back to where you started.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

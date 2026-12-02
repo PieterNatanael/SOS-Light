@@ -204,14 +204,3 @@ struct SOSRelaxSubscriptionView: View {
         }
     }
 }
-
-func priceText(from priceString: String) -> String {
-    let symbol = priceString.trimmingCharacters(in: .whitespaces).prefix { !$0.isNumber && $0 != "." }
-    let numberString = priceString.replacingOccurrences(of: "[^0-9.]", with: "", options: .regularExpression)
-
-    if let value = Double(numberString) {
-        return "\(symbol)\(String(format: "%.2f", value * 8))"
-    }
-
-    return "Invalid Price"
-}

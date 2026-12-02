@@ -11,6 +11,9 @@ import UIKit
 
 struct MainAppView: View {
     @State private var selectedTab = 0
+    // Owned here so it's created once — building DataStore() inline in body
+    // re-created it (and re-read UserDefaults) on every tab switch.
+    @StateObject private var diaryStore = DataStore()
     
     init() {
         let appearance = UITabBarAppearance()
@@ -44,7 +47,7 @@ struct MainAppView: View {
                 }
                 .tag(1)
             
-            DiaryView(dataStore: DataStore())
+            DiaryView(dataStore: diaryStore)
                 .tabItem {
                     Image(systemName: "square.and.pencil")
                     Text("Diary")
