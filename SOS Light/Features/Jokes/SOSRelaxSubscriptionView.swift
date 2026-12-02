@@ -3,7 +3,6 @@ import StoreKit
 
 struct SOSRelaxSubscriptionView: View {
     @Binding var isPresented: Bool
-    @Binding var showingLegalInfo: Bool
 
     @StateObject private var subscriptionManager = SubscriptionManager.shared
 
@@ -123,8 +122,18 @@ struct SOSRelaxSubscriptionView: View {
                     .cornerRadius(12)
                     .disabled(subscriptionManager.isLoading)
 
-                    Button("Privacy Policy & Terms of Use") {
-                        showingLegalInfo = true
+                    HStack(spacing: 16) {
+                        Button("Privacy Policy") {
+                            if let url = URL(string: "https://gogoodmood.com/apps/en/sos-light/privacy/") {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+
+                        Button("Terms of Use") {
+                            if let url = URL(string: "https://gogoodmood.com/apps/en/sos-light/terms/") {
+                                UIApplication.shared.open(url)
+                            }
+                        }
                     }
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.9))
@@ -136,6 +145,44 @@ struct SOSRelaxSubscriptionView: View {
                     }
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.9))
+
+                    VStack(spacing: 8) {
+                        Text("Also from us")
+                            .font(.footnote)
+                            .foregroundColor(.white.opacity(0.6))
+
+                        Button(action: {
+                            if let url = URL(string: "https://apps.apple.com/id/app/low-battery-camera/id6496689003") {
+                                UIApplication.shared.open(url)
+                            }
+                        }) {
+                            Text("LBC - Low Battery Camera ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.white.opacity(0.85))
+
+                        Button(action: {
+                            if let url = URL(string: "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12") {
+                                UIApplication.shared.open(url)
+                            }
+                        }) {
+                            Text("Goodmood Screen Companion ") + Text("(macOS)").foregroundColor(.white.opacity(0.55))
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.white.opacity(0.85))
+
+                        Button(action: {
+                            if let url = URL(string: "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613") {
+                                UIApplication.shared.open(url)
+                            }
+                        }) {
+                            Text("LBVR - Low Battery Voice Recorder ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.white.opacity(0.85))
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
 
                     Button("Close") {
                         isPresented = false
@@ -154,9 +201,6 @@ struct SOSRelaxSubscriptionView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical)
             }
-        }
-        .sheet(isPresented: $showingLegalInfo) {
-            SOSRelaxLegalInfoView(isPresented: $showingLegalInfo)
         }
     }
 }

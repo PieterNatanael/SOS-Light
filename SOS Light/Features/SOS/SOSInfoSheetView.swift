@@ -48,16 +48,16 @@ struct ShowAdsAndAppFunctionalityView: View {
                     .cornerRadius(12)
 
                     HStack {
-                        Text("Apps for You")
+                        Text("Also From Us")
                             .font(.title3.bold())
                             .foregroundColor(.white)
                         Spacer()
                     }
 
                     VStack(spacing: 8) {
-                        AppCardView(imageName: "timetell", appName: "TimeTell", appDescription: "Tells the time every 30 seconds — for mindfulness, timeboxing, ADHD focus, workouts, and more", appURL: "https://apps.apple.com/app/time-tell/id6479016269")
-                        AppCardView(imageName: "SingLoop", appName: "Sing LOOP", appDescription: "Sing Loop lets you record your voice and play it back in a loop—great for practicing, layering, and enjoying your own voice. Sing, experiment with melodies, and get creative.", appURL: "https://apps.apple.com/id/app/sing-l00p/id6480459464")
-                        AppCardView(imageName: "iprogram", appName: "iProgramMe", appDescription: "Custom affirmations.", appURL: "https://apps.apple.com/id/app/iprogramme/id6470770935")
+                        AppCardView(systemImage: "battery.25", appName: "LBC - Low Battery Camera", appURL: "https://apps.apple.com/id/app/low-battery-camera/id6496689003")
+                        AppCardView(systemImage: "desktopcomputer", appName: "Goodmood Screen Companion", appURL: "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12")
+                        AppCardView(systemImage: "waveform", appName: "LBVR - Low Battery Voice Recorder", appURL: "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613")
                     }
                     .padding()
                     .background(Color.white.opacity(0.06))
@@ -121,27 +121,22 @@ struct ShowAdsAndAppFunctionalityView: View {
 }
 
 struct AppCardView: View {
-    let imageName: String
+    let systemImage: String
     let appName: String
-    let appDescription: String
     let appURL: String
-    
+
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                Image(imageName)
-                    .resizable()
+                Image(systemName: systemImage)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundColor(.white)
                     .frame(width: 50, height: 50)
+                    .background(Color.white.opacity(0.1))
                     .cornerRadius(10)
-                    .shadow(color: .black.opacity(0.35), radius: 5)
-                VStack(alignment: .leading) {
-                    Text(appName)
-                        .font(.headline.bold())
-                        .foregroundColor(.white)
-                    Text(appDescription)
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.82))
-                }
+                Text(appName)
+                    .font(.headline.bold())
+                    .foregroundColor(.white)
                 Spacer()
             }
             .onTapGesture {

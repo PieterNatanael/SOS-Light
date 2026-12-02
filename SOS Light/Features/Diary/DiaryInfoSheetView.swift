@@ -23,16 +23,16 @@ struct DiaryInfoSheetView: View {
                     }
 
                     HStack {
-                        Text("Apps")
+                        Text("Also From Us")
                             .font(.title3.bold())
                             .foregroundColor(.white)
                         Spacer()
                     }
 
                     VStack(spacing: 8) {
-                        DiaryPromoCardView(imageName: "takemedication", appName: "Take Medication", appDescription: "Just press any of the 24 buttons.It's easy, quick, and ensures you never miss a dose!and with a built in medication tracker", appURL: "https://apps.apple.com/id/app/take-medication/id6736924598")
-                        DiaryPromoCardView(imageName: "BST", appName: "Blink Screen Time", appDescription: "Using screens can reduce your blink rate to just 6 blinks per minute, leading to dry eyes and eye strain. Our app helps you maintain a healthy blink rate to prevent these issues and keep your eyes comfortable.", appURL: "https://apps.apple.com/id/app/blink-screen-time/id6587551095")
-                        DiaryPromoCardView(imageName: "insomnia", appName: "Insomnia Sheep", appDescription: "Made to calm your mind and help you relax before sleep. Includes sleep hypnosis and a sleep tracker to support better rest.", appURL: "https://apps.apple.com/id/app/insomnia-sheep/id6479727431")
+                        DiaryPromoCardView(systemImage: "battery.25", appName: "LBC - Low Battery Camera", appURL: "https://apps.apple.com/id/app/low-battery-camera/id6496689003")
+                        DiaryPromoCardView(systemImage: "desktopcomputer", appName: "Goodmood Screen Companion", appURL: "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12")
+                        DiaryPromoCardView(systemImage: "waveform", appName: "LBVR - Low Battery Voice Recorder", appURL: "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613")
                     }
                     .padding()
                     .background(Color.white.opacity(0.06))
@@ -118,27 +118,21 @@ struct DiaryInfoSheetView: View {
 }
 
 struct DiaryPromoCardView: View {
-    let imageName: String
+    let systemImage: String
     let appName: String
-    let appDescription: String
     let appURL: String
 
     var body: some View {
         HStack {
-            Image(imageName)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
+            Image(systemName: systemImage)
+                .font(.system(size: 26, weight: .medium))
+                .foregroundColor(.white)
                 .frame(width: 70, height: 70)
+                .background(Color.white.opacity(0.1))
                 .cornerRadius(8)
-                .clipped()
-            VStack(alignment: .leading) {
-                Text(appName)
-                    .font(.headline)
-                    .foregroundColor(.white)
-                Text(appDescription)
-                    .font(.body)
-                    .foregroundColor(.white.opacity(0.82))
-            }
+            Text(appName)
+                .font(.headline)
+                .foregroundColor(.white)
             Spacer()
             Button(action: {
                 if let url = URL(string: appURL) {

@@ -6,10 +6,16 @@ struct SOSRelaxView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showingSheet = false
-    @State private var showingLegalInfo = false
     @State private var showUpgradeAlert = false
 
     @StateObject private var subscriptionManager = SubscriptionManager.shared
+
+    @State private var jokeCardViewportHeight: CGFloat = 0
+    @State private var jokeCardContentHeight: CGFloat = 0
+
+    private var jokeCardIsScrollable: Bool {
+        jokeCardContentHeight > jokeCardViewportHeight + 1
+    }
 
     private let dailyLimit = 3
     private let jokeCountKey = "jokeCount"
@@ -30,7 +36,8 @@ struct SOSRelaxView: View {
                     .tracking(2)
                     .foregroundColor(.white)
 
-                ScrollView {
+                ZStack(alignment: .bottom) {
+                    ScrollView {
                     VStack(spacing: 12) {
                         if let joke = joke {
                             Text(joke.setup)
@@ -90,6 +97,28 @@ struct SOSRelaxView: View {
                             .stroke(Color.white.opacity(0.25), lineWidth: 1)
                     )
                     .cornerRadius(16)
+                    .background(
+                        GeometryReader { proxy -> Color in
+                            DispatchQueue.main.async { jokeCardContentHeight = proxy.size.height }
+                            return Color.clear
+                        }
+                    )
+                    }
+                    .background(
+                        GeometryReader { proxy -> Color in
+                            DispatchQueue.main.async { jokeCardViewportHeight = proxy.size.height }
+                            return Color.clear
+                        }
+                    )
+                    .mask(
+                        LinearGradient(
+                            stops: jokeCardIsScrollable
+                                ? [.init(color: .black, location: 0), .init(color: .black, location: 0.88), .init(color: .clear, location: 1)]
+                                : [.init(color: .black, location: 0), .init(color: .black, location: 1)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
                 }
 
                 Button("Tell me a Joke") {
@@ -140,7 +169,7 @@ struct SOSRelaxView: View {
             .padding(.vertical)
         }
         .sheet(isPresented: $showingSheet) {
-            SOSRelaxSubscriptionView(isPresented: $showingSheet, showingLegalInfo: $showingLegalInfo)
+            SOSRelaxSubscriptionView(isPresented: $showingSheet)
         }
         .alert(isPresented: $showUpgradeAlert) {
             Alert(

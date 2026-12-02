@@ -3,7 +3,7 @@ import SwiftUI
 struct DirectionView: View {
     @StateObject private var locationHandler = DirectionLocationHandler()
     @State private var isLocationLocked = false
-    @State private var showMap = false
+    @State private var showMap = true
 
     var body: some View {
         ZStack {
@@ -95,26 +95,15 @@ struct DirectionView: View {
                 }
 
                 if showMap {
-                    VStack(spacing: 12) {
-                        Button(action: {
-                            showMap.toggle()
-                        }) {
-                            Text("Back")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.white)
-                                .foregroundColor(.black)
-                                .cornerRadius(12)
-                        }
-                        .padding(.top, 8)
-
-                        MapView()
-                            .cornerRadius(12)
-                    }
+                    // The compass-toggle button is hidden for now — the map's
+                    // own return-arrow already covers "point back to start".
+                    // No .ignoresSafeArea here: MapView already extends the map
+                    // itself under the status bar, and adding it out here would
+                    // drag the controls up under the clock and battery too.
+                    MapView()
                 }
             }
-            .padding()
+            .padding(showMap ? 0 : 16)
         }
         .onAppear {
             locationHandler.start()

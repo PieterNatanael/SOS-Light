@@ -15,7 +15,7 @@ class SubscriptionManager: ObservableObject {
     private let yearlySubscriptionID = "com.soslight.fullversion"
     
     @Published var products: [Product] = []
-    @Published var isSubscribed = false
+    @Published var isSubscribed = false // TEMP DEBUG: force paid state, revert to false before shipping
     @Published var isLoading = false
     @Published var errorMessage: String?
     
@@ -26,9 +26,10 @@ class SubscriptionManager: ObservableObject {
         updateListenerTask = listenForTransactions()
         
         // Check subscription status on init
-        Task {
-            await checkSubscriptionStatus()
-        }
+        // TEMP DEBUG: commented out so it doesn't overwrite the forced isSubscribed = true above. Uncomment before shipping.
+        // Task {
+        //     await checkSubscriptionStatus()
+        // }
     }
     
     deinit {
