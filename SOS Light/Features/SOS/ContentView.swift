@@ -13,6 +13,7 @@ struct ContentView: View {
     @StateObject private var viewModel = SOSViewModel()
     @State private var showAdsAndAppFunctionality = false
     @State private var pulse = false
+    @State private var showSendLocation = false
     @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
@@ -85,6 +86,24 @@ struct ContentView: View {
                             )
                     }
                     .shadow(color: (viewModel.screenColor == .white ? Color.black : Color.white).opacity(0.15), radius: 12, x: 0, y: 6)
+                }
+
+                Button(action: {
+                    showSendLocation = true
+                }) {
+                    Label("SEND MY LOCATION", systemImage: "location.fill")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .frame(maxWidth: 280)
+                        .padding(.vertical, 14)
+                        .foregroundColor(viewModel.screenColor == .white ? .black : .white)
+                        .overlay(
+                            Capsule()
+                                .stroke(viewModel.screenColor == .white ? Color.black : Color.white, lineWidth: 1.5)
+                        )
+                }
+                .accessibilityHint("Opens a text message with your location for your emergency contacts")
+                .sheet(isPresented: $showSendLocation) {
+                    SendLocationView(isPresented: $showSendLocation)
                 }
 
                 Text("Tap once to send the SOS signal pattern with flash + screen.")

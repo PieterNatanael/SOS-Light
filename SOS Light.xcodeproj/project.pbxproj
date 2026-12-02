@@ -22,6 +22,9 @@
 		21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */; };
 		21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C522DD0000100FC8F19 /* SOSViewModel.swift */; };
 		21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C542DD0000200FC8F19 /* SOSSignalService.swift */; };
+		21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */; };
+		21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C922DD2000000FC8F19 /* LocationMessageService.swift */; };
+		21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C942DD2000000FC8F19 /* SendLocationView.swift */; };
 		21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6A2DD1001000FC8F19 /* LocationManager.swift */; };
 		21F44C6D2DD1001100FC8F19 /* CompassMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */; };
 		21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */; };
@@ -49,6 +52,9 @@
 		21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSInfoSheetView.swift; sourceTree = "<group>"; };
 		21F44C522DD0000100FC8F19 /* SOSViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModel.swift; sourceTree = "<group>"; };
 		21F44C542DD0000200FC8F19 /* SOSSignalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSSignalService.swift; sourceTree = "<group>"; };
+		21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyContactsStore.swift; sourceTree = "<group>"; };
+		21F44C922DD2000000FC8F19 /* LocationMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageService.swift; sourceTree = "<group>"; };
+		21F44C942DD2000000FC8F19 /* SendLocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendLocationView.swift; sourceTree = "<group>"; };
 		21F44C6A2DD1001000FC8F19 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
 		21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassMarkView.swift; sourceTree = "<group>"; };
 		21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationHandler.swift; sourceTree = "<group>"; };
@@ -153,6 +159,9 @@
 				21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */,
 				21F44C522DD0000100FC8F19 /* SOSViewModel.swift */,
 				21F44C542DD0000200FC8F19 /* SOSSignalService.swift */,
+				21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */,
+				21F44C922DD2000000FC8F19 /* LocationMessageService.swift */,
+				21F44C942DD2000000FC8F19 /* SendLocationView.swift */,
 			);
 			path = SOS;
 			sourceTree = "<group>";
@@ -288,6 +297,9 @@
 				21AE6EF62DC0B93000026837 /* DirectionView.swift in Sources */,
 				2179895F2C17F4460036040C /* ContentView.swift in Sources */,
 				21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */,
+				21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */,
+				21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */,
+				21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */,
 				21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */,
 				21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */,
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,
@@ -442,7 +454,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SOS Light/Info.plist";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to show your coordinates and place name on the compass, and to record a trail on the map that guides you back to where you started.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to put your coordinates in the help message you send to your emergency contacts, to show where you are on the compass, and to record a trail that guides you back to where you started.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -474,7 +486,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SOS Light/Info.plist";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to show your coordinates and place name on the compass, and to record a trail on the map that guides you back to where you started.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SOS Light uses your location to put your coordinates in the help message you send to your emergency contacts, to show where you are on the compass, and to record a trail that guides you back to where you started.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

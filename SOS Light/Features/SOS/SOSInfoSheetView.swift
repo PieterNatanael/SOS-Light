@@ -79,6 +79,7 @@ struct ShowAdsAndAppFunctionalityView: View {
    • Press 'Start SOS' to activate the SOS signal.
    • The screen and flash will blink in SOS pattern (three short signals, three long signals, and three short signals again).
    • Press 'Stop SOS' to deactivate the signal and stop the blinking.
+   • Press 'Send My Location' to text your coordinates, a map link, the time and your battery level to your emergency contacts. Texts can get through on a weak signal without mobile data.
   
 """)
                     .font(.body)
