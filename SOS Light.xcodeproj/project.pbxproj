@@ -22,6 +22,8 @@
 		21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */; };
 		21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C522DD0000100FC8F19 /* SOSViewModel.swift */; };
 		21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C542DD0000200FC8F19 /* SOSSignalService.swift */; };
+		21F44C992DD2000000FC8F19 /* SOSIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C982DD2000000FC8F19 /* SOSIntents.swift */; };
+		21F44C9B2DD2000000FC8F19 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21F44C9A2DD2000000FC8F19 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		21F44C972DD2000000FC8F19 /* SOSToneGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */; };
 		21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */; };
 		21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C922DD2000000FC8F19 /* LocationMessageService.swift */; };
@@ -53,6 +55,8 @@
 		21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSInfoSheetView.swift; sourceTree = "<group>"; };
 		21F44C522DD0000100FC8F19 /* SOSViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModel.swift; sourceTree = "<group>"; };
 		21F44C542DD0000200FC8F19 /* SOSSignalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSSignalService.swift; sourceTree = "<group>"; };
+		21F44C982DD2000000FC8F19 /* SOSIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSIntents.swift; sourceTree = "<group>"; };
+		21F44C9A2DD2000000FC8F19 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSToneGenerator.swift; sourceTree = "<group>"; };
 		21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyContactsStore.swift; sourceTree = "<group>"; };
 		21F44C922DD2000000FC8F19 /* LocationMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageService.swift; sourceTree = "<group>"; };
@@ -73,6 +77,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				21AE6EFD2DC332C500026837 /* StoreKit.framework in Frameworks */,
+				21F44C9B2DD2000000FC8F19 /* AppIntents.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -120,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				21AE6EFC2DC332C500026837 /* StoreKit.framework */,
+				21F44C9A2DD2000000FC8F19 /* AppIntents.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -161,6 +167,7 @@
 				21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */,
 				21F44C522DD0000100FC8F19 /* SOSViewModel.swift */,
 				21F44C542DD0000200FC8F19 /* SOSSignalService.swift */,
+				21F44C982DD2000000FC8F19 /* SOSIntents.swift */,
 				21F44C962DD2000000FC8F19 /* SOSToneGenerator.swift */,
 				21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */,
 				21F44C922DD2000000FC8F19 /* LocationMessageService.swift */,
@@ -300,6 +307,7 @@
 				21AE6EF62DC0B93000026837 /* DirectionView.swift in Sources */,
 				2179895F2C17F4460036040C /* ContentView.swift in Sources */,
 				21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */,
+				21F44C992DD2000000FC8F19 /* SOSIntents.swift in Sources */,
 				21F44C972DD2000000FC8F19 /* SOSToneGenerator.swift in Sources */,
 				21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */,
 				21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */,

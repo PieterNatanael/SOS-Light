@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var showAdsAndAppFunctionality = false
     @State private var pulse = false
     @State private var showSendLocation = false
+    // Requests from Siri / Shortcuts / Action button (see SOSIntents.swift).
+    @ObservedObject private var actionRouter = SOSActionRouter.shared
     @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
@@ -147,6 +149,7 @@ struct ContentView: View {
             }
             .onAppear {
                 pulse = true
+                handlePendingAction()
             }
         }
         // iOS suspends the app in the background, which freezes the pattern
@@ -156,6 +159,27 @@ struct ContentView: View {
             if phase == .background && viewModel.isSOSActive {
                 viewModel.stopSOS()
             }
+            if phase == .active {
+                handlePendingAction()
+            }
+        }
+        .onChange(of: actionRouter.pendingAction) { _ in
+            handlePendingAction()
+        }
+    }
+
+    // Only act once the app is actually in the foreground: a shortcut can
+    // run while the app is still coming up from the background, and SOS
+    // started then would be stopped by the background handler above.
+    private func handlePendingAction() {
+        guard scenePhase == .active, let action = actionRouter.consume() else { return }
+        switch action {
+        case .startSOS:
+            if !viewModel.isSOSActive { viewModel.startSOS() }
+        case .stopSOS:
+            if viewModel.isSOSActive { viewModel.stopSOS() }
+        case .sendLocation:
+            showSendLocation = true
         }
     }
 }

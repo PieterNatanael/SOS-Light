@@ -14,6 +14,7 @@ struct MainAppView: View {
     // Owned here so it's created once — building DataStore() inline in body
     // re-created it (and re-read UserDefaults) on every tab switch.
     @StateObject private var diaryStore = DataStore()
+    @ObservedObject private var actionRouter = SOSActionRouter.shared
     
     init() {
         let appearance = UITabBarAppearance()
@@ -71,6 +72,9 @@ struct MainAppView: View {
 
             
         }
-        
+        // A Siri / Shortcuts request always lands on the SOS tab.
+        .onChange(of: actionRouter.pendingAction) { action in
+            if action != nil { selectedTab = 0 }
+        }
     }
 }
