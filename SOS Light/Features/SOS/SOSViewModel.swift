@@ -34,7 +34,7 @@ final class SOSViewModel: ObservableObject {
         }
     }
 
-    private static let soundDefaultsKey = "SOS.isSoundOn"
+    static let soundDefaultsKey = "SOS.isSoundOn"
 
     // Low Power SOS: torch + optional tone only. The screen stays black and is
     // dimmed to minimum (a full-brightness white flash is one of the biggest
@@ -52,7 +52,7 @@ final class SOSViewModel: ObservableObject {
         }
     }
 
-    private static let lowPowerDefaultsKey = "SOS.isLowPowerMode"
+    static let lowPowerDefaultsKey = "SOS.isLowPowerMode"
 
     private var restartDelay: TimeInterval {
         isLowPowerMode ? SOSConstants.lowPowerRestartDelay : SOSConstants.restartDelay
@@ -63,10 +63,25 @@ final class SOSViewModel: ObservableObject {
     // quick Stop → Start could leave an orphaned sequence flashing alongside
     // the new one — and still flashing after Stop.
     private var broadcastTask: Task<Void, Never>?
+    private var defaultsObserver: NSObjectProtocol?
     private let signalService: SOSSignalService
 
     init(signalService: SOSSignalService = SOSSignalService()) {
         self.signalService = signalService
+        // Settings changes Sound / Low Power through UserDefaults; follow it
+        // so the SOS screen and Settings always agree.
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.syncFromDefaults() }
+        }
+    }
+
+    private func syncFromDefaults() {
+        let sound = UserDefaults.standard.bool(forKey: Self.soundDefaultsKey)
+        if sound != isSoundOn { isSoundOn = sound }
+        let lowPower = UserDefaults.standard.bool(forKey: Self.lowPowerDefaultsKey)
+        if lowPower != isLowPowerMode { isLowPowerMode = lowPower }
     }
 
     func toggleSOS() {

@@ -297,7 +297,7 @@ struct EmergencyCallView: View {
     }
 }
 
-private struct CountryPickerView: View {
+struct CountryPickerView: View {
     @Binding var selection: String?
     @Binding var isPresented: Bool
     @State private var search = ""

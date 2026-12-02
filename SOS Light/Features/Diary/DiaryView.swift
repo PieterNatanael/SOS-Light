@@ -4,7 +4,6 @@ struct DiaryView: View {
     @ObservedObject var dataStore: DataStore
     @State private var newText: String = ""
     @State private var selectedAngerLevel: String = "Low"
-    @State private var showAdsAndAppFunctionality = false
     @FocusState private var isEditorFocused: Bool
 
     var body: some View {
@@ -23,18 +22,7 @@ struct DiaryView: View {
                         .tracking(1.8)
                         .foregroundColor(.white)
                     Spacer()
-                    Button(action: {
-                        showAdsAndAppFunctionality = true
-                    }) {
-                        Image(systemName: "questionmark.circle")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundColor(Color.white)
-                            .padding(10)
-                            .overlay(
-                                Circle()
-                                    .stroke(Color.white.opacity(0.45), lineWidth: 1)
-                            )
-                    }
+                    SettingsButton(section: .help)
                 }
 
                 ZStack(alignment: .topLeading) {
@@ -122,11 +110,6 @@ struct DiaryView: View {
                 }
                 .listStyle(.plain)
                 .background(Color.clear)
-            }
-            .sheet(isPresented: $showAdsAndAppFunctionality) {
-                DiaryInfoSheetView(onConfirm: {
-                    showAdsAndAppFunctionality = false
-                })
             }
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {

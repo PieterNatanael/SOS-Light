@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459212CFB0E1600EA3D58 /* CompassView.swift */; };
 		215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459232CFB11A400EA3D58 /* MainAppView.swift */; };
+		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
 		2179895D2C17F4460036040C /* SOS_LightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895C2C17F4460036040C /* SOS_LightApp.swift */; };
 		2179895F2C17F4460036040C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895E2C17F4460036040C /* ContentView.swift */; };
 		217989612C17F4480036040C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 217989602C17F4480036040C /* Assets.xcassets */; };
@@ -19,7 +20,7 @@
 		21AE6EFD2DC332C500026837 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21AE6EFC2DC332C500026837 /* StoreKit.framework */; };
 		21B448542CFD4D2D00FDC970 /* DiaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21B448532CFD4D2700FDC970 /* DiaryView.swift */; };
 		21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C4E2DC863A300FC8F19 /* SubscriptionManager.swift */; };
-		21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */; };
+		21F44C512DD0000000FC8F19 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C502DD0000000FC8F19 /* SettingsView.swift */; };
 		21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C522DD0000100FC8F19 /* SOSViewModel.swift */; };
 		21F44C552DD0000200FC8F19 /* SOSSignalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C542DD0000200FC8F19 /* SOSSignalService.swift */; };
 		21F44C992DD2000000FC8F19 /* SOSIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C982DD2000000FC8F19 /* SOSIntents.swift */; };
@@ -39,7 +40,6 @@
 		21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */; };
 		21F44C712DD1001300FC8F19 /* AngerEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C702DD1001300FC8F19 /* AngerEntry.swift */; };
 		21F44C732DD1001400FC8F19 /* DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C722DD1001400FC8F19 /* DataStore.swift */; };
-		21F44C752DD1001500FC8F19 /* DiaryInfoSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C742DD1001500FC8F19 /* DiaryInfoSheetView.swift */; };
 		21F44C772DD1001600FC8F19 /* SOSRelaxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C762DD1001600FC8F19 /* SOSRelaxView.swift */; };
 		21F44C9D2DD2000000FC8F19 /* CalmContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C9C2DD2000000FC8F19 /* CalmContent.swift */; };
 		21F44C9F2DD2000000FC8F19 /* BreathingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C9E2DD2000000FC8F19 /* BreathingView.swift */; };
@@ -49,6 +49,7 @@
 /* Begin PBXFileReference section */
 		215459212CFB0E1600EA3D58 /* CompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassView.swift; sourceTree = "<group>"; };
 		215459232CFB11A400EA3D58 /* MainAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppView.swift; sourceTree = "<group>"; };
+		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		217989592C17F4460036040C /* SOS Light.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SOS Light.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		2179895C2C17F4460036040C /* SOS_LightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOS_LightApp.swift; sourceTree = "<group>"; };
 		2179895E2C17F4460036040C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -60,7 +61,7 @@
 		21AE6EFC2DC332C500026837 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		21B448532CFD4D2700FDC970 /* DiaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryView.swift; sourceTree = "<group>"; };
 		21F44C4E2DC863A300FC8F19 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
-		21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSInfoSheetView.swift; sourceTree = "<group>"; };
+		21F44C502DD0000000FC8F19 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		21F44C522DD0000100FC8F19 /* SOSViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModel.swift; sourceTree = "<group>"; };
 		21F44C542DD0000200FC8F19 /* SOSSignalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSSignalService.swift; sourceTree = "<group>"; };
 		21F44C982DD2000000FC8F19 /* SOSIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSIntents.swift; sourceTree = "<group>"; };
@@ -80,7 +81,6 @@
 		21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationHandler.swift; sourceTree = "<group>"; };
 		21F44C702DD1001300FC8F19 /* AngerEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngerEntry.swift; sourceTree = "<group>"; };
 		21F44C722DD1001400FC8F19 /* DataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataStore.swift; sourceTree = "<group>"; };
-		21F44C742DD1001500FC8F19 /* DiaryInfoSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryInfoSheetView.swift; sourceTree = "<group>"; };
 		21F44C762DD1001600FC8F19 /* SOSRelaxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSRelaxView.swift; sourceTree = "<group>"; };
 		21F44C9C2DD2000000FC8F19 /* CalmContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalmContent.swift; sourceTree = "<group>"; };
 		21F44C9E2DD2000000FC8F19 /* BreathingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreathingView.swift; sourceTree = "<group>"; };
@@ -151,6 +151,7 @@
 			children = (
 				2179895C2C17F4460036040C /* SOS_LightApp.swift */,
 				215459232CFB11A400EA3D58 /* MainAppView.swift */,
+				21F44CAC2DD2000000FC8F19 /* Theme.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -180,7 +181,7 @@
 			isa = PBXGroup;
 			children = (
 				2179895E2C17F4460036040C /* ContentView.swift */,
-				21F44C502DD0000000FC8F19 /* SOSInfoSheetView.swift */,
+				21F44C502DD0000000FC8F19 /* SettingsView.swift */,
 				21F44C522DD0000100FC8F19 /* SOSViewModel.swift */,
 				21F44C542DD0000200FC8F19 /* SOSSignalService.swift */,
 				21F44C982DD2000000FC8F19 /* SOSIntents.swift */,
@@ -223,7 +224,6 @@
 				21B448532CFD4D2700FDC970 /* DiaryView.swift */,
 				21F44C702DD1001300FC8F19 /* AngerEntry.swift */,
 				21F44C722DD1001400FC8F19 /* DataStore.swift */,
-				21F44C742DD1001500FC8F19 /* DiaryInfoSheetView.swift */,
 			);
 			path = Diary;
 			sourceTree = "<group>";
@@ -343,8 +343,9 @@
 				21F44CA92DD2000000FC8F19 /* SurvivalGuideView.swift in Sources */,
 				21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */,
 				21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */,
-				21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */,
+				21F44C512DD0000000FC8F19 /* SettingsView.swift in Sources */,
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,
+				21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */,
 				215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */,
 				21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */,
 				21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */,
@@ -352,7 +353,6 @@
 				21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */,
 				21F44C712DD1001300FC8F19 /* AngerEntry.swift in Sources */,
 				21F44C732DD1001400FC8F19 /* DataStore.swift in Sources */,
-				21F44C752DD1001500FC8F19 /* DiaryInfoSheetView.swift in Sources */,
 				21AE6EFA2DC1F4FC00026837 /* Joke.swift in Sources */,
 				21F44C772DD1001600FC8F19 /* SOSRelaxView.swift in Sources */,
 				21F44C9D2DD2000000FC8F19 /* CalmContent.swift in Sources */,
