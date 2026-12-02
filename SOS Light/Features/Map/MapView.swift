@@ -256,6 +256,9 @@ struct MapView: View {
         .sheet(isPresented: $showingTrackingSettings) {
             TrackingSettingsSheet(mapManager: mapManager, isPresented: $showingTrackingSettings)
         }
+        .onAppear {
+            mapManager.activate()
+        }
         // Back online: always return to the real map next time.
         .onChange(of: mapManager.isOffline) { isOffline in
             if !isOffline { showTrailOnly = false }
@@ -782,14 +785,15 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         locationManager.headingFilter = 5
 
         loadPersistedTrail()
-
-        // Request location permission
-        locationManager.requestWhenInUseAuthorization()
-
-        // Start tracking location
-        locationManager.startUpdatingLocation()
-        updateHeadingUpdates()
         applyBackgroundTrackingState()
+
+        // Location permission + updates start in activate(), not here: the
+        // singleton is created as soon as SwiftUI builds the Location tab's
+        // views at launch, which would show the prompt over the SOS screen.
+        // A trail still recording from last session activates right away.
+        if isRecordingTrail {
+            activate()
+        }
 
         networkMonitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
@@ -816,6 +820,18 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     deinit {
         networkMonitor.cancel()
         NotificationCenter.default.removeObserver(self)
+    }
+
+    private var isActivated = false
+
+    // Called when the map is shown (and at launch if a trail was recording).
+    // Safe to call repeatedly.
+    func activate() {
+        guard !isActivated else { return }
+        isActivated = true
+        locationManager.requestWhenInUseAuthorization()
+        locationManager.startUpdatingLocation()
+        updateHeadingUpdates()
     }
 
     @objc private func handleDidEnterBackground() {

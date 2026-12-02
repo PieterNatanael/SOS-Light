@@ -12,10 +12,12 @@ final class DirectionLocationHandler: NSObject, ObservableObject, CLLocationMana
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
         locationManager.headingFilter = 1
-        locationManager.requestWhenInUseAuthorization()
     }
 
+    // Permission is requested here, not in init: SwiftUI builds every tab's
+    // views at launch, so asking in init popped the prompt on the SOS screen.
     func start() {
+        locationManager.requestWhenInUseAuthorization()
         locationManager.startUpdatingLocation()
         locationManager.startUpdatingHeading()
     }
