@@ -51,7 +51,7 @@ struct MainAppView: View {
             DiaryView(dataStore: diaryStore)
                 .tabItem {
                     Image(systemName: "square.and.pencil")
-                    Text("Diary")
+                    Text("Log")
                 }
                 .tag(2)
             

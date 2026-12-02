@@ -215,8 +215,8 @@ struct SettingsView: View {
                     rowContent("light.max", "How SOS Light works")
                 }
                 divider
-                NavigationLink(destination: HelpPageView(title: "Diary", items: HelpContent.diary)) {
-                    rowContent("square.and.pencil", "Using the diary")
+                NavigationLink(destination: HelpPageView(title: "SOS Log", items: HelpContent.diary)) {
+                    rowContent("square.and.pencil", "Using the SOS Log")
                 }
                 divider
                 Button(action: { showGuide = true }) {
@@ -520,12 +520,12 @@ enum HelpContent {
              text: "Every entry records the time, your GPS position and your battery level, so there's nothing to copy. GPS works without mobile signal."),
         Item(icon: "point.topleft.down.curvedto.point.bottomright.up", title: "Your route",
              text: "The newest entry is at the top. Each one shows how far and which way you moved since the entry before, so rescuers can follow your route."),
-        Item(icon: "exclamationmark.triangle", title: "Set a priority",
-             text: "Low for minor concerns, Medium for situations that need attention, High for critical emergencies."),
+        Item(icon: "exclamationmark.triangle", title: "How urgent?",
+             text: "Just a note for anything worth recording. Need help soon when things are getting worse. Emergency when someone needs help now."),
         Item(icon: "square.and.arrow.up", title: "Share",
-             text: "Touch and hold an entry to share it or copy its position. Export All sends the whole diary, with map links, by message or email."),
+             text: "Touch and hold an entry to share it or copy its position. Export All sends the whole log, with map links, by message or email."),
         Item(icon: "lock.fill", title: "Private",
-             text: "Diary entries stay on this iPhone. Nothing is collected or uploaded.")
+             text: "Log entries stay on this iPhone. Nothing is collected or uploaded.")
     ]
 
     static let otherApps: [(icon: String, name: String, url: String)] = [

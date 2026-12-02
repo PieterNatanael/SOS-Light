@@ -1,6 +1,6 @@
 # SOS Light (iOS)
 
-SOS Light is an emergency-focused iOS app with a one-tap SOS Morse light signal, compass/location tools, direction guidance, SOS diary notes, and a relax section with jokes. It is designed to keep core safety features fast and simple in stressful situations.
+SOS Light is an emergency-focused iOS app with a one-tap SOS Morse light signal, compass/location tools, direction guidance, an SOS Log (notes saved with position and battery), and a relax section with jokes. It is designed to keep core safety features fast and simple in stressful situations.
 
 ## 2-Minute Quick Start
 1. Clone this repository.
@@ -17,14 +17,14 @@ SOS Light is an emergency-focused iOS app with a one-tap SOS Morse light signal,
 ## What The App Does
 - Sends SOS Morse distress signal using screen flash + device torch.
 - Provides compass, location details, and direction-to-saved-location tools.
-- Lets users write/export SOS diary notes and use a calm-down joke feature.
+- Lets users write/export SOS Log entries and use a calm-down joke feature.
 
 ## Project Structure
 - `SOS Light/App`: app entry and tab shell
 - `SOS Light/Features/SOS`: SOS signal UI, sheet, view model, signal service
 - `SOS Light/Features/Compass`: compass UI + compass location manager
 - `SOS Light/Features/Direction`: direction UI + direction location handler
-- `SOS Light/Features/Diary`: diary UI, model, persistence, info sheet
+- `SOS Light/Features/Diary`: SOS Log UI, model, persistence
 - `SOS Light/Features/Jokes`: joke model, relax UI, subscription/legal sheets
 - `SOS Light/Features/Map`: map/location feature
 - `SOS Light/Services/Store`: StoreKit subscription management
@@ -55,7 +55,7 @@ This project does not require API keys or `.env` files.
 ## Quick Manual Test Flow (60 seconds)
 1. SOS tab: start/stop SOS signal.
 2. Compass tab: verify heading updates and copy details works.
-3. Diary tab: create one note, then export.
+3. Log tab: tap a quick-log button, write one note, then export.
 4. Location tab: save location and verify distance/arrow updates.
 5. Relax tab: fetch joke, show answer, open subscription sheet.
 

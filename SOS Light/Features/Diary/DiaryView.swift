@@ -27,7 +27,7 @@ struct DiaryView: View {
 
             VStack(spacing: 12) {
                 HStack {
-                    Text(theme.label("SOS Diary"))
+                    Text(theme.label("SOS Log"))
                         .font(theme.titleFont(32))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
@@ -60,13 +60,18 @@ struct DiaryView: View {
                 )
                 .cornerRadius(12)
 
-                Picker(selection: $selectedPriority, label: Text("Priority Level")) {
-                    Text("Low").tag("Low")
-                    Text("Medium").tag("Medium")
-                    Text("High").tag("High")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("How urgent?")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(theme.textSecondary)
+                    Picker(selection: $selectedPriority, label: Text("How urgent?")) {
+                        ForEach(DiaryFormat.urgencyLevels, id: \.value) { level in
+                            Text(level.label).tag(level.value)
+                        }
+                    }
+                    .pickerStyle(SegmentedPickerStyle())
+                    .colorScheme(.dark)
                 }
-                .pickerStyle(SegmentedPickerStyle())
-                .colorScheme(.dark)
 
                 HStack(spacing: 10) {
                     Button(action: {
@@ -158,7 +163,7 @@ struct DiaryView: View {
                             .background(Capsule().fill(theme.elevated))
                     }
                     .disabled(isSaving)
-                    .accessibilityHint("Saves a diary entry with your position now")
+                    .accessibilityHint("Saves a log entry with your position now")
                 }
             }
         }
@@ -258,7 +263,7 @@ private struct EntryRow: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
                     Spacer()
-                    Text(entry.priority)
+                    Text(DiaryFormat.urgencyLabel(entry.priority))
                         .font(.caption.weight(.semibold))
                         .foregroundColor(priorityColor)
                 }

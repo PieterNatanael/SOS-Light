@@ -14,7 +14,7 @@ SOS Light stores the following only on your device, inside the app:
 - **Emergency contacts.** The names and phone numbers you choose from your Contacts. The app uses Apple's contact picker, so it never has access to the rest of your contacts.
 - **Medical information** you choose to add for responders, such as blood type, allergies, medications, conditions and languages. This is sensitive health information. It is stored only on your iPhone and never sent to us.
 - **Trip plans**: where you are going and when you plan to be back.
-- **Diary entries.**
+- **SOS Log entries**, including the time, position and battery level saved with each one.
 - **Saved spots and your recorded trail** on the map.
 
 This information may be included in your own iCloud or device backups, which you control through your iPhone's settings.
@@ -33,7 +33,7 @@ Your location is not sent to us.
 
 ## When information leaves your iPhone
 
-- **When you share it.** If you send your location, a trip plan or a diary entry, it goes to the people and apps you choose, for example through Messages. SOS Light always shows you the message first, and you tap Send yourself. Messages are handled by your carrier and by Apple or the app you share with.
+- **When you share it.** If you send your location, a trip plan or an SOS Log entry, it goes to the people and apps you choose, for example through Messages. SOS Light always shows you the message first, and you tap Send yourself. Messages are handled by your carrier and by Apple or the app you share with.
 - **Phone calls.** Tapping a call button opens your iPhone's Phone app. iOS asks you to confirm before dialling.
 - **Apple services.** Some features rely on Apple's system services, which follow [Apple's Privacy Policy](https://www.apple.com/legal/privacy/):
   - **Apple Maps** provides the map images.
@@ -59,7 +59,7 @@ SOS Light can be used by people of all ages. It does not collect personal inform
 
 ## Deleting your data
 
-- Delete individual items in the app: remove emergency contacts, edit or clear your medical information, delete diary entries, or clear your trail.
+- Delete individual items in the app: remove emergency contacts, edit or clear your medical information, delete SOS Log entries, or clear your trail.
 - Deleting the app removes all of its data from your iPhone.
 
 Because we do not hold any of your data, there is nothing for us to delete or send you on request.

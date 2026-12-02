@@ -92,8 +92,20 @@ enum DiaryFormat {
         return "Moved \(distance(meters)) \(direction(from: a.coordinate, to: b.coordinate)) \(when)"
     }
 
+    /// What each stored priority is called on screen. The stored values stay
+    /// "Low", "Medium" and "High" so older entries keep working.
+    static let urgencyLevels: [(value: String, label: String)] = [
+        ("Low", "Just a note"),
+        ("Medium", "Need help soon"),
+        ("High", "Emergency")
+    ]
+
+    static func urgencyLabel(_ priority: String) -> String {
+        urgencyLevels.first { $0.value == priority }?.label ?? priority
+    }
+
     static func shareText(_ entry: DiaryEntry) -> String {
-        var lines = ["\(timestamp(entry.date)) · \(entry.priority) priority", entry.text]
+        var lines = ["\(timestamp(entry.date)) · \(urgencyLabel(entry.priority))", entry.text]
         if let coordinates = coordinates(entry) {
             var line = "Position: \(coordinates)"
             if let note = staleNote(entry) { line += ", \(note)" }
@@ -107,7 +119,7 @@ enum DiaryFormat {
     static func exportText(_ entries: [DiaryEntry]) -> String {
         let oldestFirst = entries.sorted { $0.date < $1.date }
         let blocks = oldestFirst.map(shareText)
-        return (["SOS Light diary (oldest first)"] + blocks + ["Sent from SOS Light"])
+        return (["SOS Light log (oldest first)"] + blocks + ["Sent from SOS Light"])
             .joined(separator: "\n\n")
     }
 
