@@ -82,6 +82,8 @@ final class SOSViewModel: ObservableObject {
     func startSOS() {
         broadcastTask?.cancel()
         isSOSActive = true
+        // Lets SOS Relax drop its daily limit and sales prompts for a while.
+        EmergencyContext.markSOSUsed()
         // Keep the screen awake: if the phone auto-locks, the screen flash
         // stops and the app is suspended mid-signal.
         UIApplication.shared.isIdleTimerDisabled = true

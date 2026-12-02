@@ -102,6 +102,7 @@ struct SendLocationView: View {
         }
         .onAppear {
             locationProvider.refresh()
+            EmergencyContext.markSOSUsed()
         }
     }
 
