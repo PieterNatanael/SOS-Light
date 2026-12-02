@@ -24,8 +24,6 @@ struct SOSRelaxView: View {
     @State private var laughKind: LaughKind = .jokes
     @State private var current: Joke?
     @State private var showAnswer = false
-    @State private var jokeDeck: [Joke] = []
-    @State private var riddleDeck: [Joke] = []
     @State private var showingSheet = false
     @State private var showUpgradeAlert = false
     @State private var isEmergency = false
@@ -311,11 +309,9 @@ struct SOSRelaxView: View {
         let item: Joke
         switch laughKind {
         case .jokes:
-            if jokeDeck.isEmpty { jokeDeck = CalmContent.jokes.shuffled() }
-            item = jokeDeck.removeLast()
+            item = NoRepeatDeck.next(from: CalmContent.jokes, key: "Relax.seenJokes", after: current)
         case .riddles:
-            if riddleDeck.isEmpty { riddleDeck = CalmContent.riddles.shuffled() }
-            item = riddleDeck.removeLast()
+            item = NoRepeatDeck.next(from: CalmContent.riddles, key: "Relax.seenRiddles", after: current)
         }
         current = item
         showAnswer = false
