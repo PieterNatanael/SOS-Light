@@ -1,66 +1,93 @@
 {
-  "identifier" : "7E3C2A10-5B1F-4C3E-9D2A-50534C494748",
-  "nonRenewingSubscriptions" : [ ],
-  "products" : [
+  "identifier": "7E3C2A10-5B1F-4C3E-9D2A-50534C494748",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "0.99",
-      "familyShareable" : false,
-      "internalID" : "6740000001",
-      "localizations" : [ { "description" : "A small thank-you that keeps SOS Light free.", "displayName" : "Small tip", "locale" : "en_US" } ],
-      "productID" : "com.soslight.tip.small",
-      "referenceName" : "Small tip",
-      "type" : "Consumable"
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6740000001",
+      "localizations": [
+        {
+          "description": "A spark of thanks that keeps SOS Light free.",
+          "displayName": "Spark",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.soslight.tip.small",
+      "referenceName": "Spark",
+      "type": "Consumable"
     },
     {
-      "displayPrice" : "2.99",
-      "familyShareable" : false,
-      "internalID" : "6740000002",
-      "localizations" : [ { "description" : "A kind thank-you that keeps SOS Light free.", "displayName" : "Kind tip", "locale" : "en_US" } ],
-      "productID" : "com.soslight.tip.medium",
-      "referenceName" : "Kind tip",
-      "type" : "Consumable"
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6740000002",
+      "localizations": [
+        {
+          "description": "A lantern of thanks that keeps SOS Light free.",
+          "displayName": "Lantern",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.soslight.tip.medium",
+      "referenceName": "Lantern",
+      "type": "Consumable"
     },
     {
-      "displayPrice" : "9.99",
-      "familyShareable" : false,
-      "internalID" : "6740000003",
-      "localizations" : [ { "description" : "A generous thank-you that keeps SOS Light free.", "displayName" : "Generous tip", "locale" : "en_US" } ],
-      "productID" : "com.soslight.tip.large",
-      "referenceName" : "Generous tip",
-      "type" : "Consumable"
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6740000003",
+      "localizations": [
+        {
+          "description": "A lighthouse of thanks that keeps SOS Light free.",
+          "displayName": "Lighthouse",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.soslight.tip.large",
+      "referenceName": "Lighthouse",
+      "type": "Consumable"
     }
   ],
-  "settings" : {
-    "_applicationInternalID" : "6504213303",
-    "_developerTeamID" : "",
-    "_failTransactionsEnabled" : false,
-    "_locale" : "en_US",
-    "_storefront" : "USA",
-    "_storeKitErrors" : [ ]
+  "settings": {
+    "_applicationInternalID": "6504213303",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
   },
-  "subscriptionGroups" : [
+  "subscriptionGroups": [
     {
-      "id" : "21500001",
-      "localizations" : [ ],
-      "name" : "SOS Light Supporter",
-      "subscriptions" : [
+      "id": "21500001",
+      "localizations": [],
+      "name": "SOS Light Supporter",
+      "subscriptions": [
         {
-          "adHocOffers" : [ ],
-          "codeOffers" : [ ],
-          "displayPrice" : "4.99",
-          "familyShareable" : false,
-          "groupNumber" : 1,
-          "internalID" : "6740000010",
-          "introductoryOffer" : null,
-          "localizations" : [ { "description" : "Support SOS Light every year and get Supporter extras.", "displayName" : "Yearly Supporter", "locale" : "en_US" } ],
-          "productID" : "com.soslight.fullversion",
-          "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Yearly Supporter",
-          "subscriptionGroupID" : "21500001",
-          "type" : "RecurringSubscription"
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6740000010",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Support SOS Light every year and get Supporter extras.",
+              "displayName": "Yearly Supporter",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.soslight.fullversion",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Yearly Supporter",
+          "subscriptionGroupID": "21500001",
+          "type": "RecurringSubscription"
         }
       ]
     }
   ],
-  "version" : { "major" : 3, "minor" : 0 }
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
 }

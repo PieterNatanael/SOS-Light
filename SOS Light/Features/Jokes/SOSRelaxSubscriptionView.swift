@@ -132,16 +132,16 @@ struct SOSRelaxSubscriptionView: View {
                 .foregroundColor(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if store.tips.isEmpty {
+            if Self.previewTips {
+                // Development builds only: sample buttons for App Review screenshots.
+                HStack(spacing: 10) {
+                    tipButton(index: 0, name: "Spark", price: "$0.99") {}
+                    tipButton(index: 1, name: "Lantern", price: "$2.99") {}
+                    tipButton(index: 2, name: "Lighthouse", price: "$9.99") {}
+                }
+            } else if store.tips.isEmpty {
                 if store.isLoading {
                     ProgressView().tint(.white).frame(maxWidth: .infinity)
-                } else if Self.previewTips {
-                    // Development builds only: sample buttons for App Review screenshots.
-                    HStack(spacing: 10) {
-                        tipButton(index: 0, name: "Small tip", price: "$0.99") {}
-                        tipButton(index: 1, name: "Kind tip", price: "$2.99") {}
-                        tipButton(index: 2, name: "Generous tip", price: "$9.99") {}
-                    }
                 } else {
                     Text("Tips aren't available right now. Please try again later.")
                         .font(.footnote)
@@ -160,8 +160,8 @@ struct SOSRelaxSubscriptionView: View {
         }
     }
 
-    // Launch with -PreviewTips (development builds only) to show sample tip
-    // buttons before the products are live in App Store Connect.
+    // Launch with -PreviewTips (development builds only) to show the sample
+    // tip buttons with their intended names, e.g. for App Review screenshots.
     private static var previewTips: Bool {
         #if DEBUG
         return ProcessInfo.processInfo.arguments.contains("-PreviewTips")
@@ -173,7 +173,7 @@ struct SOSRelaxSubscriptionView: View {
     private func tipButton(index: Int, name: String, price: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Image(systemName: ["cup.and.saucer.fill", "heart.fill", "star.fill"][min(index, 2)])
+                Image(systemName: ["sparkles", "lightbulb.fill", "sun.max.fill"][min(index, 2)])
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundColor(theme.accent)
                 Text(name)

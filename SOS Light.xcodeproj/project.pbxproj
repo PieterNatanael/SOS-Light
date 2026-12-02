@@ -12,7 +12,6 @@
 		2179895D2C17F4460036040C /* SOS_LightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895C2C17F4460036040C /* SOS_LightApp.swift */; };
 		2179895F2C17F4460036040C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895E2C17F4460036040C /* ContentView.swift */; };
 		217989612C17F4480036040C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 217989602C17F4480036040C /* Assets.xcassets */; };
-		21F44CB12DD2000000FC8F19 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */; };
 		217989642C17F4480036040C /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 217989632C17F4480036040C /* Preview Assets.xcassets */; };
 		21AE6EF42DC075F800026837 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AE6EF32DC075F800026837 /* MapView.swift */; };
 		21AE6EF62DC0B93000026837 /* DirectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AE6EF52DC0B93000026837 /* DirectionView.swift */; };
@@ -46,6 +45,7 @@
 		21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */; };
 		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
 		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
+		21F44CB12DD2000000FC8F19 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,7 +55,6 @@
 		2179895C2C17F4460036040C /* SOS_LightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOS_LightApp.swift; sourceTree = "<group>"; };
 		2179895E2C17F4460036040C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		217989602C17F4480036040C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		217989632C17F4480036040C /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		21AE6EF32DC075F800026837 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
 		21AE6EF52DC0B93000026837 /* DirectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionView.swift; sourceTree = "<group>"; };
@@ -89,6 +88,7 @@
 		21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
 		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
+		21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -502,7 +502,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -519,7 +519,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -536,7 +536,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -553,7 +553,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
