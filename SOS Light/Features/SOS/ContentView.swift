@@ -53,7 +53,7 @@ struct ContentView: View {
                             )
                     }
                     .accessibilityLabel("Survival guide")
-                    .accessibilityHint("Offline first aid and survival steps")
+                    .accessibilityHint("Offline survival steps")
                     .sheet(isPresented: $showGuide) {
                         SurvivalGuideView(isPresented: $showGuide)
                     }

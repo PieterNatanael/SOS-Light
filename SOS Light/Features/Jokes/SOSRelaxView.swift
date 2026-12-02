@@ -241,7 +241,7 @@ struct SOSRelaxView: View {
             .cornerRadius(12)
 
             Button(action: { showGuide = true }) {
-                Label("Open Survival & First Aid Guide", systemImage: "book")
+                Label("Open Survival Guide", systemImage: "book")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()

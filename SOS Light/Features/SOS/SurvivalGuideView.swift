@@ -2,7 +2,7 @@
 //  SurvivalGuideView.swift
 //  SOS Light
 //
-//  Offline survival & first-aid guide. Short, practical steps for the
+//  Offline survival guide. Short, practical steps for the
 //  situations SOS Light users are most likely to face, readable under
 //  stress. Built into the app, so it works with no signal.
 //
@@ -26,7 +26,16 @@ struct GuideTopic: Identifiable {
 }
 
 enum SurvivalGuide {
-    static let topics: [GuideTopic] = [
+    // Medical first-aid topics are held back until someone with first-aid
+    // training has reviewed them. Their text stays here; remove an id from
+    // this set to show that topic again.
+    static let heldForReview: Set<String> = ["bleeding", "fracture", "burns", "cpr", "shock"]
+
+    static var topics: [GuideTopic] {
+        allTopics.filter { !heldForReview.contains($0.id) }
+    }
+
+    static let allTopics: [GuideTopic] = [
         GuideTopic(
             id: "lost", icon: "map", title: "Lost",
             summary: "Stop moving. Most people are found faster when they stay put.",
@@ -64,7 +73,7 @@ enum SurvivalGuide {
                 "Warning signs: strong shivering, clumsy hands, slurred speech, confusion, unusual tiredness.",
                 "Warm the person gently, starting with the chest, neck, armpits and groin. Warm (not hot) sweet drinks only if they're fully awake.",
                 "Handle a very cold person gently and keep them lying flat. Don't rub their arms or legs, and no alcohol.",
-                "If they become unresponsive and aren't breathing normally, start CPR."
+                "If they become unresponsive and aren't breathing normally, call emergency services. The operator will guide you through CPR."
             ],
             urgent: ["Shivering stops while still cold, or the person becomes confused or very drowsy."]
         ),
@@ -254,6 +263,7 @@ struct SurvivalGuideView: View {
     @CurrentTheme private var theme
     @Binding var isPresented: Bool
     @State private var search = ""
+    @State private var showCall = false
 
     private var filtered: [GuideTopic] {
         guard !search.isEmpty else { return SurvivalGuide.topics }
@@ -271,6 +281,27 @@ struct SurvivalGuideView: View {
                     Text("Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
+                }
+                // Always visible, including while searching, so anyone looking
+                // for first aid is pointed to a trained operator.
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Someone is hurt?", systemImage: "cross.case.fill")
+                            .font(.headline)
+                        Text("Call emergency services. The operator can coach you through first aid step by step, on speaker.")
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("No signal? Keep the person still, warm and lying down, and signal for help.")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(action: { showCall = true }) {
+                            Label("Call for Help", systemImage: "phone.fill")
+                                .font(.subheadline.bold())
+                        }
+                        .padding(.top, 2)
+                    }
+                    .padding(.vertical, 4)
                 }
                 Section {
                     ForEach(filtered) { topic in
@@ -293,8 +324,9 @@ struct SurvivalGuideView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search, e.g. bleeding")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search, e.g. cold")
             .navigationTitle("Survival Guide")
+            .sheet(isPresented: $showCall) { EmergencyCallView(isPresented: $showCall) }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { isPresented = false }

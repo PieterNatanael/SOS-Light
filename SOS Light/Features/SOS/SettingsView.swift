@@ -220,7 +220,7 @@ struct SettingsView: View {
                 }
                 divider
                 Button(action: { showGuide = true }) {
-                    rowContent("book.fill", "Survival & first aid guide")
+                    rowContent("book.fill", "Survival guide")
                 }
             }
         }
@@ -508,7 +508,7 @@ enum HelpContent {
         Item(icon: "figure.hiking", title: "Trip plan",
              text: "Text someone where you're going and when you'll be back. SOS Light reminds you to check in, and I'm Back Safe lets them know you're OK."),
         Item(icon: "book.fill", title: "Survival guide",
-             text: "Offline first aid and survival steps: bleeding, burns, CPR, broken bones, cold and heat, water, shelter, earthquakes, floods, fire, and battery."),
+             text: "Offline survival steps: being lost, signalling, cold and heat, water, shelter, earthquakes, floods, fire, and making your battery last."),
         Item(icon: "mic.fill", title: "Siri and the Action button",
              text: "Say \"Hey Siri, Start SOS Light\", or add the Start SOS shortcut to your Action button or Control Center.")
     ]
