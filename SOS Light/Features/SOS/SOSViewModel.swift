@@ -17,7 +17,21 @@ private enum SOSConstants {
 final class SOSViewModel: ObservableObject {
     @Published var isSOSActive = false
     @Published var screenColor: Color = .black
-    @Published var isSoundOn = false
+    // Off by default on purpose: in some emergencies (hiding from a threat)
+    // a loud sound is dangerous. The choice is remembered across launches.
+    @Published var isSoundOn: Bool = UserDefaults.standard.bool(forKey: SOSViewModel.soundDefaultsKey) {
+        didSet {
+            UserDefaults.standard.set(isSoundOn, forKey: Self.soundDefaultsKey)
+            guard isSOSActive else { return }
+            if isSoundOn {
+                signalService.prepareSound()
+            } else {
+                signalService.stopSound()
+            }
+        }
+    }
+
+    private static let soundDefaultsKey = "SOS.isSoundOn"
 
     // A single cancellable task drives the whole broadcast loop (pattern +
     // pause + repeat). Previously the restart timer was never stored, so a
@@ -46,6 +60,9 @@ final class SOSViewModel: ObservableObject {
         // Keep the screen awake: if the phone auto-locks, the screen flash
         // stops and the app is suspended mid-signal.
         UIApplication.shared.isIdleTimerDisabled = true
+        if isSoundOn {
+            signalService.prepareSound()
+        }
 
         let sequence = makeSOSSequence()
         broadcastTask = Task { [weak self] in
@@ -63,9 +80,8 @@ final class SOSViewModel: ObservableObject {
     private func emit(_ value: Bool) {
         signalService.setFlash(on: value)
         toggleScreen(on: value)
-        if value && isSoundOn {
-            signalService.playSound()
-        }
+        // Tone follows the light exactly: on for the whole dot/dash, off in gaps.
+        signalService.setSound(on: value && isSoundOn)
     }
 
     private static func nanoseconds(_ seconds: TimeInterval) -> UInt64 {
@@ -93,6 +109,7 @@ final class SOSViewModel: ObservableObject {
         broadcastTask = nil
         isSOSActive = false
         signalService.turnOffFlash()
+        signalService.stopSound()
         screenColor = .black
         UIApplication.shared.isIdleTimerDisabled = false
     }

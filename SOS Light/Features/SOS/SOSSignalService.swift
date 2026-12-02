@@ -8,6 +8,9 @@
 import AVFoundation
 
 final class SOSSignalService {
+    // Lazy so the audio engine is only built when sound is first used.
+    private lazy var toneGenerator = SOSToneGenerator()
+
     // Torch control is isolated here so view models only orchestrate state/timing.
     func setFlash(on: Bool) {
         guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else { return }
@@ -31,8 +34,16 @@ final class SOSSignalService {
         setFlash(on: false)
     }
 
-    // Play the existing system sound used by SOS Light.
-    func playSound() {
-        AudioServicesPlaySystemSound(1033)
+    // Loud tone in step with the light (plays even in silent mode).
+    func prepareSound() {
+        toneGenerator.prepare()
+    }
+
+    func setSound(on: Bool) {
+        toneGenerator.setTone(on: on)
+    }
+
+    func stopSound() {
+        toneGenerator.shutdown()
     }
 }

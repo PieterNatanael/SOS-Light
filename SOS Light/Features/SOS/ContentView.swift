@@ -26,6 +26,21 @@ struct ContentView: View {
                         .tracking(2)
                     Spacer()
                     Button(action: {
+                        viewModel.isSoundOn.toggle()
+                    }) {
+                        Image(systemName: viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .frame(width: 24, height: 24)
+                            .foregroundColor(viewModel.screenColor == .white ? .black : .white)
+                            .padding(10)
+                            .overlay(
+                                Circle()
+                                    .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.5) : Color.white.opacity(0.45), lineWidth: 1)
+                            )
+                    }
+                    .accessibilityLabel(viewModel.isSoundOn ? "SOS sound on" : "SOS sound off")
+                    .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
+                    Button(action: {
                         showAdsAndAppFunctionality = true
                     }) {
                         Image(systemName: "questionmark.circle")
@@ -106,7 +121,9 @@ struct ContentView: View {
                     SendLocationView(isPresented: $showSendLocation)
                 }
 
-                Text("Tap once to send the SOS signal pattern with flash + screen.")
+                Text(viewModel.isSoundOn
+                     ? "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
+                     : "Tap once to send the SOS signal pattern with flash + screen. Tap the speaker to add a loud sound.")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundColor(viewModel.screenColor == .white ? .black.opacity(0.7) : .white.opacity(0.7))
