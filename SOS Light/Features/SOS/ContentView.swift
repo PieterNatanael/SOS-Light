@@ -17,6 +17,12 @@ struct ContentView: View {
     @State private var showSendLocation = false
     // Requests from Siri / Shortcuts / Action button (see SOSIntents.swift).
     @ObservedObject private var actionRouter = SOSActionRouter.shared
+    @ObservedObject private var reminders = SignalReminderService.shared
+    // A round started from a signal reminder stops itself after a minute.
+    @State private var signalRoundTask: Task<Void, Never>?
+    @State private var isSignalRound = false
+    @State private var roundJustEnded = false
+    private static let signalRoundSeconds: UInt64 = 60
     @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
@@ -63,7 +69,7 @@ struct ContentView: View {
                             .foregroundColor(viewModel.screenColor == .white ? .black : .white)
                     }
 
-                    HStack(spacing: 10) {
+                    HStack(spacing: compact ? 6 : 8) {
                         modeToggle(
                             title: "SOUND",
                             systemImage: viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
@@ -79,6 +85,14 @@ struct ContentView: View {
                             hint: "Torch only with a dim screen and longer pauses, so the signal lasts longer"
                         ) {
                             viewModel.isLowPowerMode.toggle()
+                        }
+                        modeToggle(
+                            title: "REMIND",
+                            systemImage: reminders.isOn ? "bell.fill" : "bell.slash",
+                            isOn: reminders.isOn,
+                            hint: "Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between"
+                        ) {
+                            reminders.setOn(!reminders.isOn)
                         }
                     }
                     .padding(.top, 4)
@@ -97,6 +111,8 @@ struct ContentView: View {
                         .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
 
                     Button(action: {
+                        endSignalRound()
+                        roundJustEnded = false
                         viewModel.toggleSOS()
                     }) {
                         Text(viewModel.isSOSActive ? "STOP SOS" : "START SOS")
@@ -181,14 +197,31 @@ struct ContentView: View {
         // and the UI matches reality when the user returns.
         .onChange(of: scenePhase) { phase in
             if phase == .background && viewModel.isSOSActive {
+                endSignalRound()
                 viewModel.stopSOS()
             }
             if phase == .active {
+                reminders.refresh()
                 handlePendingAction()
             }
         }
         .onChange(of: actionRouter.pendingAction) { _ in
             handlePendingAction()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            handlePendingAction()
+        }
+        .alert(isPresented: $reminders.showPermissionAlert) {
+            Alert(
+                title: Text("Notifications Are Off"),
+                message: Text("To get signal reminders, allow notifications for SOS Light in Settings."),
+                primaryButton: .default(Text("Open Settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                },
+                secondaryButton: .cancel(Text("Not Now"))
+            )
         }
     }
 
@@ -210,6 +243,16 @@ struct ContentView: View {
     }
 
     private var footnoteText: String {
+        if isSignalRound {
+            return "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply."
+        }
+        if roundJustEnded && !viewModel.isSOSActive {
+            return "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; the next reminder comes in \(SignalReminderService.intervalMinutes) minutes."
+        }
+        if reminders.isOn, let endsAt = reminders.endsAt {
+            let time = DateFormatter.localizedString(from: endsAt, dateStyle: .none, timeStyle: .short)
+            return "Reminders on: every \(SignalReminderService.intervalMinutes) min until \(time). Lock your phone between signals to save battery."
+        }
         if viewModel.isLowPowerMode {
             return "Low Power: torch only, dim screen, longer pause between rounds. Point the torch toward where help may come from."
         }
@@ -225,7 +268,9 @@ struct ContentView: View {
         return Button(action: action) {
             Label(title, systemImage: systemImage)
                 .font(.system(size: 13, weight: .bold, design: .rounded))
-                .padding(.horizontal, 12)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .foregroundColor(isOn ? (onWhite ? .white : .black) : foreground)
                 .background(isOn ? foreground : Color.clear)
@@ -236,19 +281,51 @@ struct ContentView: View {
         .accessibilityHint(hint)
     }
 
-    // Only act once the app is actually in the foreground: a shortcut can
-    // run while the app is still coming up from the background, and SOS
-    // started then would be stopped by the background handler above.
+    // Only act once the app is actually in the foreground: a shortcut or a
+    // tapped reminder arrives while the app is still coming up from the
+    // background, and SOS started then would be stopped by the background
+    // handler above. UIKit's state is checked rather than the captured
+    // scenePhase, which can be stale here; didBecomeActive retries.
     private func handlePendingAction() {
-        guard scenePhase == .active, let action = actionRouter.consume() else { return }
+        guard UIApplication.shared.applicationState == .active, let action = actionRouter.consume() else { return }
         switch action {
         case .startSOS:
+            endSignalRound()
             if !viewModel.isSOSActive { viewModel.startSOS() }
         case .stopSOS:
+            endSignalRound()
             if viewModel.isSOSActive { viewModel.stopSOS() }
         case .sendLocation:
             showSendLocation = true
+        case .signalRound:
+            startSignalRound()
         }
+    }
+
+    // One minute of SOS, then stop so the user can listen and save battery.
+    // If SOS is already running (the user started it), leave it running.
+    private func startSignalRound() {
+        guard !viewModel.isSOSActive else { return }
+        roundJustEnded = false
+        viewModel.startSOS()
+        isSignalRound = true
+        signalRoundTask?.cancel()
+        signalRoundTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: Self.signalRoundSeconds * 1_000_000_000)
+            guard !Task.isCancelled, isSignalRound else { return }
+            isSignalRound = false
+            signalRoundTask = nil
+            if viewModel.isSOSActive {
+                viewModel.stopSOS()
+                roundJustEnded = true
+            }
+        }
+    }
+
+    private func endSignalRound() {
+        signalRoundTask?.cancel()
+        signalRoundTask = nil
+        isSignalRound = false
     }
 }
 

@@ -108,7 +108,7 @@ enum CalmContent {
         ("figure.stand", "Stay where you are",
          "If you've already called or texted for help, stay put. A person who isn't moving is much easier to find."),
         ("light.max", "Signal, then listen",
-         "Every 10–15 minutes, run SOS for a minute or give three loud whistles or shouts. Then stay quiet and listen for a reply."),
+         "Every 10–15 minutes, run SOS for a minute or give three loud whistles or shouts. Then stay quiet and listen for a reply. Tap Remind on the SOS screen and SOS Light will tell you when."),
         ("ear", "Keep your ears free",
          "Don't play music. Rescuers often call out and listen for an answer."),
         ("battery.25", "Save battery",

@@ -82,6 +82,7 @@ struct ShowAdsAndAppFunctionalityView: View {
    • Low Power: torch only with a dim screen and a longer pause between rounds, so the signal lasts much longer. The app suggests it when your battery drops below 20%.
    • Faster in an emergency: say "Hey Siri, Start SOS Light", or add the "Start SOS" shortcut to your Action button or Control Center (Settings › Action Button, or edit Control Center › Shortcut).
    • Tap the speaker to add a loud whistle-like tone in step with the light. It plays even in silent mode — turn your volume up. Leave it off if you need to stay quiet.
+   • Tap 'Remind' while you wait for help: every 10 minutes (for 3 hours) a notification says it's time to signal. Lock your phone in between to save battery; tapping the reminder runs a 1-minute SOS round.
    • Press 'Send My Location' to text your coordinates, a map link, the time and your battery level to your emergency contacts. Texts can get through on a weak signal without mobile data.
   
 """)

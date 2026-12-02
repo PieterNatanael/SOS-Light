@@ -11,6 +11,7 @@ import SwiftUI
 struct SOS_LightApp: App {
     init() {
         MapManager.resumeRecordingIfNeeded()
+        SignalReminderService.shared.activate()
     }
 
     var body: some Scene {

@@ -28,6 +28,7 @@
 		21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */; };
 		21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C922DD2000000FC8F19 /* LocationMessageService.swift */; };
 		21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C942DD2000000FC8F19 /* SendLocationView.swift */; };
+		21F44CA12DD2000000FC8F19 /* SignalReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */; };
 		21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6A2DD1001000FC8F19 /* LocationManager.swift */; };
 		21F44C6D2DD1001100FC8F19 /* CompassMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */; };
 		21F44C6F2DD1001200FC8F19 /* LocationHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */; };
@@ -63,6 +64,7 @@
 		21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyContactsStore.swift; sourceTree = "<group>"; };
 		21F44C922DD2000000FC8F19 /* LocationMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageService.swift; sourceTree = "<group>"; };
 		21F44C942DD2000000FC8F19 /* SendLocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendLocationView.swift; sourceTree = "<group>"; };
+		21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalReminderService.swift; sourceTree = "<group>"; };
 		21F44C6A2DD1001000FC8F19 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
 		21F44C6C2DD1001100FC8F19 /* CompassMarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassMarkView.swift; sourceTree = "<group>"; };
 		21F44C6E2DD1001200FC8F19 /* LocationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationHandler.swift; sourceTree = "<group>"; };
@@ -176,6 +178,7 @@
 				21F44C902DD2000000FC8F19 /* EmergencyContactsStore.swift */,
 				21F44C922DD2000000FC8F19 /* LocationMessageService.swift */,
 				21F44C942DD2000000FC8F19 /* SendLocationView.swift */,
+				21F44CA02DD2000000FC8F19 /* SignalReminderService.swift */,
 			);
 			path = SOS;
 			sourceTree = "<group>";
@@ -318,6 +321,7 @@
 				21F44C912DD2000000FC8F19 /* EmergencyContactsStore.swift in Sources */,
 				21F44C932DD2000000FC8F19 /* LocationMessageService.swift in Sources */,
 				21F44C952DD2000000FC8F19 /* SendLocationView.swift in Sources */,
+				21F44CA12DD2000000FC8F19 /* SignalReminderService.swift in Sources */,
 				21F44C532DD0000100FC8F19 /* SOSViewModel.swift in Sources */,
 				21F44C512DD0000000FC8F19 /* SOSInfoSheetView.swift in Sources */,
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,

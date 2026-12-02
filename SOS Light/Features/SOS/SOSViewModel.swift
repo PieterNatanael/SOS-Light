@@ -84,6 +84,8 @@ final class SOSViewModel: ObservableObject {
         isSOSActive = true
         // Lets SOS Relax drop its daily limit and sales prompts for a while.
         EmergencyContext.markSOSUsed()
+        // Next signal reminder (if on) comes 10 minutes after this signal.
+        SignalReminderService.shared.restartFromNow()
         // Keep the screen awake: if the phone auto-locks, the screen flash
         // stops and the app is suspended mid-signal.
         UIApplication.shared.isIdleTimerDisabled = true
