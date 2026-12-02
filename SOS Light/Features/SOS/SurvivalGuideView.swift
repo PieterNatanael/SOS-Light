@@ -242,15 +242,21 @@ enum SurvivalGuide {
             urgent: []
         ),
         GuideTopic(
-            id: "battery", icon: "battery.25", title: "Making Your Phone Last",
-            summary: "Your phone is your lifeline. Plan its battery like water.",
+            id: "battery", icon: "battery.25", title: "Phone Battery & Charging",
+            summary: "Your phone is your lifeline. Plan its battery like water, and charge it whenever you can.",
             steps: [
+                "Send your location to someone early, while you still have plenty of battery. Don't wait until it's almost empty.",
                 "Turn on Low Power Mode (Settings › Battery) and SOS Light's Low Power SOS.",
                 "Turn brightness to minimum and lock the phone whenever you're not using it.",
                 "No signal? Airplane Mode stops the phone searching for a network, which drains battery fast. Turn it off now and then to try to send a message. Don't use Airplane Mode while you're waiting for emergency services to call you back.",
                 "Use Remind so you only signal every 10 minutes instead of continuously.",
-                "Keep the phone warm, inside your clothes. Cold drains batteries quickly.",
-                "Close other apps. Don't play games, music or videos."
+                "Keep the phone warm, inside your clothes. Cold can make the battery drop suddenly or switch the phone off. Warming it up again often brings the charge back.",
+                "Close other apps. Don't play games, music or videos.",
+                "Charging: a power bank is the most reliable way. A 10,000 mAh one charges most iPhones about twice.",
+                "A solar panel works in open sun but very slowly under trees or clouds. Charge a power bank with it by day, then the phone at night.",
+                "A car, motorbike or boat with a USB charger works too. Keep the engine running so you don't drain its battery.",
+                "Some headlamps, GPS units and hand-crank radios have a USB port. Small adapters can charge a phone from AA batteries.",
+                "Skip \"survival hacks\" like fruit or potato batteries. They make far too little power to charge a phone."
             ],
             urgent: []
         )
