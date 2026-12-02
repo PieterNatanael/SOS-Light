@@ -2,55 +2,70 @@ import SwiftUI
 import UIKit
 
 final class DataStore: ObservableObject {
-    @Published var entries: [AngerEntry] = []
+    @Published var entries: [DiaryEntry] = []
+
+    // The diary's original storage key; kept so existing entries still load.
+    private static let storageKey = "angerEntries"
 
     init() {
         loadEntries()
     }
 
+    /// Newest first, the way the diary shows them.
+    var newestFirst: [DiaryEntry] {
+        entries.sorted { $0.date > $1.date }
+    }
+
+    func add(_ entry: DiaryEntry) {
+        entries.append(entry)
+        saveEntries()
+    }
+
+    func delete(ids: Set<UUID>) {
+        entries.removeAll { ids.contains($0.id) }
+        saveEntries()
+    }
+
     func saveEntries() {
         do {
             let encodedData = try JSONEncoder().encode(entries)
-            UserDefaults.standard.set(encodedData, forKey: "angerEntries")
-            print("Entries saved successfully.")
+            UserDefaults.standard.set(encodedData, forKey: Self.storageKey)
         } catch {
             print("Error saving entries: \(error)")
         }
     }
 
     func loadEntries() {
-        if let encodedData = UserDefaults.standard.data(forKey: "angerEntries") {
-            do {
-                let savedEntries = try JSONDecoder().decode([AngerEntry].self, from: encodedData)
-                entries = savedEntries
-                print("Entries loaded successfully.")
-            } catch {
-                print("Error loading entries: \(error)")
-            }
+        guard let encodedData = UserDefaults.standard.data(forKey: Self.storageKey) else { return }
+        do {
+            entries = try JSONDecoder().decode([DiaryEntry].self, from: encodedData)
+        } catch {
+            print("Error loading entries: \(error)")
         }
     }
 
     func exportAllEntries() {
-        var exportString = "Export From SOS Notes\n\n"
-        exportString += entries.map { entry -> String in
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateStyle = .medium
-            dateFormatter.timeStyle = .short
-            let formattedDate = dateFormatter.string(from: entry.date)
-            return "\(formattedDate) - \(entry.text) - Priority Level: \(entry.angerLevel)"
-        }.joined(separator: "\n")
+        Self.share(DiaryFormat.exportText(entries))
+    }
 
-        let activityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
+    /// Presents the share sheet from whatever screen is on top, so it still
+    /// opens when another sheet is already showing.
+    static func share(_ text: String) {
+        guard let scene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })
+                ?? UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              var top = scene.windows.first(where: \.isKeyWindow)?.rootViewController
+                ?? scene.windows.first?.rootViewController
+        else { return }
+        while let presented = top.presentedViewController { top = presented }
 
-        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootVC = scene.windows.first?.rootViewController {
-            if let popover = activityViewController.popoverPresentationController {
-                popover.sourceView = rootVC.view
-                popover.sourceRect = CGRect(x: rootVC.view.bounds.midX, y: rootVC.view.bounds.midY, width: 0, height: 0)
-                popover.permittedArrowDirections = []
-            }
-
-            rootVC.present(activityViewController, animated: true, completion: nil)
+        let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
         }
+        top.present(activity, animated: true)
     }
 }

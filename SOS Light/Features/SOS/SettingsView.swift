@@ -515,13 +515,15 @@ enum HelpContent {
 
     static let diary: [Item] = [
         Item(icon: "square.and.pencil", title: "Write it down",
-             text: "Record what happened as it happens: what you saw, what you did, and where you are. Copy your location from the compass."),
+             text: "Type what happened, or tap a quick-log button such as Stopped here or Signalled for help. One tap saves an entry."),
+        Item(icon: "location.fill", title: "Position and battery added for you",
+             text: "Every entry records the time, your GPS position and your battery level, so there's nothing to copy. GPS works without mobile signal."),
+        Item(icon: "point.topleft.down.curvedto.point.bottomright.up", title: "Your route",
+             text: "The newest entry is at the top. Each one shows how far and which way you moved since the entry before, so rescuers can follow your route."),
         Item(icon: "exclamationmark.triangle", title: "Set a priority",
              text: "Low for minor concerns, Medium for situations that need attention, High for critical emergencies."),
-        Item(icon: "clock", title: "Saved automatically",
-             text: "Every entry is saved with the date and time, so you can look back and spot patterns."),
-        Item(icon: "square.and.arrow.up", title: "Share an entry",
-             text: "Use Export to send an entry by message or email to someone who can help."),
+        Item(icon: "square.and.arrow.up", title: "Share",
+             text: "Touch and hold an entry to share it or copy its position. Export All sends the whole diary, with map links, by message or email."),
         Item(icon: "lock.fill", title: "Private",
              text: "Diary entries stay on this iPhone. Nothing is collected or uploaded.")
     ]
