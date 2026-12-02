@@ -39,9 +39,22 @@ struct MapView: View {
     @State private var showingReplaceTrailConfirmation = false
     @State private var showingTrackingSettings = false
 
+    // Offline, MapKit can still draw tiles it loaded earlier (its own
+    // system-managed cache), so the real map stays up by default. This lets
+    // the user switch to the plain trail canvas when the map is mostly blank.
+    @State private var showTrailOnly = false
+
+    // One-time tip (persisted per device) explaining how to have map areas
+    // available before losing signal.
+    @AppStorage("MapView.hasDismissedOfflineTip") private var hasDismissedOfflineTip = false
+
+    private var isShowingTrailCanvas: Bool {
+        mapManager.isOffline && showTrailOnly
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
-            if mapManager.isOffline {
+            if isShowingTrailCanvas {
                 OfflineTrailCanvas(
                     trailCoordinates: mapManager.trailCoordinates,
                     currentCoordinate: mapManager.lastLocation?.coordinate
@@ -97,7 +110,23 @@ struct MapView: View {
 
                     Spacer()
 
-                    if !mapManager.isOffline {
+                    if mapManager.isOffline {
+                        Button(action: { showTrailOnly.toggle() }) {
+                            Label(
+                                showTrailOnly ? "Show Map" : "Trail Only",
+                                systemImage: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up"
+                            )
+                            .font(.caption.bold())
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.white.opacity(0.9))
+                            .foregroundColor(.black)
+                            .clipShape(Capsule())
+                            .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
+                        }
+                    }
+
+                    if !isShowingTrailCanvas {
                         Button(action: {
                             if let location = mapManager.lastLocation {
                                 region = MKCoordinateRegion(
@@ -122,6 +151,18 @@ struct MapView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
+
+                if mapManager.isOffline && !showTrailOnly {
+                    MapNoticeCard(
+                        text: "No internet. Showing map areas you viewed earlier — blank areas weren't loaded. Your trail and the return arrow still work.",
+                        onDismiss: nil
+                    )
+                } else if !mapManager.isOffline && !hasDismissedOfflineTip {
+                    MapNoticeCard(
+                        text: "Tip: before heading out, browse your route here while you have signal. Areas you view are more likely to stay visible if you lose internet.",
+                        onDismiss: { hasDismissedOfflineTip = true }
+                    )
+                }
 
                 if !mapManager.trailCoordinates.isEmpty {
                     ReturnArrowBadge(
@@ -215,6 +256,45 @@ struct MapView: View {
         .sheet(isPresented: $showingTrackingSettings) {
             TrackingSettingsSheet(mapManager: mapManager, isPresented: $showingTrackingSettings)
         }
+        // Back online: always return to the real map next time.
+        .onChange(of: mapManager.isOffline) { isOffline in
+            if !isOffline { showTrailOnly = false }
+        }
+    }
+}
+
+// MARK: - Map Notice Card
+
+private struct MapNoticeCard: View {
+    let text: String
+    let onDismiss: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(text)
+                .font(.caption)
+                .foregroundColor(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            if let onDismiss {
+                Spacer(minLength: 0)
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.caption.bold())
+                        .foregroundColor(.white.opacity(0.8))
+                        .padding(4)
+                }
+                .accessibilityLabel("Dismiss tip")
+            }
+        }
+        .padding(12)
+        .background(Color.black.opacity(0.7))
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 }
 
