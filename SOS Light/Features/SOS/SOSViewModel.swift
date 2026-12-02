@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 private enum SOSConstants {
     static let pulseInterval: TimeInterval = 0.5
@@ -18,7 +19,11 @@ final class SOSViewModel: ObservableObject {
     @Published var screenColor: Color = .black
     @Published var isSoundOn = false
 
-    private var flashTimer: Timer?
+    // A single cancellable task drives the whole broadcast loop (pattern +
+    // pause + repeat). Previously the restart timer was never stored, so a
+    // quick Stop → Start could leave an orphaned sequence flashing alongside
+    // the new one — and still flashing after Stop.
+    private var broadcastTask: Task<Void, Never>?
     private let signalService: SOSSignalService
 
     init(signalService: SOSSignalService = SOSSignalService()) {
@@ -26,43 +31,45 @@ final class SOSViewModel: ObservableObject {
     }
 
     func toggleSOS() {
-        isSOSActive.toggle()
         if isSOSActive {
-            startSOS()
-        } else {
             stopSOS()
+        } else {
+            startSOS()
         }
     }
 
-    // Keep the existing pulse timing unchanged so the working SOS pattern is preserved.
+    // Timing matches the original: one pulse every 0.5s, then a 3s pause
+    // (after the final 0.5s off-pulse) before the pattern repeats.
     func startSOS() {
+        broadcastTask?.cancel()
+        isSOSActive = true
+        // Keep the screen awake: if the phone auto-locks, the screen flash
+        // stops and the app is suspended mid-signal.
+        UIApplication.shared.isIdleTimerDisabled = true
+
         let sequence = makeSOSSequence()
-        var currentIndex = 0
-
-        flashTimer = Timer.scheduledTimer(withTimeInterval: SOSConstants.pulseInterval, repeats: true) { [weak self] timer in
-            guard let self else { return }
-
-            if currentIndex < sequence.count {
-                let value = sequence[currentIndex]
-                self.signalService.setFlash(on: value)
-                self.toggleScreen(on: value)
-                if value && self.isSoundOn {
-                    self.signalService.playSound()
+        broadcastTask = Task { [weak self] in
+            while !Task.isCancelled {
+                for value in sequence {
+                    guard let self, !Task.isCancelled else { return }
+                    self.emit(value)
+                    try? await Task.sleep(nanoseconds: Self.nanoseconds(SOSConstants.pulseInterval))
                 }
-                currentIndex += 1
-            } else {
-                timer.invalidate()
-                // Restart after a short pause while SOS remains active.
-                Timer.scheduledTimer(withTimeInterval: SOSConstants.restartDelay, repeats: false) { [weak self] _ in
-                    guard let self else { return }
-                    if self.isSOSActive {
-                        self.startSOS()
-                    }
-                }
+                try? await Task.sleep(nanoseconds: Self.nanoseconds(SOSConstants.restartDelay))
             }
         }
+    }
 
-        flashTimer?.fire()
+    private func emit(_ value: Bool) {
+        signalService.setFlash(on: value)
+        toggleScreen(on: value)
+        if value && isSoundOn {
+            signalService.playSound()
+        }
+    }
+
+    private static func nanoseconds(_ seconds: TimeInterval) -> UInt64 {
+        UInt64(seconds * 1_000_000_000)
     }
 
     // Flatten the Morse SOS pattern into a timed sequence of on/off pulses.
@@ -82,10 +89,12 @@ final class SOSViewModel: ObservableObject {
 
     // Stop any active SOS output and reset the visual state back to idle.
     func stopSOS() {
-        flashTimer?.invalidate()
-        flashTimer = nil
+        broadcastTask?.cancel()
+        broadcastTask = nil
+        isSOSActive = false
         signalService.turnOffFlash()
         screenColor = .black
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     // The screen flashes by swapping between the two high-contrast background colors.

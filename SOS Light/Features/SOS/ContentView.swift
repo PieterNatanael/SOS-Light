@@ -13,6 +13,7 @@ struct ContentView: View {
     @StateObject private var viewModel = SOSViewModel()
     @State private var showAdsAndAppFunctionality = false
     @State private var pulse = false
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
         GeometryReader { geometry in
@@ -110,6 +111,14 @@ struct ContentView: View {
             }
             .onAppear {
                 pulse = true
+            }
+        }
+        // iOS suspends the app in the background, which freezes the pattern
+        // and can leave the torch stuck on. Stop cleanly so the torch is off
+        // and the UI matches reality when the user returns.
+        .onChange(of: scenePhase) { phase in
+            if phase == .background && viewModel.isSOSActive {
+                viewModel.stopSOS()
             }
         }
     }
