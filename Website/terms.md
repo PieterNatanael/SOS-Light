@@ -1,0 +1,75 @@
+# SOS Light — Terms of Use
+
+Last updated: December 2, 2026
+
+By downloading or using SOS Light, you agree to these terms.
+
+## Every safety feature is free
+
+The following are free for everyone and will never be behind a paywall:
+
+- SOS light and sound
+- Send My Location and Call for help
+- Tell Rescuers and the medical card
+- Trip plans and signal reminders
+- The survival guide, compass and map
+
+## Supporting SOS Light (optional)
+
+You can choose to support the app. Either way of supporting makes you a **Supporter**, which unlocks thank-you extras only:
+
+- extra colour looks;
+- alternative app icons;
+- extra breathing patterns;
+- unlimited jokes and riddles.
+
+Supporting does not change any safety feature.
+
+**Tips**
+
+- Tips are one-time payments and can be given more than once.
+- Each tip is charged to your Apple ID when you confirm the purchase.
+- Tips do not renew.
+
+**Yearly Supporter subscription**
+
+- Payment is charged to your Apple ID when you confirm the purchase.
+- The subscription renews automatically each year unless you cancel it at least 24 hours before the end of the current period.
+- Your account is charged for the renewal within 24 hours before the end of the current period.
+- You can manage or cancel it at any time in your App Store account settings.
+
+**Refunds** for tips and subscriptions are handled by Apple through [reportaproblem.apple.com](https://reportaproblem.apple.com).
+
+## Using SOS Light safely
+
+SOS Light is a personal safety companion. **It is not a substitute for official emergency services.** In an emergency, contact your local emergency number whenever you can.
+
+- **Emergency numbers.** The numbers shown in the app are provided for convenience and may be incomplete, out of date or different in your area. Always confirm your local number. iPhone's own Emergency SOS dials the correct local number automatically.
+- **Signals and location.** Light, sound, GPS, mobile signal and battery all have limits. A signal may not be seen or heard, and a location may be inaccurate or unavailable.
+- **Messages and calls** depend on your carrier and on network coverage.
+- **Reminders and check-ins** are notifications on your iPhone. They can be delayed or silenced, for example by Focus modes, Low Power Mode or notification settings.
+- **Trip plans.** SOS Light cannot alert anyone by itself. A trip plan only helps if the person you send it to acts on it.
+- **Survival guide and medical card.** These are general information, not medical advice and not a substitute for training or professional care.
+- **Loud sound.** The SOS tone can be very loud. Do not hold your iPhone close to your ears while it is playing.
+
+You may use SOS Light only for personal, lawful purposes. Do not use it to cause a false alarm.
+
+## Disclaimer
+
+SOS Light is provided "as is", without warranties of any kind. To the extent permitted by law, the developer is not responsible for outcomes that result from relying on the app, including:
+
+- limitations of signal, GPS, battery or connectivity;
+- the actions of third parties or emergency services;
+- loss of data stored on your device.
+
+## Apple Standard EULA
+
+Use of SOS Light is also governed by Apple's Standard End User License Agreement: [apple.com/legal/internet-services/itunes/dev/stdeula](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
+
+## Changes to these terms
+
+If these terms change, we will update this page and the date at the top.
+
+## Contact
+
+pieternatanael@icloud.com
