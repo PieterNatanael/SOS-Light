@@ -87,7 +87,7 @@ enum SurvivalGuide {
                 "Reduce water loss: stay in shade, move less in heat, breathe through your nose.",
                 "Safest sources: rain, flowing clear streams, springs. Avoid still, smelly or discoloured water if you can.",
                 "Boiling makes water safe: a rolling boil for 1 minute (3 minutes at high altitude). Let it cool.",
-                "No way to treat it? Drinking from a stream is usually less dangerous than severe dehydration.",
+                "Only if you can't treat water and are becoming badly dehydrated: clear, flowing water is the less risky choice.",
                 "Never drink seawater or urine; they make dehydration worse."
             ],
             urgent: ["Very little or dark urine, dizziness, or confusion."]
@@ -146,7 +146,8 @@ enum SurvivalGuide {
             steps: [
                 "Check for danger, then tap their shoulders and shout. No response? Call emergency services.",
                 "Tilt the head back gently and look, listen and feel for normal breathing for up to 10 seconds.",
-                "Not breathing normally: push hard and fast in the centre of the chest, about 5–6 cm deep, 100–120 times a minute. Keep going until help arrives or they recover.",
+                "Not breathing normally (adult): push hard and fast in the centre of the chest, about 5–6 cm deep, 100–120 times a minute. Keep going until help arrives or they recover.",
+                "For a child or baby, push more gently. The emergency operator will tell you exactly how.",
                 "The emergency operator can coach you through CPR on speaker.",
                 "Breathing normally: roll them onto their side (recovery position) so the airway stays clear, and keep checking."
             ],
@@ -210,7 +211,7 @@ enum SurvivalGuide {
                 "Feel doors with the back of your hand before opening. If hot, use another way out.",
                 "If your clothes catch fire: stop, drop and roll.",
                 "Can't get out: close the door, block gaps with cloth, and signal from a window.",
-                "Wildfire: move away from the fire across already-burnt or cleared ground, not uphill ahead of it."
+                "Wildfire: follow official evacuation instructions. If you're cut off, move away from the fire's path, never uphill ahead of it."
             ],
             urgent: []
         ),
@@ -220,7 +221,7 @@ enum SurvivalGuide {
             steps: [
                 "Turn on Low Power Mode (Settings › Battery) and SOS Light's Low Power SOS.",
                 "Turn brightness to minimum and lock the phone whenever you're not using it.",
-                "No signal? Airplane Mode stops the phone searching for a network, which drains battery fast. Turn it off now and then to try to send a message. Leave it off if you're waiting for emergency services to call you back.",
+                "No signal? Airplane Mode stops the phone searching for a network, which drains battery fast. Turn it off now and then to try to send a message. Don't use Airplane Mode while you're waiting for emergency services to call you back.",
                 "Use Remind so you only signal every 10 minutes instead of continuously.",
                 "Keep the phone warm, inside your clothes. Cold drains batteries quickly.",
                 "Close other apps. Don't play games, music or videos."
@@ -331,6 +332,13 @@ struct GuideTopicView: View {
                         }
                     }
                 }
+
+                // Shown on every topic, so it's seen even when arriving via search.
+                Label("General information, not medical advice. Call emergency services first whenever you can.", systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundColor(.white.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
             .foregroundColor(.white)
             .padding()
