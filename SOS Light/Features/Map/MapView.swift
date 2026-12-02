@@ -14,6 +14,7 @@ import Network
 // MARK: - Main Map View
 
 struct MapView: View {
+    @CurrentTheme private var theme
     // Shared singleton so the recorded trail survives this view being
     // unmounted (tab switches, the Location tab's Show Map/Back toggle).
     @ObservedObject private var mapManager = MapManager.shared
@@ -92,9 +93,9 @@ struct MapView: View {
 
             VStack {
                 HStack {
-                    Text("MAP")
-                        .font(.system(size: 24, weight: .black, design: .rounded))
-                        .tracking(1.5)
+                    Text(theme.label("Map"))
+                        .font(theme.titleFont(24))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     if mapManager.isOffline {
@@ -269,6 +270,7 @@ struct MapView: View {
 // MARK: - Map Notice Card
 
 private struct MapNoticeCard: View {
+    @CurrentTheme private var theme
     let text: String
     let onDismiss: (() -> Void)?
 
@@ -283,7 +285,7 @@ private struct MapNoticeCard: View {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.caption.bold())
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(theme.textSecondary)
                         .padding(4)
                 }
                 .accessibilityLabel("Dismiss tip")
@@ -294,7 +296,7 @@ private struct MapNoticeCard: View {
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                .stroke(theme.border, lineWidth: 1)
         )
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -304,23 +306,19 @@ private struct MapNoticeCard: View {
 // MARK: - Tracking Settings Sheet
 
 private struct TrackingSettingsSheet: View {
+    @CurrentTheme private var theme
     @ObservedObject var mapManager: MapManager
     @Binding var isPresented: Bool
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("TRACKING")
-                        .font(.system(size: 30, weight: .black, design: .rounded))
-                        .tracking(1.5)
+                    Text(theme.label("Tracking"))
+                        .font(theme.titleFont(30))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -333,7 +331,7 @@ private struct TrackingSettingsSheet: View {
 
                         Text("When on, your trail keeps recording while the screen is locked or you're in another app. This needs \"Always\" location access.\n\nWhen off, tracking pauses as soon as you leave the app and resumes when you come back. Switching tabs inside the app is always fine.\n\nOn long trails, turning this on and locking your screen saves far more battery than leaving the map open, because the display uses much more power than GPS.")
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.75))
+                            .foregroundColor(theme.textSecondary)
 
                         if let warning = permissionWarning {
                             VStack(alignment: .leading, spacing: 10) {
@@ -346,8 +344,8 @@ private struct TrackingSettingsSheet: View {
                                         .font(.subheadline.bold())
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 12)
-                                        .background(Color.white)
-                                        .foregroundColor(.black)
+                                        .background(theme.accent)
+                                        .foregroundColor(theme.onAccent)
                                         .cornerRadius(10)
                                 }
                             }
@@ -361,10 +359,10 @@ private struct TrackingSettingsSheet: View {
                         }
                     }
                     .padding()
-                    .background(Color.white.opacity(0.06))
+                    .background(theme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                            .stroke(theme.border, lineWidth: 1)
                     )
                     .cornerRadius(12)
 
@@ -388,8 +386,8 @@ private struct TrackingSettingsSheet: View {
                     .font(.headline.bold())
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.white)
-                    .foregroundColor(.black)
+                    .background(theme.accent)
+                    .foregroundColor(theme.onAccent)
                     .cornerRadius(12)
                 }
                 .padding()

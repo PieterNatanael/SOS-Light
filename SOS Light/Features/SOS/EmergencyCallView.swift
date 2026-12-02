@@ -123,6 +123,7 @@ enum EmergencyNumbers {
 // MARK: - Sheet
 
 struct EmergencyCallView: View {
+    @CurrentTheme private var theme
     @Binding var isPresented: Bool
     @State private var region: String? = EmergencyNumbers.currentRegion
     @State private var showingCountries = false
@@ -145,14 +146,13 @@ struct EmergencyCallView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color.black, Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("CALL FOR HELP")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .tracking(1.5)
+                    Text(theme.label("Call for help"))
+                        .font(theme.titleFont(28))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     Button(action: { showingCountries = true }) {
@@ -163,14 +163,14 @@ struct EmergencyCallView: View {
                             Spacer()
                             Text("Change")
                                 .font(.footnote.bold())
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(theme.textSecondary)
                             Image(systemName: "chevron.right")
                                 .font(.footnote.bold())
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(theme.textSecondary)
                         }
                         .foregroundColor(.white)
                         .padding()
-                        .background(Color.white.opacity(0.06))
+                        .background(theme.surface)
                         .cornerRadius(12)
                     }
                     .accessibilityLabel("Country: \(countryLabel). Change")
@@ -178,7 +178,7 @@ struct EmergencyCallView: View {
                     if !isKnownCountry {
                         Text("We don't have this country's numbers. 112 or 911 reach emergency services on most mobile networks, and iPhone's Emergency SOS (below) always dials the right number.")
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundColor(theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -204,10 +204,9 @@ struct EmergencyCallView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .foregroundColor(.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                            )
+                            .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                     }
 
                     Button(action: { showResponderCard = true }) {
@@ -216,10 +215,9 @@ struct EmergencyCallView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .foregroundColor(.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                            )
+                            .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                     }
 
                     Button("Close") {
@@ -265,11 +263,11 @@ struct EmergencyCallView: View {
             }
             .padding(primary ? 20 : 14)
             .frame(maxWidth: .infinity)
-            .background(primary ? Color.white : Color.clear)
-            .foregroundColor(primary ? .black : .white)
+            .background(primary ? theme.accent : (theme.isMidnight ? theme.surface : Color.clear))
+            .foregroundColor(primary ? theme.onAccent : .white)
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.white.opacity(primary ? 0 : 0.8), lineWidth: 1.5)
+                    .stroke(Color.white.opacity(primary || theme.isMidnight ? 0 : 0.8), lineWidth: 1.5)
             )
             .cornerRadius(14)
         }
@@ -292,7 +290,7 @@ struct EmergencyCallView: View {
         .foregroundColor(.white)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.06))
+        .background(theme.surface)
         .cornerRadius(12)
     }
 }

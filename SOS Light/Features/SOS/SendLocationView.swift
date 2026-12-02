@@ -13,6 +13,7 @@ import MessageUI
 import ContactsUI
 
 struct SendLocationView: View {
+    @CurrentTheme private var theme
     @Binding var isPresented: Bool
 
     @StateObject private var locationProvider = OneShotLocationProvider()
@@ -29,18 +30,13 @@ struct SendLocationView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("SEND MY LOCATION")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .tracking(1.5)
+                    Text(theme.label("Send my location"))
+                        .font(theme.titleFont(28))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     locationCard
@@ -54,8 +50,8 @@ struct SendLocationView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.white)
-                            .foregroundColor(.black)
+                            .background(theme.accent)
+                            .foregroundColor(theme.onAccent)
                             .cornerRadius(12)
                         }
 
@@ -65,10 +61,9 @@ struct SendLocationView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding()
                                 .foregroundColor(.white)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                                )
+                                .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                         }
 
                         if let status = presenter.statusMessage {
@@ -85,10 +80,9 @@ struct SendLocationView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .foregroundColor(.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                            )
+                            .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                     }
 
                     messagePreview
@@ -97,7 +91,7 @@ struct SendLocationView: View {
 
                     Text("Text messages can get through on a weak signal, even without mobile data. If you are in immediate danger, call your local emergency number. iPhone 14 and later can also text emergency services by satellite when there is no signal at all.")
                         .font(.footnote)
-                        .foregroundColor(.white.opacity(0.7))
+                        .foregroundColor(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Button("Close") {
@@ -148,7 +142,7 @@ struct SendLocationView: View {
                      ? "Accuracy: about \(Int(location.horizontalAccuracy.rounded())) m"
                      : "Accuracy unknown")
                     .font(.footnote)
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundColor(theme.textSecondary)
             } else {
                 HStack(spacing: 10) {
                     ProgressView().tint(.white)
@@ -161,49 +155,49 @@ struct SendLocationView: View {
                 Button(action: { locationProvider.refresh() }) {
                     Label(locationProvider.isLocating ? "Updating…" : "Update Location", systemImage: "arrow.clockwise")
                         .font(.footnote.bold())
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(theme.textSecondary)
                 }
                 .disabled(locationProvider.isLocating)
             }
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.06))
+        .background(theme.surface)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                .stroke(theme.border, lineWidth: 1)
         )
         .cornerRadius(12)
     }
 
     private var messagePreview: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("MESSAGE PREVIEW")
+            Text(theme.label("Message preview"))
                 .font(.caption.bold())
                 .tracking(1)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(theme.textSecondary)
             Text(messageText)
                 .font(.system(.footnote, design: .monospaced))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundColor(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.04))
+        .background(theme.surface)
         .cornerRadius(12)
     }
 
     private var contactsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("EMERGENCY CONTACTS")
+            Text(theme.label("Emergency contacts"))
                 .font(.caption.bold())
                 .tracking(1)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(theme.textSecondary)
 
             if contactsStore.contacts.isEmpty {
                 Text("Add the people you'd want to reach in an emergency. They're saved only on this iPhone.")
                     .font(.footnote)
-                    .foregroundColor(.white.opacity(0.75))
+                    .foregroundColor(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -214,13 +208,13 @@ struct SendLocationView: View {
                             .font(.subheadline.bold())
                         Text(contact.phone)
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(theme.textSecondary)
                     }
                     Spacer()
                     Button(action: { contactsStore.remove(contact) }) {
                         Image(systemName: "minus.circle.fill")
                             .font(.title3)
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(theme.textSecondary)
                     }
                     .accessibilityLabel("Remove \(contact.name)")
                 }
@@ -236,10 +230,10 @@ struct SendLocationView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.06))
+        .background(theme.surface)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                .stroke(theme.border, lineWidth: 1)
         )
         .cornerRadius(12)
     }

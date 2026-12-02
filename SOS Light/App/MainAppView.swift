@@ -72,6 +72,9 @@ struct MainAppView: View {
 
             
         }
+        // The whole app is designed dark; never let Light Mode turn system
+        // text (e.g. the compass letters) black on a black background.
+        .preferredColorScheme(.dark)
         // A Siri / Shortcuts request always lands on the SOS tab.
         .onChange(of: actionRouter.pendingAction) { action in
             if action != nil { selectedTab = 0 }

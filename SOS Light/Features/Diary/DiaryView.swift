@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DiaryView: View {
+    @CurrentTheme private var theme
     @ObservedObject var dataStore: DataStore
     @State private var newText: String = ""
     @State private var selectedAngerLevel: String = "Low"
@@ -8,18 +9,13 @@ struct DiaryView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             VStack(spacing: 14) {
                 HStack {
-                    Text("SOS DIARY")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
-                        .tracking(1.8)
+                    Text(theme.label("SOS Diary"))
+                        .font(theme.titleFont(32))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
                     Spacer()
                     SettingsButton(section: .help)
@@ -28,7 +24,7 @@ struct DiaryView: View {
                 ZStack(alignment: .topLeading) {
                     if newText.isEmpty {
                         Text("Write down your SOS Notes here...")
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(theme.textSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                     }
@@ -39,12 +35,12 @@ struct DiaryView: View {
                         .padding(.vertical, 6)
                         .frame(minHeight: 96, maxHeight: 140)
                         .focused($isEditorFocused)
-                        .background(Color.clear)
+                        .clearTextEditorBackground()
                 }
-                .background(Color.white.opacity(0.08))
+                .background(theme.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                        .stroke(theme.border, lineWidth: 1)
                 )
                 .cornerRadius(12)
 
@@ -66,8 +62,8 @@ struct DiaryView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.white)
-                            .foregroundColor(.black)
+                            .background(theme.accent)
+                            .foregroundColor(theme.onAccent)
                             .cornerRadius(12)
                     }
 
@@ -80,10 +76,9 @@ struct DiaryView: View {
                             .padding()
                             .background(Color.clear)
                             .foregroundColor(.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                            )
+                            .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                             .cornerRadius(12)
                     }
                 }
@@ -96,10 +91,10 @@ struct DiaryView: View {
                                 .foregroundColor(.white)
                             Text(entry.text)
                                 .font(.body)
-                                .foregroundColor(.white.opacity(0.86))
+                                .foregroundColor(theme.textSecondary)
                             Text("Priority Level: \(entry.angerLevel)")
                                 .font(.caption)
-                                .foregroundColor(.white.opacity(0.75))
+                                .foregroundColor(theme.textSecondary)
                         }
                         .listRowBackground(Color.white.opacity(0.06))
                     }

@@ -12,6 +12,8 @@ struct SOS_LightApp: App {
     init() {
         MapManager.resumeRecordingIfNeeded()
         SignalReminderService.shared.activate()
+        // iOS 15: TextEditor has no background modifier; clear the UIKit one.
+        UITextView.appearance().backgroundColor = .clear
     }
 
     var body: some Scene {

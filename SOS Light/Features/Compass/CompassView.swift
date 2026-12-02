@@ -2,23 +2,19 @@ import SwiftUI
 import CoreLocation
 
 struct CompassView: View {
+    @CurrentTheme private var theme
     @StateObject private var locationManager = CompassLocationManager()
     @State private var isCopied = false
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(spacing: 18) {
-                    Text("COMPASS")
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .tracking(2)
+                    Text(theme.label("Compass"))
+                        .font(theme.titleFont(34))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     ZStack {
@@ -26,7 +22,7 @@ struct CompassView: View {
                         // pointing at real north while the phone rotates.
                         ZStack {
                             Circle()
-                                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                .stroke(theme.border, lineWidth: 1)
                                 .frame(width: 250, height: 250)
 
                             ForEach(0..<360, id: \.self) { degree in
@@ -84,10 +80,10 @@ struct CompassView: View {
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.06))
+                    .background(theme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                            .stroke(theme.border, lineWidth: 1)
                     )
                     .cornerRadius(12)
 
@@ -101,8 +97,8 @@ struct CompassView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.white)
-                        .foregroundColor(.black)
+                        .background(theme.accent)
+                        .foregroundColor(theme.onAccent)
                         .cornerRadius(12)
                     }
                 }

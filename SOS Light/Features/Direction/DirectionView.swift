@@ -1,29 +1,25 @@
 import SwiftUI
 
 struct DirectionView: View {
+    @CurrentTheme private var theme
     @StateObject private var locationHandler = DirectionLocationHandler()
     @State private var isLocationLocked = false
     @State private var showMap = true
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             VStack(spacing: 18) {
                 if !showMap {
-                    Text("DIRECTION")
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .tracking(2)
+                    Text(theme.label("Direction"))
+                        .font(theme.titleFont(34))
+                        .tracking(theme.titleTracking)
                         .foregroundColor(.white)
 
                     ZStack {
                         Circle()
-                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                            .stroke(theme.border, lineWidth: 1)
                             .frame(width: 190, height: 190)
 
                         Image(systemName: "location.north.fill")
@@ -48,8 +44,8 @@ struct DirectionView: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.white)
-                                .foregroundColor(.black)
+                                .background(theme.accent)
+                                .foregroundColor(theme.onAccent)
                                 .cornerRadius(12)
                         }
                         .disabled(isLocationLocked)
@@ -63,10 +59,9 @@ struct DirectionView: View {
                                 .padding()
                                 .background(Color.clear)
                                 .foregroundColor(.white)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                                )
+                                .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                                 .cornerRadius(12)
                         }
 
@@ -77,7 +72,7 @@ struct DirectionView: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.white.opacity(0.08))
+                                .background(theme.surface)
                                 .foregroundColor(.white)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12)
@@ -89,7 +84,7 @@ struct DirectionView: View {
 
                     Text("Arrow works offline. It guides you back to the saved location.")
                         .font(.footnote)
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundColor(theme.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                 }

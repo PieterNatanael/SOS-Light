@@ -12,6 +12,7 @@ import SwiftUI
 import UIKit
 
 struct BreathingView: View {
+    @CurrentTheme private var theme
     private struct Phase {
         let label: String
         let seconds: Int
@@ -44,7 +45,7 @@ struct BreathingView: View {
                     .stroke(Color.white.opacity(0.15), lineWidth: 1)
                     .frame(width: 220, height: 220)
                 Circle()
-                    .fill(Color.white.opacity(isRunning ? 0.14 : 0.08))
+                    .fill(theme.isMidnight ? theme.accent.opacity(isRunning ? 0.35 : 0.16) : Color.white.opacity(isRunning ? 0.14 : 0.08))
                     .frame(width: 220, height: 220)
                     .scaleEffect(circleScale)
                 VStack(spacing: 6) {
@@ -55,7 +56,7 @@ struct BreathingView: View {
                     if isRunning {
                         Text("\(secondsLeft)")
                             .font(.system(size: 34, weight: .black, design: .rounded))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(theme.textSecondary)
                             .monospacedDigit()
                     }
                 }
@@ -75,7 +76,7 @@ struct BreathingView: View {
             } else {
                 Text("\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left")
                     .font(.footnote.monospacedDigit())
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(theme.textSecondary)
             }
 
             Button(action: { isRunning ? stop(completed: false) : start() }) {
@@ -83,8 +84,8 @@ struct BreathingView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(isRunning ? Color.clear : Color.white)
-                    .foregroundColor(isRunning ? .white : .black)
+                    .background(isRunning ? Color.clear : theme.accent)
+                    .foregroundColor(isRunning ? .white : theme.onAccent)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
                             .stroke(Color.white.opacity(isRunning ? 0.8 : 0), lineWidth: 1.5)
@@ -94,7 +95,7 @@ struct BreathingView: View {
 
             Text("Follow the circle, or close your eyes and follow the gentle vibrations. Slow breathing helps your body calm down.")
                 .font(.footnote)
-                .foregroundColor(.white.opacity(0.7))
+                .foregroundColor(theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

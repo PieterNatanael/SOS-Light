@@ -154,6 +154,19 @@ struct ThemedSecondaryButtonStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// TextEditor paints an opaque system background on iOS 16+, which made
+    /// white diary text invisible on a white box. Hide it so the card shows.
+    @ViewBuilder
+    func clearTextEditorBackground() -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollContentBackground(.hidden).background(Color.clear)
+        } else {
+            self.background(Color.clear)
+        }
+    }
+}
+
 extension Color {
     init(hex: UInt32) {
         self.init(

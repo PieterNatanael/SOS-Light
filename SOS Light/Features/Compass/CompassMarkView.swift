@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CompassMarkView: View {
     let degree: Double
+    @CurrentTheme private var theme
 
     private var directionText: String {
         switch degree {
@@ -27,11 +28,11 @@ struct CompassMarkView: View {
                 Text(directionText)
                     .font(.headline)
                     .fontWeight(.bold)
-                    .foregroundColor(.primary)
+                    .foregroundColor(degree == 0 && theme.isMidnight ? theme.accent : .white)
                     .rotationEffect(Angle(degrees: -degree))
 
                 Rectangle()
-                    .fill(Color.primary)
+                    .fill(degree == 0 && theme.isMidnight ? theme.accent : Color.white)
                     .frame(width: 2, height: 12)
             }
         }

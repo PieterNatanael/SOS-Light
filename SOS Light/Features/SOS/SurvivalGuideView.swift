@@ -233,6 +233,7 @@ enum SurvivalGuide {
 // MARK: - List
 
 struct SurvivalGuideView: View {
+    @CurrentTheme private var theme
     @Binding var isPresented: Bool
     @State private var search = ""
 
@@ -284,6 +285,7 @@ struct SurvivalGuideView: View {
         }
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
+        .accentColor(theme.isMidnight ? theme.accent : nil)
     }
 }
 

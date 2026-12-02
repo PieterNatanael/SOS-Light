@@ -6,6 +6,7 @@ import SwiftUI
 // In a likely emergency (SOS used recently, or battery low) there is no
 // daily limit and no subscribe prompt.
 struct SOSRelaxView: View {
+    @CurrentTheme private var theme
     private enum Section: String, CaseIterable, Identifiable {
         case breathe = "Breathe"
         case laugh = "Laugh"
@@ -40,23 +41,18 @@ struct SOSRelaxView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 4) {
-                        Text("SOS RELAX")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
-                            .tracking(2)
+                        Text(theme.label("SOS Relax"))
+                            .font(theme.titleFont(34))
+                            .tracking(theme.titleTracking)
                             .foregroundColor(.white)
                         Text("Calm while you wait · works offline")
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.65))
+                            .foregroundColor(theme.textSecondary)
                     }
 
                     if let percent = battery.percentText, battery.shouldSuggestLowPower {
@@ -146,7 +142,7 @@ struct SOSRelaxView: View {
                     if showAnswer {
                         Text(current.punchline)
                             .font(.body.bold())
-                            .foregroundColor(.white.opacity(0.86))
+                            .foregroundColor(theme.textSecondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -156,24 +152,24 @@ struct SOSRelaxView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.white)
-                        .foregroundColor(.black)
+                        .background(theme.accent)
+                        .foregroundColor(theme.onAccent)
                         .cornerRadius(12)
                     }
                 } else {
                     Text(laughKind == .riddles
                          ? "Tap below for a riddle to think about."
                          : "Tap below for a light-hearted joke.")
-                        .foregroundColor(.white.opacity(0.86))
+                        .foregroundColor(theme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
             }
             .padding()
             .frame(maxWidth: .infinity, minHeight: 140)
-            .background(Color.white.opacity(0.06))
+            .background(theme.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                    .stroke(theme.border, lineWidth: 1)
             )
             .cornerRadius(16)
 
@@ -183,8 +179,8 @@ struct SOSRelaxView: View {
             .font(.system(size: 20, weight: .bold, design: .rounded))
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.white)
-            .foregroundColor(.black)
+            .background(theme.accent)
+            .foregroundColor(theme.onAccent)
             .cornerRadius(14)
 
             if let remaining = remainingFreeToday {
@@ -211,17 +207,17 @@ struct SOSRelaxView: View {
                             .foregroundColor(.white)
                         Text(step.detail)
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundColor(theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("FEELING PANICKY? TRY 5-4-3-2-1")
+                Text(theme.label("Feeling panicky? Try 5-4-3-2-1"))
                     .font(.caption.bold())
                     .tracking(1)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(theme.textSecondary)
                 Text(CalmContent.groundingSteps[groundingStep])
                     .font(.title3.weight(.semibold))
                     .foregroundColor(.white)
@@ -239,10 +235,10 @@ struct SOSRelaxView: View {
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white.opacity(0.06))
+            .background(theme.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                    .stroke(theme.border, lineWidth: 1)
             )
             .cornerRadius(12)
 
@@ -251,8 +247,8 @@ struct SOSRelaxView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.white)
-                    .foregroundColor(.black)
+                    .background(theme.accent)
+                    .foregroundColor(theme.onAccent)
                     .cornerRadius(12)
             }
             .sheet(isPresented: $showGuide) {
@@ -260,7 +256,7 @@ struct SOSRelaxView: View {
             }
         }
         .padding()
-        .background(Color.white.opacity(0.04))
+        .background(theme.surface)
         .cornerRadius(16)
     }
 
@@ -285,10 +281,9 @@ struct SOSRelaxView: View {
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                    )
+                    .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                     .padding(.bottom, 10)
             }
         }

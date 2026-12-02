@@ -487,7 +487,7 @@ struct SettingsButton: View {
     @State private var showing = false
 
     var body: some View {
-        Button(action: { showing = true }) {
+        Button(action: open) {
             Image(systemName: "gearshape")
                 .font(.system(size: theme.isMidnight ? 22 : 22, weight: .semibold))
                 .foregroundColor(theme.isMidnight ? theme.textSecondary : tint)
@@ -500,6 +500,18 @@ struct SettingsButton: View {
         .accessibilityLabel("Settings")
         .sheet(isPresented: $showing) {
             SettingsView(isPresented: $showing, scrollTo: section)
+        }
+    }
+
+    // If iOS refused to present (e.g. tapped while another sheet was still
+    // closing), `showing` can be stuck at true with nothing on screen.
+    // Reset it so the next tap always opens Settings.
+    private func open() {
+        if showing {
+            showing = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showing = true }
+        } else {
+            showing = true
         }
     }
 }

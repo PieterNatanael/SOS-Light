@@ -2,24 +2,20 @@ import SwiftUI
 import StoreKit
 
 struct SOSRelaxSubscriptionView: View {
+    @CurrentTheme private var theme
     @Binding var isPresented: Bool
 
     @StateObject private var subscriptionManager = SubscriptionManager.shared
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.black, Color(white: 0.08)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            theme.backgroundView
 
             ScrollView {
                 VStack(spacing: 14) {
-                    Text("SUPPORT SOS LIGHT")
-                        .font(.system(size: 30, weight: .black, design: .rounded))
-                        .tracking(1.6)
+                    Text(theme.label("Support SOS Light"))
+                        .font(theme.titleFont(30))
+                        .tracking(theme.titleTracking)
                         .multilineTextAlignment(.center)
                         .foregroundColor(.white)
 
@@ -28,7 +24,7 @@ struct SOSRelaxSubscriptionView: View {
                     """)
                     .font(.body)
                     .multilineTextAlignment(.center)
-                    .foregroundColor(.white.opacity(0.86))
+                    .foregroundColor(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal)
 
@@ -55,11 +51,11 @@ struct SOSRelaxSubscriptionView: View {
 
                             Text("Free: up to 3 jokes per day")
                                 .font(.footnote)
-                                .foregroundColor(.white.opacity(0.75))
+                                .foregroundColor(theme.textSecondary)
 
                             Text("Full Version: unlimited jokes")
                                 .font(.footnote)
-                                .foregroundColor(.white.opacity(0.75))
+                                .foregroundColor(theme.textSecondary)
 
                             Text("\(product.displayPrice) per year")
                                 .font(.headline)
@@ -68,25 +64,25 @@ struct SOSRelaxSubscriptionView: View {
 
                             Text("Auto-renews yearly unless cancelled at least 24 hours before renewal.")
                                 .font(.footnote)
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             Text("Payment will be charged to your Apple ID. Manage or cancel anytime in App Store Settings.")
                                 .font(.footnote)
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(Color.white.opacity(0.06))
+                        .background(theme.surface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                .stroke(theme.border, lineWidth: 1)
                         )
                         .cornerRadius(12)
                     } else {
                         Text("Full Version to stay ready in emergency.")
-                            .foregroundColor(.white.opacity(0.86))
+                            .foregroundColor(theme.textSecondary)
                             .multilineTextAlignment(.center)
                     }
 
@@ -115,10 +111,9 @@ struct SOSRelaxSubscriptionView: View {
                     .padding()
                     .background(Color.clear)
                     .foregroundColor(.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                    )
+                    .background(theme.isMidnight ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .cornerRadius(12)
                     .cornerRadius(12)
                     .disabled(subscriptionManager.isLoading)
 
@@ -149,7 +144,7 @@ struct SOSRelaxSubscriptionView: View {
                     VStack(spacing: 8) {
                         Text("Also from us")
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(theme.textSecondary)
 
                         Button(action: {
                             if let url = URL(string: "https://apps.apple.com/id/app/low-battery-camera/id6496689003") {
@@ -159,7 +154,7 @@ struct SOSRelaxSubscriptionView: View {
                             Text("LBC - Low Battery Camera ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
                         }
                         .font(.footnote.weight(.semibold))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(theme.textSecondary)
 
                         Button(action: {
                             if let url = URL(string: "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12") {
@@ -169,7 +164,7 @@ struct SOSRelaxSubscriptionView: View {
                             Text("Goodmood Screen Companion ") + Text("(macOS)").foregroundColor(.white.opacity(0.55))
                         }
                         .font(.footnote.weight(.semibold))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(theme.textSecondary)
 
                         Button(action: {
                             if let url = URL(string: "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613") {
@@ -179,7 +174,7 @@ struct SOSRelaxSubscriptionView: View {
                             Text("LBVR - Low Battery Voice Recorder ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
                         }
                         .font(.footnote.weight(.semibold))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(theme.textSecondary)
                     }
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)

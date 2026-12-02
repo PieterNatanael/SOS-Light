@@ -181,6 +181,7 @@ final class TripPlanStore: ObservableObject {
 // MARK: - Sheet
 
 struct TripPlanView: View {
+    @CurrentTheme private var theme
     @Binding var isPresented: Bool
     @ObservedObject private var store = TripPlanStore.shared
     @ObservedObject private var contacts = EmergencyContactsStore.shared
@@ -211,6 +212,7 @@ struct TripPlanView: View {
         }
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
+        .accentColor(theme.isMidnight ? theme.accent : nil)
         .onReceive(clock) { now = $0 }
         .onAppear {
             if draft.contactPhone == nil, let first = contacts.contacts.first {
