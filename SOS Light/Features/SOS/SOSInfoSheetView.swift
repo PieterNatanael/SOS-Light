@@ -85,6 +85,7 @@ struct ShowAdsAndAppFunctionalityView: View {
    • Tap 'Remind' while you wait for help: every 10 minutes (for 3 hours) a notification says it's time to signal. Lock your phone in between to save battery; tapping the reminder runs a 1-minute SOS round.
    • Press 'Call' for your local emergency numbers (police, ambulance, fire). Travelling? Tap Change to pick the country you're in. iPhone always asks before it dials.
    • 'Read Out to Rescuers' shows your GPS position in large type, as numbers and a Plus Code, so you can read it to an emergency operator. GPS works without mobile signal.
+   • 'Show My Medical Info' (in Call for help) is a card for paramedics: blood type, allergies, medicines, conditions and languages. It stays only on this iPhone. Also set up Medical ID in the Health app so it shows on the Lock Screen.
    • Press 'Send My Location' to text your coordinates, a map link, the time and your battery level to your emergency contacts. Texts can get through on a weak signal without mobile data.
   
 """)

@@ -68,6 +68,7 @@ struct TellRescuersView: View {
     @State private var now = Date()
     @State private var copied = false
     @State private var idleTimerWasDisabled = false
+    @State private var showResponderCard = false
 
     private let clock = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
@@ -107,6 +108,18 @@ struct TellRescuersView: View {
                     }
 
                     howToSay
+
+                    Button(action: { showResponderCard = true }) {
+                        Label("Show My Medical Info", systemImage: "staroflife")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .foregroundColor(.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
+                            )
+                    }
                 }
                 .padding()
             }
@@ -120,6 +133,9 @@ struct TellRescuersView: View {
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled
+        }
+        .fullScreenCover(isPresented: $showResponderCard) {
+            ResponderCardView(isPresented: $showResponderCard)
         }
         .onReceive(clock) { now = $0 }
     }

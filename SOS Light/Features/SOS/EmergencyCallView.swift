@@ -127,6 +127,7 @@ struct EmergencyCallView: View {
     @State private var region: String? = EmergencyNumbers.currentRegion
     @State private var showingCountries = false
     @State private var showTellRescuers = false
+    @State private var showResponderCard = false
 
     private var services: [EmergencyService] {
         EmergencyNumbers.services(for: region)
@@ -209,6 +210,18 @@ struct EmergencyCallView: View {
                             )
                     }
 
+                    Button(action: { showResponderCard = true }) {
+                        Label("Show My Medical Info", systemImage: "staroflife")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .foregroundColor(.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
+                            )
+                    }
+
                     Button("Close") {
                         isPresented = false
                     }
@@ -224,6 +237,9 @@ struct EmergencyCallView: View {
         }
         .sheet(isPresented: $showingCountries) {
             CountryPickerView(selection: $region, isPresented: $showingCountries)
+        }
+        .fullScreenCover(isPresented: $showResponderCard) {
+            ResponderCardView(isPresented: $showResponderCard)
         }
         .fullScreenCover(isPresented: $showTellRescuers) {
             TellRescuersView(isPresented: $showTellRescuers)
