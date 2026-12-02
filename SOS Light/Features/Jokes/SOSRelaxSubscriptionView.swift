@@ -135,6 +135,13 @@ struct SOSRelaxSubscriptionView: View {
             if store.tips.isEmpty {
                 if store.isLoading {
                     ProgressView().tint(.white).frame(maxWidth: .infinity)
+                } else if Self.previewTips {
+                    // Development builds only: sample buttons for App Review screenshots.
+                    HStack(spacing: 10) {
+                        tipButton(index: 0, name: "Small tip", price: "$0.99") {}
+                        tipButton(index: 1, name: "Kind tip", price: "$2.99") {}
+                        tipButton(index: 2, name: "Generous tip", price: "$9.99") {}
+                    }
                 } else {
                     Text("Tips aren't available right now. Please try again later.")
                         .font(.footnote)
@@ -144,32 +151,48 @@ struct SOSRelaxSubscriptionView: View {
             } else {
                 HStack(spacing: 10) {
                     ForEach(Array(store.tips.enumerated()), id: \.element.id) { index, tip in
-                        Button(action: { Task { await store.purchase(tip) } }) {
-                            VStack(spacing: 6) {
-                                Image(systemName: ["cup.and.saucer.fill", "heart.fill", "star.fill"][min(index, 2)])
-                                    .font(.system(size: 20, weight: .semibold))
-                                    .foregroundColor(theme.accent)
-                                Text(tip.displayName)
-                                    .font(.caption)
-                                    .foregroundColor(theme.textSecondary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                                Text(tip.displayPrice)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                            }
-                            .padding(.vertical, 14)
-                            .frame(maxWidth: .infinity)
-                            .background(theme.surface)
-                            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-                            .cornerRadius(theme.cardRadius)
+                        tipButton(index: index, name: tip.displayName, price: tip.displayPrice) {
+                            Task { await store.purchase(tip) }
                         }
-                        .disabled(store.isLoading)
-                        .accessibilityLabel("\(tip.displayName), \(tip.displayPrice)")
                     }
                 }
             }
         }
+    }
+
+    // Launch with -PreviewTips (development builds only) to show sample tip
+    // buttons before the products are live in App Store Connect.
+    private static var previewTips: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-PreviewTips")
+        #else
+        return false
+        #endif
+    }
+
+    private func tipButton(index: Int, name: String, price: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: ["cup.and.saucer.fill", "heart.fill", "star.fill"][min(index, 2)])
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(theme.accent)
+                Text(name)
+                    .font(.caption)
+                    .foregroundColor(theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(price)
+                    .font(.headline)
+                    .foregroundColor(.white)
+            }
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(theme.surface)
+            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
+            .cornerRadius(theme.cardRadius)
+        }
+        .disabled(store.isLoading)
+        .accessibilityLabel("\(name), \(price)")
     }
 
     private var yearlyCard: some View {
