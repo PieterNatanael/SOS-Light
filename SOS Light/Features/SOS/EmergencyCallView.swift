@@ -126,6 +126,7 @@ struct EmergencyCallView: View {
     @Binding var isPresented: Bool
     @State private var region: String? = EmergencyNumbers.currentRegion
     @State private var showingCountries = false
+    @State private var showTellRescuers = false
 
     private var services: [EmergencyService] {
         EmergencyNumbers.services(for: region)
@@ -193,8 +194,20 @@ struct EmergencyCallView: View {
                     tipCard(
                         icon: "text.bubble",
                         title: "When they answer",
-                        text: "Say where you are first (Send My Location shows your coordinates), then what happened and how many people need help. Stay on the line and follow their instructions."
+                        text: "Say where you are first, then what happened and how many people need help. Stay on the line and follow their instructions."
                     )
+
+                    Button(action: { showTellRescuers = true }) {
+                        Label("Show My Location to Read Out", systemImage: "text.viewfinder")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .foregroundColor(.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
+                            )
+                    }
 
                     Button("Close") {
                         isPresented = false
@@ -211,6 +224,9 @@ struct EmergencyCallView: View {
         }
         .sheet(isPresented: $showingCountries) {
             CountryPickerView(selection: $region, isPresented: $showingCountries)
+        }
+        .fullScreenCover(isPresented: $showTellRescuers) {
+            TellRescuersView(isPresented: $showTellRescuers)
         }
         .onChange(of: region) { newValue in
             EmergencyNumbers.currentRegion = newValue

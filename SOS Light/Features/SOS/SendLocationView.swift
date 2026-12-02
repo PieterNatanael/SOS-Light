@@ -18,6 +18,7 @@ struct SendLocationView: View {
     @StateObject private var locationProvider = OneShotLocationProvider()
     @ObservedObject private var contactsStore = EmergencyContactsStore.shared
     @StateObject private var presenter = SendLocationPresenter()
+    @State private var showTellRescuers = false
 
     private var messageText: String {
         LocationMessageBuilder.message(
@@ -78,6 +79,18 @@ struct SendLocationView: View {
                         }
                     }
 
+                    Button(action: { showTellRescuers = true }) {
+                        Label("Read Out to Rescuers", systemImage: "text.viewfinder")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .foregroundColor(.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
+                            )
+                    }
+
                     messagePreview
 
                     contactsSection
@@ -99,6 +112,9 @@ struct SendLocationView: View {
                 }
                 .padding()
             }
+        }
+        .fullScreenCover(isPresented: $showTellRescuers) {
+            TellRescuersView(isPresented: $showTellRescuers)
         }
         .onAppear {
             locationProvider.refresh()
