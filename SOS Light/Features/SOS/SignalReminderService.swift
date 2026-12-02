@@ -58,7 +58,7 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
             intentIdentifiers: [],
             options: []
         )
-        center.setNotificationCategories([category])
+        TripPlanStore.registerCategory(on: center, adding: [category])
     }
 
     // MARK: On / off
@@ -159,7 +159,23 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        let isReminder = response.notification.request.content.categoryIdentifier == Self.categoryID
+        let category = response.notification.request.content.categoryIdentifier
+        if category == TripPlanStore.categoryID {
+            DispatchQueue.main.async {
+                switch response.actionIdentifier {
+                case TripPlanStore.extendActionID:
+                    TripPlanStore.shared.extend(by: 3600)
+                case TripPlanStore.backActionID:
+                    TripPlanStore.shared.markBack()
+                    SOSActionRouter.shared.request(.tripPlan)
+                default:
+                    SOSActionRouter.shared.request(.tripPlan)
+                }
+            }
+            completionHandler()
+            return
+        }
+        let isReminder = category == Self.categoryID
         let tapped = response.actionIdentifier == UNNotificationDefaultActionIdentifier
             || response.actionIdentifier == Self.signalActionID
         if isReminder && tapped {

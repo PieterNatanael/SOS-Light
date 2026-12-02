@@ -22,6 +22,8 @@ enum SOSExternalAction: Equatable {
     case sendLocation
     // From a signal reminder notification: one 1-minute SOS round.
     case signalRound
+    // From a trip check-in notification: open the trip plan.
+    case tripPlan
 }
 
 // Intents can run before the SOS screen exists (cold launch from Siri), so

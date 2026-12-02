@@ -17,6 +17,8 @@ struct ContentView: View {
     @State private var showSendLocation = false
     @State private var showEmergencyCall = false
     @State private var showGuide = false
+    @State private var showTripPlan = false
+    @ObservedObject private var trips = TripPlanStore.shared
     @State private var emergencyNumber = EmergencyNumbers.primaryNumber
     // Requests from Siri / Shortcuts / Action button (see SOSIntents.swift).
     @ObservedObject private var actionRouter = SOSActionRouter.shared
@@ -33,7 +35,7 @@ struct ContentView: View {
             // Short screens (iPhone SE, ~600pt usable): tighter spacing and a
             // smaller dial so the hint text below never gets cut off.
             let compact = geometry.size.height < 640
-            VStack(spacing: compact ? 12 : 22) {
+            VStack(spacing: compact ? 9 : 22) {
                 HStack {
                     Text("SOS LIGHT")
                         .font(.system(size: 32, weight: .black, design: .rounded))
@@ -114,16 +116,17 @@ struct ContentView: View {
                         }
                     }
                     .padding(.top, 4)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 ZStack {
                     Circle()
                         .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.2) : Color.white.opacity(0.2), lineWidth: 1)
-                        .frame(width: compact ? 200 : 240, height: compact ? 200 : 240)
+                        .frame(width: compact ? 188 : 240, height: compact ? 188 : 240)
 
                     Circle()
                         .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.35) : Color.white.opacity(0.35), lineWidth: 2)
-                        .frame(width: compact ? 176 : 210, height: compact ? 176 : 210)
+                        .frame(width: compact ? 166 : 210, height: compact ? 166 : 210)
                         .scaleEffect(viewModel.isSOSActive && pulse ? 1.08 : 1.0)
                         .opacity(viewModel.isSOSActive ? 1 : 0.5)
                         .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
@@ -136,7 +139,7 @@ struct ContentView: View {
                         Text(viewModel.isSOSActive ? "STOP SOS" : "START SOS")
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .tracking(1)
-                            .frame(width: compact ? 142 : 170, height: compact ? 142 : 170)
+                            .frame(width: compact ? 136 : 170, height: compact ? 136 : 170)
                             // Low Power while broadcasting: outlined button, so
                             // no large white area keeps the display busy.
                             .background(isDimmedButton ? Color.black : (viewModel.screenColor == .white ? Color.black : Color.white))
@@ -196,6 +199,8 @@ struct ContentView: View {
                         .padding(.horizontal)
                 }
                 
+                tripLink
+
                 Spacer(minLength: 10)
 //                Text("❤️ Love SOS Light? Open SOS Relax to learn more")
 //                    .font(.footnote)
@@ -247,6 +252,36 @@ struct ContentView: View {
                 },
                 secondaryButton: .cancel(Text("Not Now"))
             )
+        }
+    }
+
+    // "Leave a trip plan" when idle; trip status (or OVERDUE) while out.
+    private var tripLink: some View {
+        let onWhite = viewModel.screenColor == .white
+        let foreground: Color = onWhite ? .black : .white
+        let overdue = trips.isOverdue
+        let title: String = {
+            guard let trip = trips.plan else { return "Going out? Leave a trip plan" }
+            if overdue { return "TRIP OVERDUE · tap to check in" }
+            return "On a trip · back by \(TripPlanStore.format(trip.returnBy))"
+        }()
+        return Button(action: { showTripPlan = true }) {
+            HStack(spacing: 6) {
+                Image(systemName: trips.plan == nil ? "figure.hiking" : (overdue ? "exclamationmark.triangle.fill" : "clock"))
+                Text(title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Image(systemName: "chevron.right").font(.caption2.bold())
+            }
+            .font(.system(size: 14, weight: .bold, design: .rounded))
+            .padding(.horizontal, overdue ? 12 : 0)
+            .padding(.vertical, overdue ? 6 : 0)
+            .foregroundColor(overdue ? (onWhite ? .white : .black) : foreground.opacity(0.85))
+            .background(overdue ? foreground : Color.clear)
+            .clipShape(Capsule())
+        }
+        .sheet(isPresented: $showTripPlan) {
+            TripPlanView(isPresented: $showTripPlan)
         }
     }
 
@@ -339,6 +374,8 @@ struct ContentView: View {
             showSendLocation = true
         case .signalRound:
             startSignalRound()
+        case .tripPlan:
+            showTripPlan = true
         }
     }
 
