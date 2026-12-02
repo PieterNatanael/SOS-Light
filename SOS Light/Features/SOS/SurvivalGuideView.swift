@@ -130,15 +130,23 @@ enum SurvivalGuide {
         ),
         GuideTopic(
             id: "burns", icon: "flame", title: "Burns",
-            summary: "Cool running water for 20 minutes.",
+            summary: "Cool it with running water for 20 minutes. No ice, no creams.",
             steps: [
+                "Electrical burn: don't touch the person until the power is switched off or they're away from the source.",
+                "Chemical burn: brush off any dry chemical, then rinse with plenty of running water.",
                 "Cool the burn under cool running water for 20 minutes, as soon as you can.",
                 "Remove rings, watches and tight clothing near the burn, unless stuck to it.",
-                "Cover loosely with cling film or a clean, non-fluffy cloth.",
+                "Cover loosely with cling film or a clean, non-fluffy cloth. Lay cling film on the burn; don't wrap it tightly around an arm or leg.",
                 "Don't use ice, butter, oil or creams, and don't pop blisters.",
                 "Keep the rest of the person warm while you cool the burn."
             ],
-            urgent: ["Burns larger than the person's hand, or on the face, hands, feet or genitals, or any burn to a child."]
+            urgent: [
+                "Burns larger than the person's hand, or on the face, hands, feet or genitals.",
+                "White, leathery or charred skin.",
+                "Any electrical or chemical burn.",
+                "Coughing, a hoarse voice or trouble breathing after smoke or fire.",
+                "Any burn to a child or a pregnant person."
+            ]
         ),
         GuideTopic(
             id: "cpr", icon: "heart", title: "Unresponsive Person & CPR",
