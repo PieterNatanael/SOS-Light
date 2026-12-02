@@ -11,6 +11,9 @@ import UIKit
 private enum SOSConstants {
     static let pulseInterval: TimeInterval = 0.5
     static let restartDelay: TimeInterval = 3.0
+    // Low Power: same Morse pattern, longer rest between rounds. The torch is
+    // lit ~7.5 s per round, so duty drops from ~44% (3 s rest) to ~26%.
+    static let lowPowerRestartDelay: TimeInterval = 15.0
 }
 
 @MainActor
@@ -32,6 +35,28 @@ final class SOSViewModel: ObservableObject {
     }
 
     private static let soundDefaultsKey = "SOS.isSoundOn"
+
+    // Low Power SOS: torch + optional tone only. The screen stays black and is
+    // dimmed to minimum (a full-brightness white flash is one of the biggest
+    // drains), and the rest between rounds is longer. Remembered across launches.
+    @Published var isLowPowerMode: Bool = UserDefaults.standard.bool(forKey: SOSViewModel.lowPowerDefaultsKey) {
+        didSet {
+            UserDefaults.standard.set(isLowPowerMode, forKey: Self.lowPowerDefaultsKey)
+            guard isSOSActive else { return }
+            if isLowPowerMode {
+                screenColor = .black
+                ScreenBrightness.dim()
+            } else {
+                ScreenBrightness.restore()
+            }
+        }
+    }
+
+    private static let lowPowerDefaultsKey = "SOS.isLowPowerMode"
+
+    private var restartDelay: TimeInterval {
+        isLowPowerMode ? SOSConstants.lowPowerRestartDelay : SOSConstants.restartDelay
+    }
 
     // A single cancellable task drives the whole broadcast loop (pattern +
     // pause + repeat). Previously the restart timer was never stored, so a
@@ -60,6 +85,9 @@ final class SOSViewModel: ObservableObject {
         // Keep the screen awake: if the phone auto-locks, the screen flash
         // stops and the app is suspended mid-signal.
         UIApplication.shared.isIdleTimerDisabled = true
+        if isLowPowerMode {
+            ScreenBrightness.dim()
+        }
         if isSoundOn {
             signalService.prepareSound()
         }
@@ -72,14 +100,20 @@ final class SOSViewModel: ObservableObject {
                     self.emit(value)
                     try? await Task.sleep(nanoseconds: Self.nanoseconds(SOSConstants.pulseInterval))
                 }
-                try? await Task.sleep(nanoseconds: Self.nanoseconds(SOSConstants.restartDelay))
+                // Rest in short steps so switching Low Power on/off takes
+                // effect within half a second instead of after a long pause.
+                var rested: TimeInterval = 0
+                while !Task.isCancelled, let self, rested < self.restartDelay {
+                    try? await Task.sleep(nanoseconds: Self.nanoseconds(SOSConstants.pulseInterval))
+                    rested += SOSConstants.pulseInterval
+                }
             }
         }
     }
 
     private func emit(_ value: Bool) {
         signalService.setFlash(on: value)
-        toggleScreen(on: value)
+        toggleScreen(on: value && !isLowPowerMode)
         // Tone follows the light exactly: on for the whole dot/dash, off in gaps.
         signalService.setSound(on: value && isSoundOn)
     }
@@ -112,10 +146,86 @@ final class SOSViewModel: ObservableObject {
         signalService.stopSound()
         screenColor = .black
         UIApplication.shared.isIdleTimerDisabled = false
+        ScreenBrightness.restore()
     }
 
     // The screen flashes by swapping between the two high-contrast background colors.
     func toggleScreen(on: Bool) {
         screenColor = on ? .white : .black
+    }
+}
+
+// MARK: - Screen brightness (Low Power SOS)
+
+@MainActor
+enum ScreenBrightness {
+    private static var savedBrightness: CGFloat?
+
+    private static var screen: UIScreen? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first?.screen
+    }
+
+    // Dim to minimum, remembering the user's level to put back later.
+    static func dim() {
+        guard let screen else { return }
+        if savedBrightness == nil {
+            savedBrightness = screen.brightness
+        }
+        screen.brightness = 0
+    }
+
+    static func restore() {
+        guard let saved = savedBrightness else { return }
+        screen?.brightness = saved
+        savedBrightness = nil
+    }
+}
+
+// MARK: - Battery
+
+@MainActor
+final class BatteryMonitor: ObservableObject {
+    @Published private(set) var level: Float = -1 // -1 = unknown (Simulator)
+    @Published private(set) var isCharging = false
+    @Published private(set) var isSystemLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+    private var observers: [NSObjectProtocol] = []
+
+    init() {
+        let device = UIDevice.current
+        device.isBatteryMonitoringEnabled = true
+        update()
+
+        let center = NotificationCenter.default
+        for name in [UIDevice.batteryLevelDidChangeNotification,
+                     UIDevice.batteryStateDidChangeNotification,
+                     Notification.Name.NSProcessInfoPowerStateDidChange] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.update() }
+            })
+        }
+    }
+
+    deinit {
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
+    private func update() {
+        let device = UIDevice.current
+        level = device.batteryLevel
+        isCharging = device.batteryState == .charging || device.batteryState == .full
+        isSystemLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+    }
+
+    var percentText: String? {
+        level >= 0 ? "\(Int((level * 100).rounded()))%" : nil
+    }
+
+    // Worth suggesting Low Power SOS: battery under 20% and not charging,
+    // or iOS Low Power Mode is already on.
+    var shouldSuggestLowPower: Bool {
+        (level >= 0 && level < 0.2 && !isCharging) || isSystemLowPowerMode
     }
 }

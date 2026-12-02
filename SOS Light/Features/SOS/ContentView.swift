@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = SOSViewModel()
+    @StateObject private var battery = BatteryMonitor()
     @State private var showAdsAndAppFunctionality = false
     @State private var pulse = false
     @State private var showSendLocation = false
@@ -20,28 +21,16 @@ struct ContentView: View {
     
     var body: some View {
         GeometryReader { geometry in
-            VStack(spacing: 28) {
+            // Short screens (iPhone SE, ~600pt usable): tighter spacing and a
+            // smaller dial so the hint text below never gets cut off.
+            let compact = geometry.size.height < 640
+            VStack(spacing: compact ? 12 : 22) {
                 HStack {
                     Text("SOS LIGHT")
                         .font(.system(size: 32, weight: .black, design: .rounded))
                         .foregroundColor(viewModel.screenColor == .white ? .black : .white)
                         .tracking(2)
                     Spacer()
-                    Button(action: {
-                        viewModel.isSoundOn.toggle()
-                    }) {
-                        Image(systemName: viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill")
-                            .font(.system(size: 20, weight: .semibold))
-                            .frame(width: 24, height: 24)
-                            .foregroundColor(viewModel.screenColor == .white ? .black : .white)
-                            .padding(10)
-                            .overlay(
-                                Circle()
-                                    .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.5) : Color.white.opacity(0.45), lineWidth: 1)
-                            )
-                    }
-                    .accessibilityLabel(viewModel.isSoundOn ? "SOS sound on" : "SOS sound off")
-                    .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
                     Button(action: {
                         showAdsAndAppFunctionality = true
                     }) {
@@ -58,7 +47,7 @@ struct ContentView: View {
                 .padding(.top, geometry.safeAreaInsets.top + 8)
 
                 VStack(spacing: 10) {
-                    Text(viewModel.isSOSActive ? "BROADCASTING" : "STANDBY")
+                    Text(statusLine)
                         .font(.system(size: 13, weight: .bold, design: .monospaced))
                         .tracking(1.2)
                         .foregroundColor(viewModel.screenColor == .white ? .black.opacity(0.8) : .white.opacity(0.8))
@@ -73,16 +62,36 @@ struct ContentView: View {
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundColor(viewModel.screenColor == .white ? .black : .white)
                     }
+
+                    HStack(spacing: 10) {
+                        modeToggle(
+                            title: "SOUND",
+                            systemImage: viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
+                            isOn: viewModel.isSoundOn,
+                            hint: "Plays a loud tone with the light signal, even in silent mode"
+                        ) {
+                            viewModel.isSoundOn.toggle()
+                        }
+                        modeToggle(
+                            title: "LOW POWER",
+                            systemImage: viewModel.isLowPowerMode ? "battery.25" : "battery.100",
+                            isOn: viewModel.isLowPowerMode,
+                            hint: "Torch only with a dim screen and longer pauses, so the signal lasts longer"
+                        ) {
+                            viewModel.isLowPowerMode.toggle()
+                        }
+                    }
+                    .padding(.top, 4)
                 }
 
                 ZStack {
                     Circle()
                         .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.2) : Color.white.opacity(0.2), lineWidth: 1)
-                        .frame(width: 240, height: 240)
+                        .frame(width: compact ? 200 : 240, height: compact ? 200 : 240)
 
                     Circle()
                         .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.35) : Color.white.opacity(0.35), lineWidth: 2)
-                        .frame(width: 210, height: 210)
+                        .frame(width: compact ? 176 : 210, height: compact ? 176 : 210)
                         .scaleEffect(viewModel.isSOSActive && pulse ? 1.08 : 1.0)
                         .opacity(viewModel.isSOSActive ? 1 : 0.5)
                         .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
@@ -93,9 +102,11 @@ struct ContentView: View {
                         Text(viewModel.isSOSActive ? "STOP SOS" : "START SOS")
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .tracking(1)
-                            .frame(width: 170, height: 170)
-                            .background(viewModel.screenColor == .white ? Color.black : Color.white)
-                            .foregroundColor(viewModel.screenColor == .white ? .white : .black)
+                            .frame(width: compact ? 142 : 170, height: compact ? 142 : 170)
+                            // Low Power while broadcasting: outlined button, so
+                            // no large white area keeps the display busy.
+                            .background(isDimmedButton ? Color.black : (viewModel.screenColor == .white ? Color.black : Color.white))
+                            .foregroundColor(isDimmedButton ? .white : (viewModel.screenColor == .white ? .white : .black))
                             .clipShape(Circle())
                             .overlay(
                                 Circle()
@@ -123,13 +134,26 @@ struct ContentView: View {
                     SendLocationView(isPresented: $showSendLocation)
                 }
 
-                Text(viewModel.isSoundOn
-                     ? "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
-                     : "Tap once to send the SOS signal pattern with flash + screen. Tap the speaker to add a loud sound.")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(viewModel.screenColor == .white ? .black.opacity(0.7) : .white.opacity(0.7))
-                    .padding(.horizontal)
+                if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
+                    Button(action: { viewModel.isLowPowerMode = true }) {
+                        Label(lowBatteryPrompt, systemImage: "battery.25")
+                            .font(.footnote.bold())
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .foregroundColor(.black)
+                            .background(Color.white)
+                            .clipShape(Capsule())
+                    }
+                    .accessibilityHint("Turns on Low Power SOS")
+                } else {
+                    Text(footnoteText)
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundColor(viewModel.screenColor == .white ? .black.opacity(0.7) : .white.opacity(0.7))
+                        .padding(.horizontal)
+                }
                 
                 Spacer(minLength: 10)
 //                Text("❤️ Love SOS Light? Open SOS Relax to learn more")
@@ -166,6 +190,50 @@ struct ContentView: View {
         .onChange(of: actionRouter.pendingAction) { _ in
             handlePendingAction()
         }
+    }
+
+    private var isDimmedButton: Bool {
+        viewModel.isLowPowerMode && viewModel.isSOSActive
+    }
+
+    private var statusLine: String {
+        let state = viewModel.isSOSActive ? "BROADCASTING" : "STANDBY"
+        guard let percent = battery.percentText else { return state }
+        return "\(state) · BATTERY \(percent)"
+    }
+
+    private var lowBatteryPrompt: String {
+        if let percent = battery.percentText, !battery.isSystemLowPowerMode {
+            return "Battery \(percent). Tap for Low Power SOS"
+        }
+        return "Battery saver is on. Tap for Low Power SOS"
+    }
+
+    private var footnoteText: String {
+        if viewModel.isLowPowerMode {
+            return "Low Power: torch only, dim screen, longer pause between rounds. Point the torch toward where help may come from."
+        }
+        if viewModel.isSoundOn {
+            return "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
+        }
+        return "Tap once to send the SOS signal with flash + screen."
+    }
+
+    private func modeToggle(title: String, systemImage: String, isOn: Bool, hint: String, action: @escaping () -> Void) -> some View {
+        let onWhite = viewModel.screenColor == .white
+        let foreground: Color = onWhite ? .black : .white
+        return Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .foregroundColor(isOn ? (onWhite ? .white : .black) : foreground)
+                .background(isOn ? foreground : Color.clear)
+                .overlay(Capsule().stroke(foreground.opacity(isOn ? 1 : 0.6), lineWidth: 1))
+                .clipShape(Capsule())
+        }
+        .accessibilityLabel("\(title.capitalized) \(isOn ? "on" : "off")")
+        .accessibilityHint(hint)
     }
 
     // Only act once the app is actually in the foreground: a shortcut can
