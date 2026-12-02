@@ -105,8 +105,20 @@ struct DirectionView: View {
             }
             .padding(showMap ? 0 : 16)
         }
+        // Only the arrow screen needs this handler; the map has its own
+        // location manager. Don't burn GPS + compass for a hidden screen.
         .onAppear {
-            locationHandler.start()
+            if !showMap { locationHandler.start() }
+        }
+        .onDisappear {
+            locationHandler.stop()
+        }
+        .onChange(of: showMap) { isShowingMap in
+            if isShowingMap {
+                locationHandler.stop()
+            } else {
+                locationHandler.start()
+            }
         }
     }
 }

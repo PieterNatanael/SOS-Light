@@ -1,10 +1,38 @@
 import CoreLocation
 
+// Shared heading helpers used by the compass, direction arrow and map arrow.
+enum HeadingMath {
+    // True north when iOS can provide it (needs a location fix); otherwise
+    // magnetic. trueHeading is -1 when invalid, which would skew any arrow.
+    static func bestHeading(_ heading: CLHeading) -> Double {
+        heading.trueHeading >= 0 ? heading.trueHeading : heading.magneticHeading
+    }
+
+    // Returns a new rotation that reaches `target` (mod 360) from `current`
+    // via the shortest turn, so animations never spin the long way around
+    // when crossing 0°/360°.
+    static func continuousRotation(from current: Double, to target: Double) -> Double {
+        var delta = (target - current).truncatingRemainder(dividingBy: 360)
+        if delta > 180 { delta -= 360 }
+        if delta < -180 { delta += 360 }
+        return current + delta
+    }
+
+    // Normalizes any angle into 0..<360 for display.
+    static func normalized(_ degrees: Double) -> Double {
+        let value = degrees.truncatingRemainder(dividingBy: 360)
+        return value < 0 ? value + 360 : value
+    }
+}
+
 final class CompassLocationManager: NSObject, ObservableObject {
     private let locationManager = CLLocationManager()
     private let geocoder = CLGeocoder()
 
+    // 0..<360, for the text label.
     @Published var heading: Double = 0
+    // Unwrapped (may exceed 360 or go negative) so the dial animates smoothly.
+    @Published var dialRotation: Double = 0
     @Published var altitude: Double = 0
     @Published var accuracy: CLLocationAccuracy = 0
     @Published var coordinates: CLLocationCoordinate2D?
@@ -17,23 +45,55 @@ final class CompassLocationManager: NSObject, ObservableObject {
     @Published var subLocality: String = ""
     @Published var thoroughfare: String = ""
 
+    // Apple rate-limits reverse geocoding; firing it on every GPS tick made
+    // requests fail and the place name flicker back to "Unknown Location".
+    private var lastGeocodedLocation: CLLocation?
+    private var lastGeocodeDate: Date?
+    private let geocodeMinDistance: CLLocationDistance = 100
+    private let geocodeMinInterval: TimeInterval = 60
+
     override init() {
         super.init()
-        setupLocationManager()
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyBest
+        locationManager.headingFilter = 1
     }
 
-    private func setupLocationManager() {
-        locationManager.delegate = self
+    // Started/stopped with the Compass tab's visibility so GPS and the
+    // magnetometer don't keep running after the user leaves the tab.
+    func start() {
         locationManager.requestWhenInUseAuthorization()
-        locationManager.desiredAccuracy = kCLLocationAccuracyBest
         locationManager.startUpdatingLocation()
         locationManager.startUpdatingHeading()
+    }
+
+    func stop() {
+        locationManager.stopUpdatingLocation()
+        locationManager.stopUpdatingHeading()
+        geocoder.cancelGeocode()
+    }
+
+    private func reverseGeocodeIfNeeded(for location: CLLocation) {
+        guard !geocoder.isGeocoding else { return }
+        if let lastLocation = lastGeocodedLocation, let lastDate = lastGeocodeDate {
+            let movedFarEnough = location.distance(from: lastLocation) >= geocodeMinDistance
+            let waitedLongEnough = Date().timeIntervalSince(lastDate) >= geocodeMinInterval
+            guard movedFarEnough || waitedLongEnough else { return }
+        }
+        lastGeocodedLocation = location
+        lastGeocodeDate = Date()
+        performReverseGeocoding(for: location)
     }
 
     private func performReverseGeocoding(for location: CLLocation) {
         geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, error in
             guard let placemark = placemarks?.first, error == nil else {
-                self?.resetLocationDetails()
+                // Keep the last good name on a transient failure (offline,
+                // throttled); allow an earlier retry next time.
+                DispatchQueue.main.async {
+                    self?.lastGeocodeDate = nil
+                    self?.lastGeocodedLocation = nil
+                }
                 return
             }
 
@@ -62,28 +122,18 @@ final class CompassLocationManager: NSObject, ObservableObject {
                     nameParts.append(country)
                 }
 
-                self?.placeName = nameParts.joined(separator: ", ")
+                self?.placeName = nameParts.isEmpty ? "Unknown Location" : nameParts.joined(separator: ", ")
             }
-        }
-    }
-
-    private func resetLocationDetails() {
-        DispatchQueue.main.async {
-            self.placeName = "Unknown Location"
-            self.country = ""
-            self.administrativeArea = ""
-            self.subAdministrativeArea = ""
-            self.locality = ""
-            self.subLocality = ""
-            self.thoroughfare = ""
         }
     }
 }
 
 extension CompassLocationManager: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        let value = HeadingMath.bestHeading(newHeading)
         DispatchQueue.main.async {
-            self.heading = newHeading.magneticHeading
+            self.heading = value
+            self.dialRotation = HeadingMath.continuousRotation(from: self.dialRotation, to: -value)
         }
     }
 
@@ -93,7 +143,7 @@ extension CompassLocationManager: CLLocationManagerDelegate {
             self.altitude = location.altitude
             self.accuracy = location.horizontalAccuracy
             self.coordinates = location.coordinate
-            self.performReverseGeocoding(for: location)
+            self.reverseGeocodeIfNeeded(for: location)
         }
     }
 }

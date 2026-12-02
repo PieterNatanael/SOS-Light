@@ -535,7 +535,12 @@ struct TrailMapView: UIViewRepresentable {
             context.coordinator.lastAppliedToken = regionUpdateToken
         }
 
-        if context.coordinator.lastDrawnTrailCount != trailCoordinates.count {
+        // Count alone isn't enough: starting a new 1-point trail after an old
+        // 1-point trail keeps the count at 1 and would leave the old start pin.
+        let start = trailCoordinates.first
+        let startChanged = start?.latitude != context.coordinator.lastDrawnStart?.latitude
+            || start?.longitude != context.coordinator.lastDrawnStart?.longitude
+        if context.coordinator.lastDrawnTrailCount != trailCoordinates.count || startChanged {
             mapView.removeOverlays(mapView.overlays)
             mapView.removeAnnotations(mapView.annotations.filter { $0 is StartAnnotation })
 
@@ -549,6 +554,7 @@ struct TrailMapView: UIViewRepresentable {
                 mapView.addAnnotation(annotation)
             }
             context.coordinator.lastDrawnTrailCount = trailCoordinates.count
+            context.coordinator.lastDrawnStart = start
         }
     }
 
@@ -564,6 +570,7 @@ struct TrailMapView: UIViewRepresentable {
         var parent: TrailMapView
         var lastAppliedToken = -1
         var lastDrawnTrailCount = 0
+        var lastDrawnStart: CLLocationCoordinate2D?
         var isProgrammaticChange = false
 
         init(_ parent: TrailMapView) {
@@ -667,6 +674,16 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     private var isHeadingActive = false
     private var isForeground = true
+
+    // The singleton is otherwise created only when the Location tab opens, so
+    // a trail that was recording when the app was closed wouldn't resume (and
+    // its reminder wouldn't re-arm) until the user visited that tab. Called at
+    // launch; does nothing — and asks for no permission — unless a trail was
+    // actually recording.
+    static func resumeRecordingIfNeeded() {
+        guard UserDefaults.standard.bool(forKey: isRecordingDefaultsKey) else { return }
+        _ = shared
+    }
 
     override init() {
         authorizationStatus = locationManager.authorizationStatus
@@ -792,7 +809,10 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         guard let userCoordinate = lastLocation?.coordinate,
               let start = trailCoordinates.first else { return }
         let bearingToStart = bearing(from: userCoordinate, to: start)
-        arrowRotationToStart = bearingToStart - newHeading.trueHeading
+        arrowRotationToStart = HeadingMath.continuousRotation(
+            from: arrowRotationToStart,
+            to: bearingToStart - HeadingMath.bestHeading(newHeading)
+        )
     }
 
     func toggleTrailRecording() {

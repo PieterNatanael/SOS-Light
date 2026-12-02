@@ -20,6 +20,11 @@ final class DirectionLocationHandler: NSObject, ObservableObject, CLLocationMana
         locationManager.startUpdatingHeading()
     }
 
+    func stop() {
+        locationManager.stopUpdatingLocation()
+        locationManager.stopUpdatingHeading()
+    }
+
     func saveCurrentLocation() {
         if let loc = locationManager.location?.coordinate {
             savedLocation = loc
@@ -31,9 +36,8 @@ final class DirectionLocationHandler: NSObject, ObservableObject, CLLocationMana
               let targetLoc = savedLocation else { return }
 
         let bearingToTarget = getBearing(from: userLoc, to: targetLoc)
-        let heading = newHeading.trueHeading
-        let angle = bearingToTarget - heading
-        arrowRotation = angle
+        let heading = HeadingMath.bestHeading(newHeading)
+        arrowRotation = HeadingMath.continuousRotation(from: arrowRotation, to: bearingToTarget - heading)
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {

@@ -22,32 +22,35 @@ struct CompassView: View {
                         .foregroundColor(.white)
 
                     ZStack {
-                        Circle()
-                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
-                            .frame(width: 250, height: 250)
+                        // The dial turns opposite to the heading so "N" keeps
+                        // pointing at real north while the phone rotates.
+                        ZStack {
+                            Circle()
+                                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                .frame(width: 250, height: 250)
 
-                        ForEach(0..<360, id: \.self) { degree in
-                            if degree % 15 == 0 {
-                                CompassMarkView(degree: Double(degree))
+                            ForEach(0..<360, id: \.self) { degree in
+                                if degree % 15 == 0 {
+                                    CompassMarkView(degree: Double(degree))
+                                }
                             }
+
+                            Circle()
+                                .stroke(Color.white.opacity(0.45), lineWidth: 2)
+                                .frame(width: 260, height: 260)
                         }
+                        .rotationEffect(Angle(degrees: locationManager.dialRotation))
+                        .animation(.easeOut(duration: 0.3), value: locationManager.dialRotation)
 
-                        Circle()
-                            .stroke(Color.white.opacity(0.45), lineWidth: 2)
-                            .frame(width: 260, height: 260)
-                            .rotationEffect(Angle(degrees: locationManager.heading))
-                            .animation(.easeInOut(duration: 1), value: locationManager.heading)
-
+                        // Fixed arrow: the direction the phone is facing.
                         Image(systemName: "location.north.fill")
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: 100, height: 100)
                             .foregroundColor(.white)
-                            .rotationEffect(Angle(degrees: -locationManager.heading))
                     }
-                    .rotationEffect(Angle(degrees: locationManager.heading))
 
-                    Text("Current Heading: \(Int(locationManager.heading))°")
+                    Text("Current Heading: \(Int(locationManager.heading.rounded()) % 360)°")
                         .font(.headline)
                         .foregroundColor(.white.opacity(0.9))
 
@@ -107,6 +110,8 @@ struct CompassView: View {
                 .padding(.vertical)
             }
         }
+        .onAppear { locationManager.start() }
+        .onDisappear { locationManager.stop() }
     }
 
     private func coordinatesString(_ coordinate: CLLocationCoordinate2D) -> String {

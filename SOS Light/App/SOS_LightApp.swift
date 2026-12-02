@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct SOS_LightApp: App {
+    init() {
+        MapManager.resumeRecordingIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             MainAppView()
