@@ -55,15 +55,16 @@ enum SurvivalGuide {
         ),
         GuideTopic(
             id: "cold", icon: "thermometer.snowflake", title: "Cold & Hypothermia",
-            summary: "Cold kills slowly and quietly. Insulate, stay dry, and protect the body's core.",
+            summary: "Cold creeps up quietly. Get out of the wind, stay dry, and protect the body's core.",
             steps: [
-                "Get out of wind and rain. Wet clothing loses most of its warmth.",
+                "Get out of wind and rain. Wet clothing loses most of its warmth, so change into dry clothes if you have any.",
                 "Sit on something (pack, branches, foam) rather than bare ground; the ground pulls heat away fast.",
                 "Cover your head and neck. Put on all dry layers you have.",
                 "Huddle together with others, sharing warmth.",
                 "Warning signs: strong shivering, clumsy hands, slurred speech, confusion, unusual tiredness.",
-                "Warm the person gently: dry clothes, insulation, warm (not hot) sweet drinks only if fully awake.",
-                "Handle a very cold person gently. Don't rub their arms or legs, and no alcohol."
+                "Warm the person gently, starting with the chest, neck, armpits and groin. Warm (not hot) sweet drinks only if they're fully awake.",
+                "Handle a very cold person gently and keep them lying flat. Don't rub their arms or legs, and no alcohol.",
+                "If they become unresponsive and aren't breathing normally, start CPR."
             ],
             urgent: ["Shivering stops while still cold, or the person becomes confused or very drowsy."]
         ),
@@ -72,10 +73,12 @@ enum SurvivalGuide {
             summary: "Get into shade, cool down, and drink before you're very thirsty.",
             steps: [
                 "Rest in shade during the hottest hours. Move in the early morning or evening.",
+                "Wear loose, light clothing and cover your head from direct sun.",
                 "Heat exhaustion: heavy sweating, weakness, headache, nausea, dizziness. Rest in shade, loosen clothing, sip water.",
                 "Cool the body: wet the skin and fan it, or put cool wet cloths on the neck, armpits and groin.",
-                "Keep skin covered from direct sun; it protects better than bare skin.",
-                "Heat stroke is life-threatening: confusion, hot skin, fainting or seizures. Cool them as fast as possible and get help."
+                "Not better within 30 minutes? Treat it as heat stroke and get help.",
+                "Heat stroke is life-threatening: confusion, hot skin, fainting or seizures. Call emergency services, then cool them as fast as you can, with cold water over the whole body if possible.",
+                "Don't give drinks to someone who is confused or not fully awake."
             ],
             urgent: ["Confusion, collapse, seizure, or very hot skin."]
         ),
@@ -109,9 +112,11 @@ enum SurvivalGuide {
             summary: "Press hard on the wound and don't let go.",
             steps: [
                 "Call emergency services, or get someone else to call.",
+                "If you can, put gloves or a plastic bag between your hand and the blood.",
                 "Press firmly and directly on the wound with a cloth, clothing or your hand.",
                 "Keep pressing without lifting to check. If blood soaks through, add more cloth on top and press harder.",
-                "Bleeding from an arm or leg that won't stop with pressure: if you have a tourniquet and know how, apply it 5–7 cm above the wound, tighten until bleeding stops, and note the time.",
+                "Something stuck in the wound? Don't pull it out. Press firmly around it instead.",
+                "Bleeding from an arm or leg that won't stop with pressure: if you have a tourniquet and know how, apply it 5–7 cm above the wound (not over a joint), tighten until bleeding stops, and note the time. Don't loosen or remove it; leave that to medical help.",
                 "Keep the person lying down and warm."
             ],
             urgent: ["Blood spurting or pooling, or bleeding that doesn't slow with firm pressure."]
@@ -121,10 +126,11 @@ enum SurvivalGuide {
             summary: "Keep it still in the position you found it.",
             steps: [
                 "Don't try to straighten a limb that looks bent or out of place.",
+                "Bone through the skin? Cover it loosely with a clean cloth. Don't push it back in.",
                 "Keep it still: pad around it and support it with clothing, a pack or a splint (stick, rolled magazine) tied above and below the injury.",
                 "Check fingers or toes past the injury stay warm and pink. Loosen ties if they go numb, pale or blue.",
-                "Cool a sprain with cold water or a cloth (not ice directly on skin) and raise it if that's comfortable.",
-                "Suspected neck or back injury: don't move the person unless they are in danger where they are."
+                "Cool a sprain with cold water or a cold cloth for up to 20 minutes at a time (not ice directly on skin), and raise it if that's comfortable.",
+                "Suspected neck or back injury: don't move the person unless they're in danger where they are. Keep their head still, in line with their body."
             ],
             urgent: ["Bone through the skin, a cold or pale limb, or a possible neck or back injury."]
         ),
@@ -153,9 +159,10 @@ enum SurvivalGuide {
             summary: "Not breathing normally? Call for help and push hard and fast in the centre of the chest.",
             steps: [
                 "Check for danger, then tap their shoulders and shout. No response? Call emergency services.",
-                "Tilt the head back gently and look, listen and feel for normal breathing for up to 10 seconds.",
+                "Tilt the head back gently and look, listen and feel for normal breathing for up to 10 seconds. Occasional gasps are not normal breathing.",
                 "Not breathing normally (adult): push hard and fast in the centre of the chest, about 5–6 cm deep, 100–120 times a minute. Keep going until help arrives or they recover.",
                 "For a child or baby, push more gently. The emergency operator will tell you exactly how.",
+                "If a defibrillator (AED) is nearby, send someone for it. Switch it on and follow its spoken instructions.",
                 "The emergency operator can coach you through CPR on speaker.",
                 "Breathing normally: roll them onto their side (recovery position) so the airway stays clear, and keep checking."
             ],
@@ -166,10 +173,12 @@ enum SurvivalGuide {
             summary: "After a serious injury: lay them down, keep them warm, get help.",
             steps: [
                 "Signs: pale, cold, clammy skin; fast, weak pulse; fast breathing; confusion or anxiety.",
+                "Call emergency services.",
                 "Lay the person down. Treat any cause you can, such as bleeding.",
-                "Keep them warm with a cover underneath and on top.",
+                "Severe allergic reaction (swelling, trouble breathing)? If they have an adrenaline auto-injector, help them use it.",
+                "Loosen tight clothing and keep them warm with a cover underneath and on top.",
                 "Don't give food or drink.",
-                "Stay with them, reassure them, and keep checking breathing."
+                "Stay with them, reassure them, and keep checking breathing. If they stop breathing normally, start CPR."
             ],
             urgent: ["Always: shock is a medical emergency."]
         ),
