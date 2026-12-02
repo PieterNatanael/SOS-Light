@@ -1,0 +1,340 @@
+//
+//  SurvivalGuideView.swift
+//  SOS Light
+//
+//  Offline survival & first-aid guide. Short, practical steps for the
+//  situations SOS Light users are most likely to face, readable under
+//  stress. Built into the app, so it works with no signal.
+//
+//  Content follows widely published public guidance (Red Cross / first-aid
+//  basics, FEMA, national weather and search-and-rescue services). It is
+//  general information, not a substitute for training or for calling
+//  emergency services — the guide says so up front.
+//
+
+import SwiftUI
+
+// MARK: - Content
+
+struct GuideTopic: Identifiable {
+    let id: String
+    let icon: String
+    let title: String
+    let summary: String
+    let steps: [String]
+    let urgent: [String] // "Get help now if…"
+}
+
+enum SurvivalGuide {
+    static let topics: [GuideTopic] = [
+        GuideTopic(
+            id: "lost", icon: "map", title: "Lost",
+            summary: "Stop moving. Most people are found faster when they stay put.",
+            steps: [
+                "S.T.O.P.: Stop, Think, Observe, Plan. Sit down and breathe before doing anything.",
+                "If anyone knows where you went, stay where you are. Walking usually takes you further from searchers.",
+                "Try to call or text for help. Send My Location works on a weak signal; move to higher, open ground for a better one.",
+                "Make yourself easy to see: open ground, bright clothing spread out, light at night.",
+                "Signal in threes: three whistles, three shouts or three flashes, then listen.",
+                "Save battery: Low Power SOS, low brightness, and lock the phone between signals."
+            ],
+            urgent: ["Darkness, bad weather or cold is coming and nobody knows where you are."]
+        ),
+        GuideTopic(
+            id: "signal", icon: "light.max", title: "Signalling for Help",
+            summary: "Three of anything means \"help\". Light and sound carry further than shouting.",
+            steps: [
+                "SOS in Morse is three short, three long, three short. SOS Light does this for you.",
+                "Signal for about a minute, then stay quiet and listen for a reply. Repeat every 10–15 minutes.",
+                "A whistle carries much further than your voice and uses less energy.",
+                "In daylight, flash sunlight with a mirror, phone screen or anything shiny toward aircraft or distant people.",
+                "Make a large \"V\" (need help) or \"X\" (need medical help) on open ground with rocks, branches or clothing, as big as you can.",
+                "Three fires or three piles in a triangle is a recognised distress signal. Only light fires where it is safe."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "cold", icon: "thermometer.snowflake", title: "Cold & Hypothermia",
+            summary: "Cold kills slowly and quietly. Insulate, stay dry, and protect the body's core.",
+            steps: [
+                "Get out of wind and rain. Wet clothing loses most of its warmth.",
+                "Sit on something (pack, branches, foam) rather than bare ground; the ground pulls heat away fast.",
+                "Cover your head and neck. Put on all dry layers you have.",
+                "Huddle together with others, sharing warmth.",
+                "Warning signs: strong shivering, clumsy hands, slurred speech, confusion, unusual tiredness.",
+                "Warm the person gently: dry clothes, insulation, warm (not hot) sweet drinks only if fully awake.",
+                "Handle a very cold person gently. Don't rub their arms or legs, and no alcohol."
+            ],
+            urgent: ["Shivering stops while still cold, or the person becomes confused or very drowsy."]
+        ),
+        GuideTopic(
+            id: "heat", icon: "sun.max", title: "Heat & Heat Stroke",
+            summary: "Get into shade, cool down, and drink before you're very thirsty.",
+            steps: [
+                "Rest in shade during the hottest hours. Move in the early morning or evening.",
+                "Heat exhaustion: heavy sweating, weakness, headache, nausea, dizziness. Rest in shade, loosen clothing, sip water.",
+                "Cool the body: wet the skin and fan it, or put cool wet cloths on the neck, armpits and groin.",
+                "Keep skin covered from direct sun; it protects better than bare skin.",
+                "Heat stroke is life-threatening: confusion, hot skin, fainting or seizures. Cool them as fast as possible and get help."
+            ],
+            urgent: ["Confusion, collapse, seizure, or very hot skin."]
+        ),
+        GuideTopic(
+            id: "water", icon: "drop", title: "Water",
+            summary: "Water matters more than food. Drink what you need; don't save it while you dehydrate.",
+            steps: [
+                "Drink small amounts regularly. Saving water while getting dehydrated makes you think less clearly.",
+                "Reduce water loss: stay in shade, move less in heat, breathe through your nose.",
+                "Safest sources: rain, flowing clear streams, springs. Avoid still, smelly or discoloured water if you can.",
+                "Boiling makes water safe: a rolling boil for 1 minute (3 minutes at high altitude). Let it cool.",
+                "No way to treat it? Drinking from a stream is usually less dangerous than severe dehydration.",
+                "Never drink seawater or urine; they make dehydration worse."
+            ],
+            urgent: ["Very little or dark urine, dizziness, or confusion."]
+        ),
+        GuideTopic(
+            id: "shelter", icon: "house", title: "Shelter & Night",
+            summary: "A small, dry, insulated space close to where you are is enough.",
+            steps: [
+                "Choose a spot out of the wind, away from flood paths, dead trees and loose rock.",
+                "Stay near open ground where searchers can see you or your signal.",
+                "Insulation underneath matters most: a thick layer of dry leaves, branches or your pack.",
+                "Keep the space small so your body heat warms it.",
+                "At night, keep your light ready but off until you hear or see searchers, to save battery."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "bleeding", icon: "bandage", title: "Severe Bleeding",
+            summary: "Press hard on the wound and don't let go.",
+            steps: [
+                "Call emergency services, or get someone else to call.",
+                "Press firmly and directly on the wound with a cloth, clothing or your hand.",
+                "Keep pressing without lifting to check. If blood soaks through, add more cloth on top and press harder.",
+                "Bleeding from an arm or leg that won't stop with pressure: if you have a tourniquet and know how, apply it 5–7 cm above the wound, tighten until bleeding stops, and note the time.",
+                "Keep the person lying down and warm."
+            ],
+            urgent: ["Blood spurting or pooling, or bleeding that doesn't slow with firm pressure."]
+        ),
+        GuideTopic(
+            id: "fracture", icon: "figure.walk", title: "Broken Bones & Sprains",
+            summary: "Keep it still in the position you found it.",
+            steps: [
+                "Don't try to straighten a limb that looks bent or out of place.",
+                "Keep it still: pad around it and support it with clothing, a pack or a splint (stick, rolled magazine) tied above and below the injury.",
+                "Check fingers or toes past the injury stay warm and pink. Loosen ties if they go numb, pale or blue.",
+                "Cool a sprain with cold water or a cloth (not ice directly on skin) and raise it if that's comfortable.",
+                "Suspected neck or back injury: don't move the person unless they are in danger where they are."
+            ],
+            urgent: ["Bone through the skin, a cold or pale limb, or a possible neck or back injury."]
+        ),
+        GuideTopic(
+            id: "burns", icon: "flame", title: "Burns",
+            summary: "Cool running water for 20 minutes.",
+            steps: [
+                "Cool the burn under cool running water for 20 minutes, as soon as you can.",
+                "Remove rings, watches and tight clothing near the burn, unless stuck to it.",
+                "Cover loosely with cling film or a clean, non-fluffy cloth.",
+                "Don't use ice, butter, oil or creams, and don't pop blisters.",
+                "Keep the rest of the person warm while you cool the burn."
+            ],
+            urgent: ["Burns larger than the person's hand, or on the face, hands, feet or genitals, or any burn to a child."]
+        ),
+        GuideTopic(
+            id: "cpr", icon: "heart", title: "Unresponsive Person & CPR",
+            summary: "Not breathing normally? Call for help and push hard and fast in the centre of the chest.",
+            steps: [
+                "Check for danger, then tap their shoulders and shout. No response? Call emergency services.",
+                "Tilt the head back gently and look, listen and feel for normal breathing for up to 10 seconds.",
+                "Not breathing normally: push hard and fast in the centre of the chest, about 5–6 cm deep, 100–120 times a minute. Keep going until help arrives or they recover.",
+                "The emergency operator can coach you through CPR on speaker.",
+                "Breathing normally: roll them onto their side (recovery position) so the airway stays clear, and keep checking."
+            ],
+            urgent: ["Anyone unresponsive and not breathing normally. Start CPR now."]
+        ),
+        GuideTopic(
+            id: "shock", icon: "waveform.path.ecg", title: "Shock",
+            summary: "After a serious injury: lay them down, keep them warm, get help.",
+            steps: [
+                "Signs: pale, cold, clammy skin; fast, weak pulse; fast breathing; confusion or anxiety.",
+                "Lay the person down. Treat any cause you can, such as bleeding.",
+                "Keep them warm with a cover underneath and on top.",
+                "Don't give food or drink.",
+                "Stay with them, reassure them, and keep checking breathing."
+            ],
+            urgent: ["Always: shock is a medical emergency."]
+        ),
+        GuideTopic(
+            id: "trapped", icon: "building.2", title: "Trapped After a Collapse",
+            summary: "Protect your breathing and make noise that carries without exhausting you.",
+            steps: [
+                "Cover your nose and mouth with cloth to filter dust.",
+                "Move as little as possible so you don't kick up dust or shift debris.",
+                "Tap on a pipe or wall so rescuers can hear you. Use a whistle or SOS Light sound if you have it.",
+                "Shout only as a last resort; it uses energy and you can breathe in dust.",
+                "Don't light matches or lighters; there may be gas."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "earthquake", icon: "waveform", title: "Earthquake",
+            summary: "Drop, Cover, Hold On.",
+            steps: [
+                "Drop to your hands and knees.",
+                "Cover your head and neck, under a sturdy table if one is close.",
+                "Hold on until the shaking stops.",
+                "Stay away from windows and things that can fall. Don't run outside during shaking.",
+                "Outside: move away from buildings, trees and power lines.",
+                "Afterwards, expect aftershocks. Near the coast, move to high ground if the shaking was strong or long."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "flood", icon: "cloud.heavyrain", title: "Flood",
+            summary: "Turn around, don't drown. Moving water is far stronger than it looks.",
+            steps: [
+                "Move to higher ground immediately.",
+                "Never walk or drive through flood water. 15 cm of moving water can knock you over; 30 cm can sweep a car away.",
+                "Stay away from rivers, drains and storm channels.",
+                "Trapped in a building: go to the highest floor, but not a closed attic where you could be trapped. Get onto the roof only if you must.",
+                "Signal from a window or the roof with light, sound and bright cloth."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "fire", icon: "smoke", title: "Fire & Smoke",
+            summary: "Get out, stay low, stay out.",
+            steps: [
+                "Get out fast. Don't stop for belongings.",
+                "Stay low under smoke; the cleanest air is near the floor.",
+                "Feel doors with the back of your hand before opening. If hot, use another way out.",
+                "If your clothes catch fire: stop, drop and roll.",
+                "Can't get out: close the door, block gaps with cloth, and signal from a window.",
+                "Wildfire: move away from the fire across already-burnt or cleared ground, not uphill ahead of it."
+            ],
+            urgent: []
+        ),
+        GuideTopic(
+            id: "battery", icon: "battery.25", title: "Making Your Phone Last",
+            summary: "Your phone is your lifeline. Plan its battery like water.",
+            steps: [
+                "Turn on Low Power Mode (Settings › Battery) and SOS Light's Low Power SOS.",
+                "Turn brightness to minimum and lock the phone whenever you're not using it.",
+                "No signal? Airplane Mode stops the phone searching for a network, which drains battery fast. Turn it off now and then to try to send a message. Leave it off if you're waiting for emergency services to call you back.",
+                "Use Remind so you only signal every 10 minutes instead of continuously.",
+                "Keep the phone warm, inside your clothes. Cold drains batteries quickly.",
+                "Close other apps. Don't play games, music or videos."
+            ],
+            urgent: []
+        )
+    ]
+}
+
+// MARK: - List
+
+struct SurvivalGuideView: View {
+    @Binding var isPresented: Bool
+    @State private var search = ""
+
+    private var filtered: [GuideTopic] {
+        guard !search.isEmpty else { return SurvivalGuide.topics }
+        return SurvivalGuide.topics.filter { topic in
+            topic.title.localizedCaseInsensitiveContains(search)
+                || topic.summary.localizedCaseInsensitiveContains(search)
+                || topic.steps.contains { $0.localizedCaseInsensitiveContains(search) }
+        }
+    }
+
+    var body: some View {
+        NavigationView {
+            List {
+                Section {
+                    Text("Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+                Section {
+                    ForEach(filtered) { topic in
+                        NavigationLink(destination: GuideTopicView(topic: topic)) {
+                            HStack(spacing: 14) {
+                                Image(systemName: topic.icon)
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .frame(width: 30)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(topic.title).font(.headline)
+                                    Text(topic.summary)
+                                        .font(.subheadline)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(2)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search, e.g. bleeding")
+            .navigationTitle("Survival Guide")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { isPresented = false }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+        .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - Topic
+
+struct GuideTopicView: View {
+    let topic: GuideTopic
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(topic.summary)
+                    .font(.title3.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if !topic.urgent.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("GET HELP NOW IF", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption.bold())
+                        ForEach(topic.urgent, id: \.self) { line in
+                            Text(line)
+                                .font(.body.bold())
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .foregroundColor(.black)
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white)
+                    .cornerRadius(12)
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(topic.steps.enumerated()), id: \.offset) { index, step in
+                        HStack(alignment: .top, spacing: 12) {
+                            Text("\(index + 1)")
+                                .font(.system(size: 15, weight: .black, design: .rounded))
+                                .frame(width: 28, height: 28)
+                                .background(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1.5))
+                            Text(step)
+                                .font(.body)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .foregroundColor(.white)
+            .padding()
+        }
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(topic.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

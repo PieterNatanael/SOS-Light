@@ -29,6 +29,7 @@ struct SOSRelaxView: View {
     @State private var showUpgradeAlert = false
     @State private var isEmergency = false
     @State private var groundingStep = 0
+    @State private var showGuide = false
 
     @ObservedObject private var subscriptionManager = SubscriptionManager.shared
     @StateObject private var battery = BatteryMonitor()
@@ -244,6 +245,19 @@ struct SOSRelaxView: View {
                     .stroke(Color.white.opacity(0.25), lineWidth: 1)
             )
             .cornerRadius(12)
+
+            Button(action: { showGuide = true }) {
+                Label("Open Survival & First Aid Guide", systemImage: "book")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.white)
+                    .foregroundColor(.black)
+                    .cornerRadius(12)
+            }
+            .sheet(isPresented: $showGuide) {
+                SurvivalGuideView(isPresented: $showGuide)
+            }
         }
         .padding()
         .background(Color.white.opacity(0.04))

@@ -16,6 +16,7 @@ struct ContentView: View {
     @State private var pulse = false
     @State private var showSendLocation = false
     @State private var showEmergencyCall = false
+    @State private var showGuide = false
     @State private var emergencyNumber = EmergencyNumbers.primaryNumber
     // Requests from Siri / Shortcuts / Action button (see SOSIntents.swift).
     @ObservedObject private var actionRouter = SOSActionRouter.shared
@@ -39,6 +40,21 @@ struct ContentView: View {
                         .foregroundColor(viewModel.screenColor == .white ? .black : .white)
                         .tracking(2)
                     Spacer()
+                    Button(action: { showGuide = true }) {
+                        Image(systemName: "book")
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundColor(viewModel.screenColor == .white ? .black : .white)
+                            .padding(10)
+                            .overlay(
+                                Circle()
+                                    .stroke(viewModel.screenColor == .white ? Color.black.opacity(0.5) : Color.white.opacity(0.45), lineWidth: 1)
+                            )
+                    }
+                    .accessibilityLabel("Survival guide")
+                    .accessibilityHint("Offline first aid and survival steps")
+                    .sheet(isPresented: $showGuide) {
+                        SurvivalGuideView(isPresented: $showGuide)
+                    }
                     Button(action: {
                         showAdsAndAppFunctionality = true
                     }) {

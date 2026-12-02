@@ -86,6 +86,7 @@ struct ShowAdsAndAppFunctionalityView: View {
    • Press 'Call' for your local emergency numbers (police, ambulance, fire). Travelling? Tap Change to pick the country you're in. iPhone always asks before it dials.
    • 'Read Out to Rescuers' shows your GPS position in large type, as numbers and a Plus Code, so you can read it to an emergency operator. GPS works without mobile signal.
    • 'Show My Medical Info' (in Call for help) is a card for paramedics: blood type, allergies, medicines, conditions and languages. It stays only on this iPhone. Also set up Medical ID in the Health app so it shows on the Lock Screen.
+   • Tap the book icon for the offline Survival Guide: first aid (bleeding, burns, CPR, broken bones), cold and heat, water, shelter, earthquakes, floods, fire, and making your battery last.
    • Press 'Send My Location' to text your coordinates, a map link, the time and your battery level to your emergency contacts. Texts can get through on a weak signal without mobile data.
   
 """)
