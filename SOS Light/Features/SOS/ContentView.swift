@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var showAdsAndAppFunctionality = false
     @State private var pulse = false
     @State private var showSendLocation = false
+    @State private var showEmergencyCall = false
+    @State private var emergencyNumber = EmergencyNumbers.primaryNumber
     // Requests from Siri / Shortcuts / Action button (see SOSIntents.swift).
     @ObservedObject private var actionRouter = SOSActionRouter.shared
     @ObservedObject private var reminders = SignalReminderService.shared
@@ -132,23 +134,30 @@ struct ContentView: View {
                     .shadow(color: (viewModel.screenColor == .white ? Color.black : Color.white).opacity(0.15), radius: 12, x: 0, y: 6)
                 }
 
-                Button(action: {
-                    showSendLocation = true
-                }) {
-                    Label("SEND MY LOCATION", systemImage: "location.fill")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .frame(maxWidth: 280)
-                        .padding(.vertical, 14)
-                        .foregroundColor(viewModel.screenColor == .white ? .black : .white)
-                        .overlay(
-                            Capsule()
-                                .stroke(viewModel.screenColor == .white ? Color.black : Color.white, lineWidth: 1.5)
-                        )
+                HStack(spacing: 10) {
+                    actionCapsule(title: "SEND LOCATION", systemImage: "location.fill") {
+                        showSendLocation = true
+                    }
+                    .accessibilityHint("Opens a text message with your location for your emergency contacts")
+
+                    actionCapsule(title: "CALL \(emergencyNumber)", systemImage: "phone.fill") {
+                        showEmergencyCall = true
+                    }
+                    .accessibilityLabel("Call emergency services, \(emergencyNumber)")
+                    .accessibilityHint("Shows your local emergency numbers")
                 }
-                .accessibilityHint("Opens a text message with your location for your emergency contacts")
+                .frame(maxWidth: 340)
                 .sheet(isPresented: $showSendLocation) {
                     SendLocationView(isPresented: $showSendLocation)
                 }
+                .background(
+                    EmptyView()
+                        .sheet(isPresented: $showEmergencyCall, onDismiss: {
+                            emergencyNumber = EmergencyNumbers.primaryNumber
+                        }) {
+                            EmergencyCallView(isPresented: $showEmergencyCall)
+                        }
+                )
 
                 if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
                     Button(action: { viewModel.isLowPowerMode = true }) {
@@ -260,6 +269,21 @@ struct ContentView: View {
             return "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
         }
         return "Tap once to send the SOS signal with flash + screen."
+    }
+
+    private func actionCapsule(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        let foreground: Color = viewModel.screenColor == .white ? .black : .white
+        return Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundColor(foreground)
+                .overlay(Capsule().stroke(foreground, lineWidth: 1.5))
+        }
     }
 
     private func modeToggle(title: String, systemImage: String, isOn: Bool, hint: String, action: @escaping () -> Void) -> some View {
