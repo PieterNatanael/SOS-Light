@@ -18,6 +18,26 @@ enum HeadingMath {
         return current + delta
     }
 
+    /// Eight-point compass name, e.g. 247° → "SW".
+    static func cardinal(_ degrees: Double) -> String {
+        let names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        return names[Int((normalized(degrees) + 22.5) / 45) % 8]
+    }
+
+    /// Spoken form for VoiceOver, e.g. "south-west".
+    static func cardinalWords(_ degrees: Double) -> String {
+        let names = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+        return names[Int((normalized(degrees) + 22.5) / 45) % 8]
+    }
+
+    /// Signed turn from `heading` to `target`, in -180...180.
+    /// Positive means turn right (clockwise).
+    static func turn(from heading: Double, to target: Double) -> Double {
+        var delta = normalized(target - heading)
+        if delta > 180 { delta -= 360 }
+        return delta
+    }
+
     // Normalizes any angle into 0..<360 for display.
     static func normalized(_ degrees: Double) -> Double {
         let value = degrees.truncatingRemainder(dividingBy: 360)
@@ -34,8 +54,24 @@ final class CompassLocationManager: NSObject, ObservableObject {
     // Unwrapped (may exceed 360 or go negative) so the dial animates smoothly.
     @Published var dialRotation: Double = 0
     @Published var altitude: Double = 0
+    @Published var verticalAccuracy: CLLocationAccuracy = -1
     @Published var accuracy: CLLocationAccuracy = 0
     @Published var coordinates: CLLocationCoordinate2D?
+
+    /// False on devices without a magnetometer (and in the Simulator).
+    @Published var hasHeading = CLLocationManager.headingAvailable()
+    /// Degrees of possible error in the heading; negative means invalid.
+    @Published var headingAccuracy: Double = -1
+    /// True north needs a location fix; until then the heading is magnetic.
+    @Published var isTrueNorth = false
+    /// The place name lookup failed (usually no internet) and none is known.
+    @Published var placeNameNeedsInternet = false
+
+    /// The heading is missing or may be off by more than 20°, usually
+    /// because of nearby metal, magnets or an uncalibrated compass.
+    var isHeadingUnreliable: Bool {
+        hasHeading && (headingAccuracy < 0 || headingAccuracy > 20)
+    }
 
     @Published var placeName: String = "Unknown Location"
     @Published var country: String = ""
@@ -62,6 +98,19 @@ final class CompassLocationManager: NSObject, ObservableObject {
     // Started/stopped with the Compass tab's visibility so GPS and the
     // magnetometer don't keep running after the user leaves the tab.
     func start() {
+        #if DEBUG
+        // For screenshots in the Simulator, which has no compass:
+        // launch with -FakeHeading 200 (and optionally -FakeHeadingAccuracy 40).
+        if UserDefaults.standard.object(forKey: "FakeHeading") != nil {
+            let value = UserDefaults.standard.double(forKey: "FakeHeading")
+            hasHeading = true
+            heading = value
+            dialRotation = -value
+            headingAccuracy = UserDefaults.standard.object(forKey: "FakeHeadingAccuracy") != nil
+                ? UserDefaults.standard.double(forKey: "FakeHeadingAccuracy") : 5
+            isTrueNorth = true
+        }
+        #endif
         locationManager.requestWhenInUseAuthorization()
         locationManager.startUpdatingLocation()
         locationManager.startUpdatingHeading()
@@ -93,11 +142,15 @@ final class CompassLocationManager: NSObject, ObservableObject {
                 DispatchQueue.main.async {
                     self?.lastGeocodeDate = nil
                     self?.lastGeocodedLocation = nil
+                    if self?.placeName == "Unknown Location" {
+                        self?.placeNameNeedsInternet = true
+                    }
                 }
                 return
             }
 
             DispatchQueue.main.async {
+                self?.placeNameNeedsInternet = false
                 self?.country = placemark.country ?? ""
                 self?.administrativeArea = placemark.administrativeArea ?? ""
                 self?.subAdministrativeArea = placemark.subAdministrativeArea ?? ""
@@ -132,6 +185,8 @@ extension CompassLocationManager: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let value = HeadingMath.bestHeading(newHeading)
         DispatchQueue.main.async {
+            self.headingAccuracy = newHeading.headingAccuracy
+            self.isTrueNorth = newHeading.trueHeading >= 0
             self.heading = value
             self.dialRotation = HeadingMath.continuousRotation(from: self.dialRotation, to: -value)
         }
@@ -141,6 +196,7 @@ extension CompassLocationManager: CLLocationManagerDelegate {
         guard let location = locations.last else { return }
         DispatchQueue.main.async {
             self.altitude = location.altitude
+            self.verticalAccuracy = location.verticalAccuracy
             self.accuracy = location.horizontalAccuracy
             self.coordinates = location.coordinate
             self.reverseGeocodeIfNeeded(for: location)

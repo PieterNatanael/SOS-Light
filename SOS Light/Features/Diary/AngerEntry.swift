@@ -151,8 +151,6 @@ enum DiaryFormat {
         let dLon = (b.longitude - a.longitude) * .pi / 180
         let y = sin(dLon) * cos(lat2)
         let x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLon)
-        let degrees = (atan2(y, x) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
-        let names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-        return names[Int((degrees + 22.5) / 45) % 8]
+        return HeadingMath.cardinal(atan2(y, x) * 180 / .pi)
     }
 }

@@ -507,6 +507,8 @@ enum HelpContent {
              text: "A card for paramedics: blood type, allergies, medicines, conditions and languages. Also set up Medical ID in the Health app so it shows on the Lock Screen."),
         Item(icon: "figure.hiking", title: "Trip plan",
              text: "Text someone where you're going and when you'll be back. SOS Light reminds you to check in, and I'm Back Safe lets them know you're OK."),
+        Item(icon: "location.north.circle.fill", title: "Compass",
+             text: "Shows which way you're facing. Tap Hold This Direction to keep walking straight: it tells you when to turn left or right, and Go Back flips it to return the way you came. If it says the compass may be off, move away from metal and wave your iPhone in a figure-8."),
         Item(icon: "book.fill", title: "Survival guide",
              text: "Offline survival steps: being lost, signalling, cold and heat, water, shelter, earthquakes, floods, fire, and making your battery last."),
         Item(icon: "mic.fill", title: "Siri and the Action button",
