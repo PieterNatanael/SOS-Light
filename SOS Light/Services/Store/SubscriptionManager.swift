@@ -4,178 +4,172 @@
 //
 //  Created by Pieter Yoshua Natanael on 05/05/25.
 //
-
+//  How SOS Light makes money: every safety feature is free, forever.
+//  People can support the app with
+//    • a yearly supporter subscription (com.soslight.fullversion), or
+//    • a one-off tip (three sizes, consumable in-app purchases).
+//  Either makes them a "Supporter", which unlocks a few thank-you extras
+//  (colour looks, app icons, breathing patterns, unlimited jokes) — never
+//  anything safety-related.
+//
+//  Supporter status is mirrored to UserDefaults ("Supporter.isSupporter")
+//  so views can read it synchronously, e.g. the theme.
+//
 
 import SwiftUI
 import StoreKit
 
+@MainActor
 class SubscriptionManager: ObservableObject {
     static let shared = SubscriptionManager()
-    
-    private let yearlySubscriptionID = "com.soslight.fullversion"
-    
-    @Published var products: [Product] = []
-    @Published var isSubscribed = false
+
+    nonisolated static let yearlyID = "com.soslight.fullversion"
+    nonisolated static let tipIDs = ["com.soslight.tip.small", "com.soslight.tip.medium", "com.soslight.tip.large"]
+    nonisolated static let supporterDefaultsKey = "Supporter.isSupporter"
+    nonisolated private static let tippedDefaultsKey = "Supporter.hasTipped"
+
+    @Published var yearly: Product?
+    @Published var tips: [Product] = []
+    @Published private(set) var isSubscribed = false
+    @Published private(set) var hasTipped = UserDefaults.standard.bool(forKey: SubscriptionManager.tippedDefaultsKey)
     @Published var isLoading = false
     @Published var errorMessage: String?
-    
-    // Transaction listener
-    private var updateListenerTask: Task<Void, Error>?
-    
+    @Published var thankYou: String?
+
+    var isSupporter: Bool { isSubscribed || hasTipped }
+
+    private var updateListenerTask: Task<Void, Never>?
+
     init() {
         updateListenerTask = listenForTransactions()
-        
-        // Check subscription status on init so returning subscribers are recognized
-        Task {
-            await checkSubscriptionStatus()
-        }
+        Task { await refreshStatus() }
     }
-    
+
     deinit {
         updateListenerTask?.cancel()
     }
-    
-    // Listen for transactions
-    private func listenForTransactions() -> Task<Void, Error> {
-        return Task.detached {
-            // Iterate through any transactions that don't come from a direct call to `purchase()`.
-            for await result in Transaction.updates {
-                do {
-                    let transaction = try self.checkVerified(result)
-                    
-                    // Update the user's subscription status
-                    await self.checkSubscriptionStatus()
-                    
-                    // Always finish a transaction
-                    await transaction.finish()
-                } catch {
-                    // Handle errors here
-                    print("Transaction failed verification: \(error)")
-                }
+
+    // Purchases that finish outside a direct purchase() call: renewals,
+    // Ask to Buy approvals, purchases made on another device.
+    private func listenForTransactions() -> Task<Void, Never> {
+        Task.detached { [weak self] in
+            for await result in StoreKit.Transaction.updates {
+                guard case .verified(let transaction) = result else { continue }
+                await self?.handle(transaction)
+                await transaction.finish()
             }
         }
     }
-    
-    // Load available products
-    @MainActor
+
+    // MARK: Products
+
     func loadProducts() async {
+        guard yearly == nil || tips.isEmpty else { return }
         isLoading = true
         errorMessage = nil
-        
         do {
-            // Request products from the App Store
-            let storeProducts = try await Product.products(for: [yearlySubscriptionID])
-            
-            // Update the published products property
-            products = storeProducts
-            
+            let products = try await Product.products(for: [Self.yearlyID] + Self.tipIDs)
+            yearly = products.first { $0.id == Self.yearlyID }
+            tips = products.filter { Self.tipIDs.contains($0.id) }.sorted { $0.price < $1.price }
             if products.isEmpty {
-                self.errorMessage = "No products found."
+                errorMessage = "Couldn't reach the App Store. Check your connection and try again."
             }
         } catch {
-            self.errorMessage = "Failed to load products: \(error.localizedDescription)"
-            print("Failed to load products: \(error)")
+            errorMessage = "Couldn't reach the App Store. Check your connection and try again."
         }
-        
         isLoading = false
     }
-    
-    // Purchase a product
-    @MainActor
-    func purchase() async {
-        guard let product = products.first(where: { $0.id == yearlySubscriptionID }) else {
-            errorMessage = "Product not available"
-            return
-        }
-        
+
+    // MARK: Buying
+
+    func purchase(_ product: Product) async {
         isLoading = true
         errorMessage = nil
-        
+        defer { isLoading = false }
         do {
-            // Begin a purchase
-            let result = try await product.purchase()
-            
-            switch result {
+            switch try await product.purchase() {
             case .success(let verification):
-                // Check if the transaction is verified
-                let transaction = try checkVerified(verification)
-                
-                // Update subscription status
-                await checkSubscriptionStatus()
-                
-                // Always finish a transaction
+                guard case .verified(let transaction) = verification else {
+                    errorMessage = "The purchase couldn't be verified."
+                    return
+                }
+                handle(transaction)
                 await transaction.finish()
-                
+                thankYou = Self.tipIDs.contains(product.id)
+                    ? "Thank you! Your tip keeps SOS Light free for everyone."
+                    : "Thank you for supporting SOS Light!"
+            case .pending:
+                errorMessage = "Your purchase is waiting for approval."
             case .userCancelled:
                 break
-                
-            case .pending:
-                errorMessage = "Purchase pending"
-                
             @unknown default:
-                errorMessage = "Unknown purchase result"
+                break
             }
         } catch {
             errorMessage = "Purchase failed: \(error.localizedDescription)"
-            print("Purchase failed: \(error)")
         }
-        
-        isLoading = false
     }
-    
-    // Restore purchases
-    @MainActor
+
     func restorePurchases() async {
         isLoading = true
         errorMessage = nil
-        
-        // Try-catch block because AppStore.sync() can throw errors
+        defer { isLoading = false }
         do {
             try await AppStore.sync()
-            await checkSubscriptionStatus()
+            await refreshStatus()
+            if !isSupporter {
+                errorMessage = "No previous support found for this Apple ID."
+            }
         } catch {
-            errorMessage = "Failed to restore purchases: \(error.localizedDescription)"
-            print("Failed to restore purchases: \(error)")
+            errorMessage = "Couldn't restore: \(error.localizedDescription)"
         }
-        
-        isLoading = false
     }
-    
-    // Check subscription status
-    @MainActor
-    func checkSubscriptionStatus() async {
-        // Remove the unnecessary do-catch block that was causing the warning
-        var isCurrentlySubscribed = false
-        
-        for await result in Transaction.currentEntitlements {
-            do {
-                let transaction = try checkVerified(result)
-                
-                // Check if this transaction is for our subscription product
-                if transaction.productID == yearlySubscriptionID {
-                    isCurrentlySubscribed = true
-                    break
-                }
-            } catch {
-                print("Failed to verify transaction: \(error)")
+
+    // MARK: Status
+
+    func refreshStatus() async {
+        var subscribed = false
+        for await result in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == Self.yearlyID,
+               transaction.revocationDate == nil {
+                subscribed = true
             }
         }
-        
-        self.isSubscribed = isCurrentlySubscribed
-    }
-    
-    // Helper function to verify transaction
-    private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
-        switch result {
-        case .unverified:
-            throw StoreError.failedVerification
-        case .verified(let safe):
-            return safe
+        isSubscribed = subscribed
+
+        // Tips are consumables. On iOS 18+ (with SKIncludeConsumableInAppPurchaseHistory
+        // in Info.plist) they appear in the history, so a reinstall keeps the
+        // perks; on older iOS the local flag is the record.
+        if !hasTipped {
+            for await result in StoreKit.Transaction.all {
+                if case .verified(let transaction) = result,
+                   Self.tipIDs.contains(transaction.productID),
+                   transaction.revocationDate == nil {
+                    markTipped()
+                    break
+                }
+            }
         }
+        publishSupporter()
     }
-    
-    // Custom error enum
-    enum StoreError: Error {
-        case failedVerification
+
+    private func handle(_ transaction: StoreKit.Transaction) {
+        if Self.tipIDs.contains(transaction.productID), transaction.revocationDate == nil {
+            markTipped()
+        }
+        if transaction.productID == Self.yearlyID {
+            Task { await refreshStatus() }
+        }
+        publishSupporter()
+    }
+
+    private func markTipped() {
+        hasTipped = true
+        UserDefaults.standard.set(true, forKey: Self.tippedDefaultsKey)
+    }
+
+    private func publishSupporter() {
+        UserDefaults.standard.set(isSupporter, forKey: Self.supporterDefaultsKey)
     }
 }

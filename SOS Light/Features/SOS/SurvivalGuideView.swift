@@ -285,7 +285,7 @@ struct SurvivalGuideView: View {
         }
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
-        .accentColor(theme.isMidnight ? theme.accent : nil)
+        .accentColor(theme.isModern ? theme.accent : nil)
     }
 }
 

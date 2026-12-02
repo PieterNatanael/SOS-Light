@@ -28,11 +28,11 @@ struct CompassMarkView: View {
                 Text(directionText)
                     .font(.headline)
                     .fontWeight(.bold)
-                    .foregroundColor(degree == 0 && theme.isMidnight ? theme.accent : .white)
+                    .foregroundColor(degree == 0 && theme.isModern ? theme.accent : .white)
                     .rotationEffect(Angle(degrees: -degree))
 
                 Rectangle()
-                    .fill(degree == 0 && theme.isMidnight ? theme.accent : Color.white)
+                    .fill(degree == 0 && theme.isModern ? theme.accent : Color.white)
                     .frame(width: 2, height: 12)
             }
         }

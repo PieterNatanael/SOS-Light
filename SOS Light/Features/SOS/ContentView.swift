@@ -38,8 +38,8 @@ struct ContentView: View {
             VStack(spacing: compact ? 9 : 22) {
                 HStack(spacing: 8) {
                     Text(theme.label("SOS Light"))
-                        .font(theme.titleFont(theme.isMidnight ? 30 : 32))
-                        .tracking(theme.isMidnight ? 0 : 2)
+                        .font(theme.titleFont(theme.isModern ? 30 : 32))
+                        .tracking(theme.isModern ? 0 : 2)
                         .foregroundColor(fg)
                     Spacer()
                     Button(action: { showGuide = true }) {
@@ -66,7 +66,7 @@ struct ContentView: View {
                         .font(midnightIdle
                               ? .subheadline.weight(.semibold)
                               : .system(size: 13, weight: .bold, design: .monospaced))
-                        .tracking(theme.isMidnight ? 0 : 1.2)
+                        .tracking(theme.isModern ? 0 : 1.2)
                         .foregroundColor(fgSecondary)
 
                     HStack(spacing: 10) {
@@ -129,7 +129,7 @@ struct ContentView: View {
                     }) {
                         Text(theme.label(viewModel.isSOSActive ? "Stop SOS" : "Start SOS"))
                             .font(theme.buttonFont(22))
-                            .tracking(theme.isMidnight ? 0 : 1)
+                            .tracking(theme.isModern ? 0 : 1)
                             .frame(width: compact ? 136 : 170, height: compact ? 136 : 170)
                             .background(dialFill)
                             .foregroundColor(dialText)
@@ -236,7 +236,7 @@ struct ContentView: View {
     // pure white/black in every look. Midnight styling applies only when idle.
 
     private var onWhite: Bool { viewModel.screenColor == .white }
-    private var midnightIdle: Bool { theme.isMidnight && !viewModel.isSOSActive }
+    private var midnightIdle: Bool { theme.isModern && !viewModel.isSOSActive }
     private var fg: Color { onWhite ? .black : .white }
     private var fgSecondary: Color { midnightIdle ? theme.textSecondary : fg.opacity(0.72) }
     private var screenBackground: Color { viewModel.isSOSActive ? viewModel.screenColor : theme.background }
@@ -265,7 +265,7 @@ struct ContentView: View {
         let overdue = trips.isOverdue
         let title: String = {
             guard let trip = trips.plan else { return "Going out? Leave a trip plan" }
-            if overdue { return theme.isMidnight ? "Trip overdue · tap to check in" : "TRIP OVERDUE · tap to check in" }
+            if overdue { return theme.isModern ? "Trip overdue · tap to check in" : "TRIP OVERDUE · tap to check in" }
             return "On a trip · back by \(TripPlanStore.format(trip.returnBy))"
         }()
         let highlight: Color = midnightIdle ? theme.accent : fg

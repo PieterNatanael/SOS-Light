@@ -204,8 +204,8 @@ struct EmergencyCallView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .foregroundColor(.white)
-                            .background(theme.isMidnight ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .background(theme.isModern ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
                             .cornerRadius(12)
                     }
 
@@ -215,8 +215,8 @@ struct EmergencyCallView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .foregroundColor(.white)
-                            .background(theme.isMidnight ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                            .background(theme.isModern ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
                             .cornerRadius(12)
                     }
 
@@ -263,11 +263,11 @@ struct EmergencyCallView: View {
             }
             .padding(primary ? 20 : 14)
             .frame(maxWidth: .infinity)
-            .background(primary ? theme.accent : (theme.isMidnight ? theme.surface : Color.clear))
+            .background(primary ? theme.accent : (theme.isModern ? theme.surface : Color.clear))
             .foregroundColor(primary ? theme.onAccent : .white)
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.white.opacity(primary || theme.isMidnight ? 0 : 0.8), lineWidth: 1.5)
+                    .stroke(Color.white.opacity(primary || theme.isModern ? 0 : 0.8), lineWidth: 1.5)
             )
             .cornerRadius(14)
         }

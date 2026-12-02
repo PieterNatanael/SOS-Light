@@ -91,6 +91,7 @@ final class TripPlanStore: ObservableObject {
         plan = nil
         save()
         cancelCheckIns()
+        GoodMoments.celebrate()
     }
 
     // MARK: Messages
@@ -188,6 +189,7 @@ struct TripPlanView: View {
     @StateObject private var presenter = SendLocationPresenter()
     @State private var draft = TripPlan()
     @State private var now = Date()
+    @State private var showSupport = false
 
     private let clock = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -212,7 +214,8 @@ struct TripPlanView: View {
         }
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
-        .accentColor(theme.isMidnight ? theme.accent : nil)
+        .accentColor(theme.isModern ? theme.accent : nil)
+        .sheet(isPresented: $showSupport) { SOSRelaxSubscriptionView(isPresented: $showSupport) }
         .onReceive(clock) { now = $0 }
         .onAppear {
             if draft.contactPhone == nil, let first = contacts.contacts.first {
@@ -361,6 +364,11 @@ struct TripPlanView: View {
                 Button(action: { send(TripPlanStore.backMessage, to: trip) }) {
                     Label(trip.contactName.map { "Tell \($0) I'm Back" } ?? "Tell Them I'm Back", systemImage: "message.fill")
                         .font(.headline)
+                }
+                if GoodMoments.canMentionSupport {
+                    Button(action: { showSupport = true }) {
+                        Label("SOS Light helped? Leave a tip", systemImage: "heart")
+                    }
                 }
                 Button("Plan Another Trip") {
                     store.justReturned = nil

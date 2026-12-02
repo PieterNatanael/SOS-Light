@@ -10,6 +10,7 @@
 		215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459212CFB0E1600EA3D58 /* CompassView.swift */; };
 		215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215459232CFB11A400EA3D58 /* MainAppView.swift */; };
 		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
+		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
 		2179895D2C17F4460036040C /* SOS_LightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895C2C17F4460036040C /* SOS_LightApp.swift */; };
 		2179895F2C17F4460036040C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2179895E2C17F4460036040C /* ContentView.swift */; };
 		217989612C17F4480036040C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 217989602C17F4480036040C /* Assets.xcassets */; };
@@ -50,6 +51,7 @@
 		215459212CFB0E1600EA3D58 /* CompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassView.swift; sourceTree = "<group>"; };
 		215459232CFB11A400EA3D58 /* MainAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppView.swift; sourceTree = "<group>"; };
 		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
 		217989592C17F4460036040C /* SOS Light.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SOS Light.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		2179895C2C17F4460036040C /* SOS_LightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOS_LightApp.swift; sourceTree = "<group>"; };
 		2179895E2C17F4460036040C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -152,6 +154,7 @@
 				2179895C2C17F4460036040C /* SOS_LightApp.swift */,
 				215459232CFB11A400EA3D58 /* MainAppView.swift */,
 				21F44CAC2DD2000000FC8F19 /* Theme.swift */,
+				21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -346,6 +349,7 @@
 				21F44C512DD0000000FC8F19 /* SettingsView.swift in Sources */,
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,
 				21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */,
+				21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */,
 				215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */,
 				21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */,
 				21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */,
@@ -489,6 +493,8 @@
 		217989682C17F4480036040C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES = "AppIcon-Midnight AppIcon-Ocean AppIcon-Forest AppIcon-Twilight";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
@@ -521,6 +527,8 @@
 		217989692C17F4480036040C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES = "AppIcon-Midnight AppIcon-Ocean AppIcon-Forest AppIcon-Twilight";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;

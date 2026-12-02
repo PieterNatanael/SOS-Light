@@ -1,201 +1,251 @@
 import SwiftUI
 import StoreKit
 
+// "Support SOS Light": the tip jar and the yearly supporter subscription.
+// Honest by design: it says up front that every safety feature is free,
+// and that supporting only adds thank-you extras.
 struct SOSRelaxSubscriptionView: View {
     @CurrentTheme private var theme
     @Binding var isPresented: Bool
 
-    @StateObject private var subscriptionManager = SubscriptionManager.shared
+    @ObservedObject private var store = SubscriptionManager.shared
+
+    private static let perks: [(icon: String, text: String)] = [
+        ("paintpalette.fill", "Three extra colour looks: Ocean, Forest and Twilight"),
+        ("app.badge.fill", "Alternative app icons"),
+        ("wind", "Extra breathing patterns: 4-7-8 and Calm"),
+        ("face.smiling.fill", "Unlimited jokes and riddles"),
+        ("heart.fill", "A Supporter badge, and our thanks")
+    ]
 
     var body: some View {
         ZStack {
             theme.backgroundView
 
             ScrollView {
-                VStack(spacing: 14) {
-                    Text(theme.label("Support SOS Light"))
-                        .font(theme.titleFont(30))
-                        .tracking(theme.titleTracking)
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(.white)
-
-                    Text("""
-                    Our mission with SOS Light is to be a trusted helper in emergencies, bringing key tools into one app to keep people safe, visible, and supported when it matters most.
-                    """)
-                    .font(.body)
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal)
-
-                    if subscriptionManager.isLoading {
-                        ProgressView("Loading...")
-                            .tint(.white)
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack {
+                        Text(theme.label("Support SOS Light"))
+                            .font(theme.titleFont(28))
+                            .tracking(theme.titleTracking)
                             .foregroundColor(.white)
-                    } else if let errorMessage = subscriptionManager.errorMessage {
-                        Text(errorMessage)
-                            .foregroundColor(.white)
-                            .multilineTextAlignment(.center)
-                            .padding()
+                        Spacer()
+                        Button(action: { isPresented = false }) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(theme.textSecondary)
+                                .frame(width: 36, height: 36)
+                                .background(theme.elevated)
+                                .clipShape(Circle())
+                        }
+                        .accessibilityLabel("Close")
                     }
 
-                    if !subscriptionManager.products.isEmpty, let product = subscriptionManager.products.first {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("SOS Light Full Version: Unlimited SOS Relax jokes")
-                                .font(.headline)
-                                .foregroundColor(.white)
+                    promise
 
-                            Text("Removes the 3 jokes per day limit.")
-                                .font(.subheadline)
-                                .foregroundColor(.white.opacity(0.9))
+                    if store.isSupporter {
+                        supporterBadge
+                    }
 
-                            Text("Free: up to 3 jokes per day")
+                    if let thanks = store.thankYou {
+                        Label(thanks, systemImage: "heart.fill")
+                            .font(.subheadline.bold())
+                            .foregroundColor(theme.onAccent)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(theme.accent)
+                            .cornerRadius(theme.cardRadius)
+                    }
+
+                    if let error = store.errorMessage {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(error)
                                 .font(.footnote)
                                 .foregroundColor(theme.textSecondary)
-
-                            Text("Full Version: unlimited jokes")
-                                .font(.footnote)
-                                .foregroundColor(theme.textSecondary)
-
-                            Text("\(product.displayPrice) per year")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                                .padding(.top, 6)
-
-                            Text("Auto-renews yearly unless cancelled at least 24 hours before renewal.")
-                                .font(.footnote)
-                                .foregroundColor(theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-
-                            Text("Payment will be charged to your Apple ID. Manage or cancel anytime in App Store Settings.")
-                                .font(.footnote)
-                                .foregroundColor(theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(theme.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(theme.border, lineWidth: 1)
-                        )
-                        .cornerRadius(12)
-                    } else {
-                        Text("Full Version to stay ready in emergency.")
-                            .foregroundColor(theme.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    Button(action: {
-                        Task {
-                            await subscriptionManager.purchase()
-                        }
-                    }) {
-                        Text(subscriptionManager.isSubscribed ? "Subscribed" : "Subscribe")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(subscriptionManager.isSubscribed ? Color.white.opacity(0.35) : Color.white)
-                            .foregroundColor(.black)
-                            .cornerRadius(12)
-                    }
-                    .disabled(subscriptionManager.isSubscribed || subscriptionManager.isLoading)
-
-                    Button("Restore Purchase") {
-                        Task {
-                            await subscriptionManager.restorePurchases()
+                            Button("Try Again") { Task { await store.loadProducts() } }
+                                .font(.footnote.bold())
+                                .foregroundColor(theme.accent)
                         }
                     }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.clear)
-                    .foregroundColor(.white)
-                    .background(theme.isMidnight ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
-                    .cornerRadius(12)
-                    .disabled(subscriptionManager.isLoading)
 
-                    HStack(spacing: 16) {
-                        Button("Privacy Policy") {
-                            if let url = URL(string: "https://gogoodmood.com/apps/en/sos-light/privacy/") {
-                                UIApplication.shared.open(url)
-                            }
-                        }
+                    tipJar
+                    yearlyCard
+                    perksCard
 
-                        Button("Terms of Use") {
-                            if let url = URL(string: "https://gogoodmood.com/apps/en/sos-light/terms/") {
-                                UIApplication.shared.open(url)
-                            }
-                        }
+                    Button(action: { Task { await store.restorePurchases() } }) {
+                        Text("Restore Purchases")
                     }
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.9))
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                    .disabled(store.isLoading)
 
-                    Button("Rate on App Store") {
-                        if let url = URL(string: "https://apps.apple.com/app/6504213303?action=write-review") {
-                            UIApplication.shared.open(url)
-                        }
-                    }
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.9))
-
-                    VStack(spacing: 8) {
-                        Text("Also from us")
-                            .font(.footnote)
-                            .foregroundColor(theme.textSecondary)
-
-                        Button(action: {
-                            if let url = URL(string: "https://apps.apple.com/id/app/low-battery-camera/id6496689003") {
-                                UIApplication.shared.open(url)
-                            }
-                        }) {
-                            Text("LBC - Low Battery Camera ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
-                        }
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(theme.textSecondary)
-
-                        Button(action: {
-                            if let url = URL(string: "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12") {
-                                UIApplication.shared.open(url)
-                            }
-                        }) {
-                            Text("Goodmood Screen Companion ") + Text("(macOS)").foregroundColor(.white.opacity(0.55))
-                        }
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(theme.textSecondary)
-
-                        Button(action: {
-                            if let url = URL(string: "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613") {
-                                UIApplication.shared.open(url)
-                            }
-                        }) {
-                            Text("LBVR - Low Battery Voice Recorder ") + Text("(iOS)").foregroundColor(.white.opacity(0.55))
-                        }
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(theme.textSecondary)
-                    }
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4)
-
-                    Button("Close") {
-                        isPresented = false
-                    }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.clear)
-                    .foregroundColor(.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.5), lineWidth: 1)
-                    )
-                    .cornerRadius(12)
+                    links
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical)
+                .padding()
             }
         }
+        .onAppear {
+            store.thankYou = nil
+            Task { await store.loadProducts() }
+        }
+    }
+
+    // MARK: Sections
+
+    private var promise: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.shield.fill")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundColor(theme.accent)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Every safety feature is free, forever.")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                Text("SOS, sound, Send My Location, Call for help, trip plans, the medical card and the survival guide will never be behind a paywall. Supporters keep it that way, and get a few extras as thanks.")
+                    .font(.subheadline)
+                    .foregroundColor(theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .themedCard(theme)
+    }
+
+    private var supporterBadge: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "heart.circle.fill")
+                .font(.system(size: 30))
+                .foregroundColor(theme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("You're an SOS Light Supporter").font(.headline).foregroundColor(.white)
+                Text("Thank you for keeping it free for everyone.")
+                    .font(.subheadline)
+                    .foregroundColor(theme.textSecondary)
+            }
+        }
+        .themedCard(theme)
+    }
+
+    private var tipJar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Leave a tip")
+            Text("A one-time thank-you. Any tip makes you a Supporter on this Apple ID.")
+                .font(.subheadline)
+                .foregroundColor(theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if store.tips.isEmpty {
+                if store.isLoading {
+                    ProgressView().tint(.white).frame(maxWidth: .infinity)
+                } else {
+                    Text("Tips aren't available right now. Please try again later.")
+                        .font(.footnote)
+                        .foregroundColor(theme.textSecondary)
+                        .themedCard(theme, padding: 12)
+                }
+            } else {
+                HStack(spacing: 10) {
+                    ForEach(Array(store.tips.enumerated()), id: \.element.id) { index, tip in
+                        Button(action: { Task { await store.purchase(tip) } }) {
+                            VStack(spacing: 6) {
+                                Image(systemName: ["cup.and.saucer.fill", "heart.fill", "star.fill"][min(index, 2)])
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundColor(theme.accent)
+                                Text(tip.displayName)
+                                    .font(.caption)
+                                    .foregroundColor(theme.textSecondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Text(tip.displayPrice)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                            }
+                            .padding(.vertical, 14)
+                            .frame(maxWidth: .infinity)
+                            .background(theme.surface)
+                            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
+                            .cornerRadius(theme.cardRadius)
+                        }
+                        .disabled(store.isLoading)
+                        .accessibilityLabel("\(tip.displayName), \(tip.displayPrice)")
+                    }
+                }
+            }
+        }
+    }
+
+    private var yearlyCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Or support every year")
+            if let yearly = store.yearly {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Yearly Supporter").font(.headline).foregroundColor(.white)
+                        Spacer()
+                        Text("\(yearly.displayPrice) / year").font(.headline).foregroundColor(theme.accent)
+                    }
+                    Button(action: { Task { await store.purchase(yearly) } }) {
+                        Text(store.isSubscribed ? "You're subscribed" : "Become a Yearly Supporter")
+                    }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+                    .disabled(store.isSubscribed || store.isLoading)
+
+                    Text("Auto-renews yearly unless cancelled at least 24 hours before the end of the period. Payment is charged to your Apple ID. Manage or cancel anytime in your App Store account settings.")
+                        .font(.caption2)
+                        .foregroundColor(theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .themedCard(theme)
+            } else if store.isLoading {
+                ProgressView().tint(.white).frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var perksCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Supporter extras")
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Self.perks, id: \.text) { perk in
+                    HStack(spacing: 12) {
+                        Image(systemName: perk.icon)
+                            .foregroundColor(theme.accent)
+                            .frame(width: 24)
+                        Text(perk.text)
+                            .font(.subheadline)
+                            .foregroundColor(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .themedCard(theme)
+        }
+    }
+
+    private var links: some View {
+        VStack(spacing: 14) {
+            Button(action: { open("https://apps.apple.com/app/6504213303?action=write-review") }) {
+                Label("Rate SOS Light on the App Store", systemImage: "star.bubble")
+                    .font(.subheadline.bold())
+                    .foregroundColor(theme.accent)
+            }
+            HStack(spacing: 20) {
+                Button("Privacy Policy") { open("https://gogoodmood.com/apps/en/sos-light/privacy/") }
+                Button("Terms of Use") { open("https://gogoodmood.com/apps/en/sos-light/terms/") }
+            }
+            .font(.footnote)
+            .foregroundColor(theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(theme.label(text))
+            .font(theme.isModern ? .title3.bold() : .caption.bold())
+            .tracking(theme.isModern ? 0 : 1)
+            .foregroundColor(theme.isModern ? .white : theme.textSecondary)
+    }
+
+    private func open(_ string: String) {
+        if let url = URL(string: string) { UIApplication.shared.open(url) }
     }
 }

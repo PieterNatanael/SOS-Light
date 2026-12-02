@@ -21,6 +21,9 @@ import SwiftUI
 enum AppLook: String, CaseIterable, Identifiable {
     case classic
     case midnight
+    case ocean
+    case forest
+    case twilight
 
     static let storageKey = "App.look"
     var id: String { rawValue }
@@ -29,6 +32,17 @@ enum AppLook: String, CaseIterable, Identifiable {
         switch self {
         case .classic: return "Classic"
         case .midnight: return "Midnight"
+        case .ocean: return "Ocean"
+        case .forest: return "Forest"
+        case .twilight: return "Twilight"
+        }
+    }
+
+    /// Thank-you extras for Supporters. Classic and Midnight are free.
+    var requiresSupporter: Bool {
+        switch self {
+        case .classic, .midnight: return false
+        case .ocean, .forest, .twilight: return true
         }
     }
 
@@ -36,6 +50,9 @@ enum AppLook: String, CaseIterable, Identifiable {
         switch self {
         case .classic: return "High-contrast black and white"
         case .midnight: return "Soft dark layers with a mint accent"
+        case .ocean: return "Calm navy with seafoam"
+        case .forest: return "Deep pine with sage"
+        case .twilight: return "Dusky indigo with lavender"
         }
     }
 }
@@ -43,45 +60,61 @@ enum AppLook: String, CaseIterable, Identifiable {
 struct Theme {
     let look: AppLook
 
-    var isMidnight: Bool { look == .midnight }
+    /// Every look except Classic shares the modern styling (filled cards,
+    /// pills, sentence case); they differ only in colour.
+    var isModern: Bool { look != .classic }
 
     // MARK: Colours
 
-    var background: Color { isMidnight ? Color(hex: 0x121212) : .black }
-    var surface: Color { isMidnight ? Color(hex: 0x1F1F1F) : Color.white.opacity(0.06) }
-    var elevated: Color { isMidnight ? Color(hex: 0x2A2A2A) : Color.white.opacity(0.12) }
-    var border: Color { isMidnight ? Color.clear : Color.white.opacity(0.25) }
-    var textPrimary: Color { .white }
-    var textSecondary: Color { isMidnight ? Color(hex: 0xB3B3B3) : Color.white.opacity(0.72) }
-    var accent: Color { isMidnight ? Color(hex: 0x2EE59D) : .white }
-    var onAccent: Color { isMidnight ? Color(hex: 0x05281A) : .black }
+    private struct Palette {
+        let background, surface, elevated, secondary, accent, onAccent: UInt32
+    }
 
-    var cardRadius: CGFloat { isMidnight ? 10 : 12 }
+    private var palette: Palette? {
+        switch look {
+        case .classic: return nil
+        case .midnight: return Palette(background: 0x121212, surface: 0x1F1F1F, elevated: 0x2A2A2A, secondary: 0xB3B3B3, accent: 0x2EE59D, onAccent: 0x05281A)
+        case .ocean: return Palette(background: 0x0B1E2D, surface: 0x12304A, elevated: 0x16354F, secondary: 0xA9BCCB, accent: 0x5EEAD4, onAccent: 0x053B34)
+        case .forest: return Palette(background: 0x0F1F1A, surface: 0x1A2E27, elevated: 0x22392F, secondary: 0xAFC4B9, accent: 0x9BE3B8, onAccent: 0x0E3A22)
+        case .twilight: return Palette(background: 0x171433, surface: 0x241F4A, elevated: 0x2C275A, secondary: 0xBDB6DE, accent: 0xB9A8FF, onAccent: 0x2A1F66)
+        }
+    }
+
+    var background: Color { palette.map { Color(hex: $0.background) } ?? .black }
+    var surface: Color { palette.map { Color(hex: $0.surface) } ?? Color.white.opacity(0.06) }
+    var elevated: Color { palette.map { Color(hex: $0.elevated) } ?? Color.white.opacity(0.12) }
+    var border: Color { isModern ? Color.clear : Color.white.opacity(0.25) }
+    var textPrimary: Color { .white }
+    var textSecondary: Color { palette.map { Color(hex: $0.secondary) } ?? Color.white.opacity(0.72) }
+    var accent: Color { palette.map { Color(hex: $0.accent) } ?? .white }
+    var onAccent: Color { palette.map { Color(hex: $0.onAccent) } ?? .black }
+
+    var cardRadius: CGFloat { isModern ? 10 : 12 }
 
     // MARK: Type
 
     // Classic shouts in rounded black capitals; Midnight speaks in sentence case.
     func label(_ text: String) -> String {
-        isMidnight ? text : text.uppercased()
+        isModern ? text : text.uppercased()
     }
 
     func titleFont(_ size: CGFloat) -> Font {
-        isMidnight
+        isModern
             ? .system(size: size, weight: .bold, design: .default)
             : .system(size: size, weight: .black, design: .rounded)
     }
 
-    var titleTracking: CGFloat { isMidnight ? 0 : 1.5 }
+    var titleTracking: CGFloat { isModern ? 0 : 1.5 }
 
     func buttonFont(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .bold, design: isMidnight ? .default : .rounded)
+        .system(size: size, weight: .bold, design: isModern ? .default : .rounded)
     }
 
     // MARK: Backgrounds
 
     @ViewBuilder
     var backgroundView: some View {
-        if isMidnight {
+        if isModern {
             background.ignoresSafeArea()
         } else {
             LinearGradient(colors: [Color.black, Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
@@ -95,7 +128,12 @@ struct Theme {
 @propertyWrapper
 struct CurrentTheme: DynamicProperty {
     @AppStorage(AppLook.storageKey) private var look: AppLook = .classic
-    var wrappedValue: Theme { Theme(look: look) }
+    @AppStorage(SubscriptionManager.supporterDefaultsKey) private var isSupporter = false
+
+    // A Supporter look falls back to Midnight if support ends.
+    var wrappedValue: Theme {
+        Theme(look: look.requiresSupporter && !isSupporter ? .midnight : look)
+    }
 }
 
 // MARK: - Reusable styles
@@ -127,7 +165,7 @@ struct ThemedPrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal)
             .background(theme.accent)
             .foregroundColor(theme.onAccent)
-            .clipShape(RoundedRectangle(cornerRadius: theme.isMidnight ? 26 : 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
@@ -143,13 +181,13 @@ struct ThemedSecondaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .padding(.horizontal)
-            .background(theme.isMidnight ? theme.elevated : Color.clear)
+            .background(theme.isModern ? theme.elevated : Color.clear)
             .foregroundColor(theme.textPrimary)
             .overlay(
-                RoundedRectangle(cornerRadius: theme.isMidnight ? 26 : 12, style: .continuous)
-                    .stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous)
+                    .stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5)
             )
-            .clipShape(RoundedRectangle(cornerRadius: theme.isMidnight ? 26 : 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

@@ -59,8 +59,8 @@ struct DirectionView: View {
                                 .padding()
                                 .background(Color.clear)
                                 .foregroundColor(.white)
-                                .background(theme.isMidnight ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                                .background(theme.isModern ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
                             .cornerRadius(12)
                                 .cornerRadius(12)
                         }

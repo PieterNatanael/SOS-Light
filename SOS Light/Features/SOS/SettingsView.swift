@@ -27,6 +27,7 @@ struct SettingsView: View {
     @ObservedObject private var reminders = SignalReminderService.shared
     @ObservedObject private var contacts = EmergencyContactsStore.shared
     @ObservedObject private var trips = TripPlanStore.shared
+    @ObservedObject private var store = SubscriptionManager.shared
 
     @State private var region: String? = EmergencyNumbers.currentRegion
     @State private var showCountries = false
@@ -34,6 +35,7 @@ struct SettingsView: View {
     @State private var showTrip = false
     @State private var showGuide = false
     @State private var showSupport = false
+    @State private var iconName = AppIconOption.current.name
 
     var body: some View {
         NavigationView {
@@ -57,6 +59,7 @@ struct SettingsView: View {
                         .padding()
                     }
                     .onAppear {
+                        iconName = AppIconOption.current.name
                         if let scrollTo {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                                 withAnimation { proxy.scrollTo(scrollTo, anchor: .top) }
@@ -76,6 +79,7 @@ struct SettingsView: View {
         }
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
+        .accentColor(theme.isModern ? theme.accent : nil)
         .sheet(isPresented: $showCountries) {
             CountryPickerView(selection: $region, isPresented: $showCountries)
         }
@@ -102,32 +106,61 @@ struct SettingsView: View {
 
     private var lookSection: some View {
         section("Look") {
-            HStack(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(AppLook.allCases) { option in
-                    Button(action: { withAnimation(.easeInOut(duration: 0.25)) { look = option } }) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            LookPreview(look: option)
-                            Text(option.name).font(.headline).foregroundColor(theme.textPrimary)
-                            Text(option.subtitle)
-                                .font(.caption)
-                                .foregroundColor(theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(theme.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: theme.cardRadius)
-                                .stroke(look == option ? theme.accent : theme.border, lineWidth: look == option ? 2 : 1)
-                        )
-                        .cornerRadius(theme.cardRadius)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(option.name) look")
-                    .accessibilityAddTraits(look == option ? .isSelected : [])
+                    lookCard(option)
+                }
+            }
+            group {
+                NavigationLink(destination: AppIconPickerView()) {
+                    rowContent("app.badge.fill", "App icon", detail: iconName)
                 }
             }
         }
+    }
+
+    private func lookCard(_ option: AppLook) -> some View {
+        let locked = option.requiresSupporter && !store.isSupporter
+        let selected = theme.look == option
+        return Button(action: {
+            if locked {
+                showSupport = true
+            } else {
+                withAnimation(.easeInOut(duration: 0.25)) { look = option }
+            }
+        }) {
+            VStack(alignment: .leading, spacing: 8) {
+                LookPreview(look: option)
+                    .overlay(alignment: .topTrailing) {
+                        if locked {
+                            Image(systemName: "lock.fill")
+                                .font(.caption.bold())
+                                .foregroundColor(.white)
+                                .padding(6)
+                                .background(Color.black.opacity(0.55))
+                                .clipShape(Circle())
+                                .padding(6)
+                        }
+                    }
+                Text(option.name).font(.headline).foregroundColor(theme.textPrimary)
+                Text(locked ? "Supporter extra" : option.subtitle)
+                    .font(.caption)
+                    .foregroundColor(theme.textSecondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(theme.surface)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.cardRadius)
+                    .stroke(selected ? theme.accent : theme.border, lineWidth: selected ? 2 : 1)
+            )
+            .cornerRadius(theme.cardRadius)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(option.name) look\(locked ? ", Supporter extra" : "")")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: SOS
@@ -197,9 +230,31 @@ struct SettingsView: View {
 
     private var supportSection: some View {
         section("Support") {
+            if store.isSupporter {
+                HStack(spacing: 12) {
+                    Image(systemName: "heart.circle.fill")
+                        .font(.system(size: 28))
+                        .foregroundColor(theme.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("SOS Light Supporter").font(.headline).foregroundColor(theme.textPrimary)
+                        Text("Thank you for keeping it free for everyone.")
+                            .font(.caption)
+                            .foregroundColor(theme.textSecondary)
+                    }
+                }
+                .themedCard(theme, padding: 14)
+            }
             group {
                 Button(action: { showSupport = true }) {
-                    rowContent("heart.fill", "Support SOS Light")
+                    rowContent("heart.fill", store.isSupporter ? "Leave another tip" : "Support SOS Light", detail: "Tip jar")
+                }
+                divider
+                Button(action: {
+                    if let url = URL(string: "https://apps.apple.com/app/6504213303?action=write-review") {
+                        UIApplication.shared.open(url)
+                    }
+                }) {
+                    rowContent("star.fill", "Rate SOS Light", external: true)
                 }
             }
             Text(theme.label("Also from us"))
@@ -224,9 +279,9 @@ struct SettingsView: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(theme.label(title))
-                .font(theme.isMidnight ? .title3.bold() : .caption.bold())
-                .tracking(theme.isMidnight ? 0 : 1)
-                .foregroundColor(theme.isMidnight ? theme.textPrimary : theme.textSecondary)
+                .font(theme.isModern ? .title3.bold() : .caption.bold())
+                .tracking(theme.isModern ? 0 : 1)
+                .foregroundColor(theme.isModern ? theme.textPrimary : theme.textSecondary)
             content()
         }
     }
@@ -240,7 +295,7 @@ struct SettingsView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(theme.isMidnight ? theme.elevated : Color.white.opacity(0.12))
+            .fill(theme.isModern ? theme.elevated : Color.white.opacity(0.12))
             .frame(height: 1)
             .padding(.leading, 52)
     }
@@ -263,6 +318,7 @@ struct SettingsView: View {
                     .font(.subheadline)
                     .foregroundColor(theme.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             Image(systemName: external ? "arrow.up.right" : "chevron.right")
                 .font(.footnote.bold())
@@ -286,7 +342,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .toggleStyle(SwitchToggleStyle(tint: theme.isMidnight ? theme.accent : .green))
+        .toggleStyle(SwitchToggleStyle(tint: theme.isModern ? theme.accent : .green))
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }
@@ -308,8 +364,8 @@ private struct LookPreview: View {
             HStack(spacing: 3) {
                 ForEach(0..<3) { index in
                     Capsule()
-                        .fill(t.isMidnight ? (index == 1 ? t.accent : t.elevated) : Color.clear)
-                        .overlay(Capsule().stroke(t.isMidnight ? Color.clear : Color.white.opacity(0.7), lineWidth: 1))
+                        .fill(t.isModern ? (index == 1 ? t.accent : t.elevated) : Color.clear)
+                        .overlay(Capsule().stroke(t.isModern ? Color.clear : Color.white.opacity(0.7), lineWidth: 1))
                         .frame(width: 18, height: 7)
                 }
             }
@@ -317,12 +373,12 @@ private struct LookPreview: View {
                 .fill(t.accent)
                 .frame(width: 34, height: 34)
             HStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: t.isMidnight ? 3 : 5)
-                    .fill(t.isMidnight ? t.surface : Color.clear)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isMidnight ? Color.clear : Color.white, lineWidth: 1))
-                RoundedRectangle(cornerRadius: t.isMidnight ? 3 : 5)
-                    .fill(t.isMidnight ? t.surface : Color.clear)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isMidnight ? Color.clear : Color.white, lineWidth: 1))
+                RoundedRectangle(cornerRadius: t.isModern ? 3 : 5)
+                    .fill(t.isModern ? t.surface : Color.clear)
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isModern ? Color.clear : Color.white, lineWidth: 1))
+                RoundedRectangle(cornerRadius: t.isModern ? 3 : 5)
+                    .fill(t.isModern ? t.surface : Color.clear)
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isModern ? Color.clear : Color.white, lineWidth: 1))
             }
             .frame(height: 12)
         }
@@ -489,12 +545,12 @@ struct SettingsButton: View {
     var body: some View {
         Button(action: open) {
             Image(systemName: "gearshape")
-                .font(.system(size: theme.isMidnight ? 22 : 22, weight: .semibold))
-                .foregroundColor(theme.isMidnight ? theme.textSecondary : tint)
+                .font(.system(size: theme.isModern ? 22 : 22, weight: .semibold))
+                .foregroundColor(theme.isModern ? theme.textSecondary : tint)
                 .frame(width: 44, height: 44)
                 .overlay(
                     Circle()
-                        .stroke(theme.isMidnight ? Color.clear : tint.opacity(0.45), lineWidth: 1)
+                        .stroke(theme.isModern ? Color.clear : tint.opacity(0.45), lineWidth: 1)
                 )
         }
         .accessibilityLabel("Settings")
@@ -512,6 +568,113 @@ struct SettingsButton: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showing = true }
         } else {
             showing = true
+        }
+    }
+}
+
+// MARK: - App icon
+
+enum AppIconOption: String, CaseIterable, Identifiable {
+    case standard = "Default"
+    case midnight = "Midnight"
+    case ocean = "Ocean"
+    case forest = "Forest"
+    case twilight = "Twilight"
+
+    var id: String { rawValue }
+    var name: String { rawValue }
+    var requiresSupporter: Bool { self != .standard }
+
+    /// Name in the asset catalog (nil = the primary icon).
+    var iconName: String? { self == .standard ? nil : "AppIcon-\(rawValue)" }
+    var previewName: String { "IconPreview-\(rawValue)" }
+
+    static var current: AppIconOption {
+        let name = UIApplication.shared.alternateIconName
+        return allCases.first { $0.iconName == name } ?? .standard
+    }
+}
+
+struct AppIconPickerView: View {
+    @CurrentTheme private var theme
+    @ObservedObject private var store = SubscriptionManager.shared
+    @State private var selected = AppIconOption.current
+    @State private var showSupport = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        ZStack {
+            theme.backgroundView
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Choose the icon on your Home Screen. Alternative icons are a Supporter extra.")
+                        .font(.subheadline)
+                        .foregroundColor(theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 16)], spacing: 18) {
+                        ForEach(AppIconOption.allCases) { option in
+                            let locked = option.requiresSupporter && !store.isSupporter
+                            Button(action: { choose(option, locked: locked) }) {
+                                VStack(spacing: 8) {
+                                    Image(option.previewName)
+                                        .resizable()
+                                        .frame(width: 72, height: 72)
+                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                                .stroke(selected == option ? theme.accent : Color.clear, lineWidth: 3)
+                                                .padding(-4)
+                                        )
+                                        .overlay(alignment: .topTrailing) {
+                                            if locked {
+                                                Image(systemName: "lock.fill")
+                                                    .font(.caption2.bold())
+                                                    .foregroundColor(.white)
+                                                    .padding(5)
+                                                    .background(Color.black.opacity(0.6))
+                                                    .clipShape(Circle())
+                                                    .offset(x: 6, y: -6)
+                                            }
+                                        }
+                                    Text(option.name)
+                                        .font(.caption.bold())
+                                        .foregroundColor(theme.textPrimary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(option.name) icon\(locked ? ", Supporter extra" : "")")
+                            .accessibilityAddTraits(selected == option ? .isSelected : [])
+                        }
+                    }
+                    .padding(.top, 6)
+
+                    if let errorMessage {
+                        Text(errorMessage).font(.footnote).foregroundColor(theme.textSecondary)
+                    }
+                }
+                .padding()
+            }
+        }
+        .navigationTitle("App icon")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showSupport) { SOSRelaxSubscriptionView(isPresented: $showSupport) }
+    }
+
+    private func choose(_ option: AppIconOption, locked: Bool) {
+        guard !locked else { showSupport = true; return }
+        guard UIApplication.shared.supportsAlternateIcons else {
+            errorMessage = "This iPhone doesn't support changing the app icon."
+            return
+        }
+        UIApplication.shared.setAlternateIconName(option.iconName) { error in
+            DispatchQueue.main.async {
+                if let error {
+                    errorMessage = "Couldn't change the icon: \(error.localizedDescription)"
+                } else {
+                    selected = option
+                }
+            }
         }
     }
 }

@@ -264,7 +264,7 @@ struct SOSRelaxView: View {
 
     @ViewBuilder
     private var footer: some View {
-        if subscriptionManager.isSubscribed {
+        if subscriptionManager.isSupporter {
             Text("You are recognized as an SOS Light Supporter. Thank you.")
                 .foregroundColor(.white.opacity(0.9))
                 .font(.footnote)
@@ -281,8 +281,8 @@ struct SOSRelaxView: View {
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .background(theme.isMidnight ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isMidnight ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
+                    .background(theme.isModern ? theme.elevated : Color.clear)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
                             .cornerRadius(12)
                     .padding(.bottom, 10)
             }
@@ -292,7 +292,7 @@ struct SOSRelaxView: View {
     // MARK: Logic
 
     private var hasUnlimited: Bool {
-        subscriptionManager.isSubscribed || isEmergency
+        subscriptionManager.isSupporter || isEmergency
     }
 
     private var remainingFreeToday: Int? {
