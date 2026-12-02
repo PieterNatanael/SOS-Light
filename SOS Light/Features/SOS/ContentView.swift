@@ -59,15 +59,17 @@ struct ContentView: View {
                     }
                     SettingsButton(tint: fg)
                 }
-                .padding(.top, geometry.safeAreaInsets.top + 8)
+                // The GeometryReader already sits inside the safe area, so this
+                // is only the gap below the status bar (same as the other tabs).
+                .padding(.top, 16)
+
+                // With the spacer at the bottom, this centres the controls in
+                // whatever room a tall screen has left; on short screens both
+                // collapse.
+                Spacer(minLength: 0)
 
                 VStack(spacing: 10) {
-                    Text(statusLine)
-                        .font(midnightIdle
-                              ? .subheadline.weight(.semibold)
-                              : .system(size: 13, weight: .bold, design: .monospaced))
-                        .tracking(theme.isModern ? 0 : 1.2)
-                        .foregroundColor(fgSecondary)
+                    statusLabel
 
                     HStack(spacing: 10) {
                         Circle()
@@ -106,7 +108,6 @@ struct ContentView: View {
                             reminders.setOn(!reminders.isOn)
                         }
                     }
-                    .padding(.top, 4)
                     .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -165,28 +166,32 @@ struct ContentView: View {
                         }
                 )
 
-                if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
-                    Button(action: { viewModel.isLowPowerMode = true }) {
-                        Label(lowBatteryPrompt, systemImage: "battery.25")
-                            .font(.footnote.bold())
+                // Grouped with tighter spacing: the trip link's tappable area is
+                // 44pt tall, taller than its text, so it brings its own gap.
+                VStack(spacing: compact ? 0 : 10) {
+                    if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
+                        Button(action: { viewModel.isLowPowerMode = true }) {
+                            Label(lowBatteryPrompt, systemImage: "battery.25")
+                                .font(.footnote.bold())
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .foregroundColor(midnightIdle ? theme.onAccent : .black)
+                                .background(midnightIdle ? theme.accent : .white)
+                                .clipShape(Capsule())
+                        }
+                        .accessibilityHint("Turns on Low Power SOS")
+                    } else {
+                        Text(footnoteText)
+                            .font(.footnote)
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .foregroundColor(midnightIdle ? theme.onAccent : .black)
-                            .background(midnightIdle ? theme.accent : .white)
-                            .clipShape(Capsule())
+                            .fixedSize(horizontal: false, vertical: true)
+                            .foregroundColor(fgSecondary)
+                            .padding(.horizontal)
                     }
-                    .accessibilityHint("Turns on Low Power SOS")
-                } else {
-                    Text(footnoteText)
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundColor(fgSecondary)
-                        .padding(.horizontal)
-                }
 
-                tripLink
+                    tripLink
+                }
 
                 Spacer(minLength: 10)
             }
@@ -285,6 +290,9 @@ struct ContentView: View {
             .foregroundColor(overdue ? onHighlight : (midnightIdle ? theme.textPrimary : fg.opacity(0.85)))
             .background(overdue ? highlight : Color.clear)
             .clipShape(Capsule())
+            // The link looks the same; the tappable area is a full 44pt.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .sheet(isPresented: $showTripPlan) {
             TripPlanView(isPresented: $showTripPlan)
@@ -295,10 +303,41 @@ struct ContentView: View {
         viewModel.isLowPowerMode && viewModel.isSOSActive
     }
 
-    private var statusLine: String {
-        let state = viewModel.isSOSActive ? "Broadcasting" : "Standby"
+    // While broadcasting, the status line also shows how long SOS has been
+    // running. It ticks on its own clock: in Low Power the screen doesn't
+    // flash, so nothing else would redraw it.
+    @ViewBuilder
+    private var statusLabel: some View {
+        if let startedAt = viewModel.startedAt {
+            TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                statusText(elapsed: context.date.timeIntervalSince(startedAt))
+            }
+        } else {
+            statusText(elapsed: nil)
+        }
+    }
+
+    private func statusText(elapsed: TimeInterval?) -> some View {
+        Text(statusLine(elapsed: elapsed))
+            .font(midnightIdle
+                  ? .subheadline.weight(.semibold)
+                  : .system(size: 13, weight: .bold, design: .monospaced))
+            .tracking(theme.isModern ? 0 : 1.2)
+            .foregroundColor(fgSecondary)
+    }
+
+    private func statusLine(elapsed: TimeInterval?) -> String {
+        var state = viewModel.isSOSActive ? "Broadcasting" : "Standby"
+        if let elapsed { state += " " + Self.clock(elapsed) }
         guard let percent = battery.percentText else { return theme.label(state) }
         return theme.label("\(state) · Battery \(percent)")
+    }
+
+    // 0:42, 12:05, 1:02:33
+    private static func clock(_ interval: TimeInterval) -> String {
+        let seconds = max(0, Int(interval))
+        let (h, m, s) = (seconds / 3600, (seconds % 3600) / 60, seconds % 60)
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
     private var lowBatteryPrompt: String {
@@ -324,6 +363,9 @@ struct ContentView: View {
         }
         if viewModel.isSoundOn {
             return "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
+        }
+        if viewModel.isSOSActive {
+            return "Sending SOS with flash + screen. Tap Stop SOS to end it."
         }
         return "Tap once to send the SOS signal with flash + screen."
     }
@@ -362,11 +404,14 @@ struct ContentView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
                 .foregroundColor(isOn ? onText : fg)
                 .background(isOn ? onFill : offFill)
                 .overlay(Capsule().stroke(midnightIdle ? Color.clear : fg.opacity(isOn ? 1 : 0.6), lineWidth: 1))
                 .clipShape(Capsule())
+                // The chip stays compact; the tappable area is a full 44pt.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("\(title.capitalized) \(isOn ? "on" : "off")")
         .accessibilityHint(hint)

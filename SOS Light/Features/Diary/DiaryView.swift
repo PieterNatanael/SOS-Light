@@ -81,7 +81,7 @@ struct DiaryView: View {
                         newText = ""
                         record(text: text, priority: selectedPriority)
                     }) {
-                        Text("New Entry")
+                        Text("Save Entry")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -89,6 +89,8 @@ struct DiaryView: View {
                             .foregroundColor(theme.onAccent)
                             .cornerRadius(12)
                     }
+                    .disabled(!hasText)
+                    .opacity(hasText ? 1 : 0.5)
 
                     Button(action: {
                         dataStore.exportAllEntries()
@@ -103,6 +105,7 @@ struct DiaryView: View {
                             .cornerRadius(12)
                     }
                     .disabled(dataStore.entries.isEmpty)
+                    .opacity(dataStore.entries.isEmpty ? 0.5 : 1)
                 }
 
                 if locator.isDenied {
@@ -143,6 +146,11 @@ struct DiaryView: View {
             }
         }
         .onAppear { locator.refresh() }
+    }
+
+    /// Something to save: the Save button is dimmed until there is.
+    private var hasText: Bool {
+        !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     // MARK: - Quick log

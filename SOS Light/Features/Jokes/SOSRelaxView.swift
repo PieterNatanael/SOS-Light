@@ -92,8 +92,8 @@ struct SOSRelaxView: View {
         .alert(isPresented: $showUpgradeAlert) {
             Alert(
                 title: Text("Daily Limit Reached"),
-                message: Text("Free: 3 jokes or riddles per day. Breathing and the waiting guide are always free. Subscribe for unlimited jokes."),
-                primaryButton: .default(Text("Subscribe")) {
+                message: Text("Free: 3 jokes or riddles per day. Breathing and the waiting guide are always free. Supporters get unlimited jokes and riddles."),
+                primaryButton: .default(Text("Become a Supporter")) {
                     showingSheet = true
                 },
                 secondaryButton: .cancel(Text("Maybe Later"))

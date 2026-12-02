@@ -19,6 +19,8 @@ private enum SOSConstants {
 @MainActor
 final class SOSViewModel: ObservableObject {
     @Published var isSOSActive = false
+    /// When the current broadcast began (nil while idle), for the elapsed time.
+    @Published private(set) var startedAt: Date?
     @Published var screenColor: Color = .black
     // Off by default on purpose: in some emergencies (hiding from a threat)
     // a loud sound is dangerous. The choice is remembered across launches.
@@ -96,6 +98,7 @@ final class SOSViewModel: ObservableObject {
     // (after the final 0.5s off-pulse) before the pattern repeats.
     func startSOS() {
         broadcastTask?.cancel()
+        if !isSOSActive { startedAt = Date() }
         isSOSActive = true
         // Lets SOS Relax drop its daily limit and sales prompts for a while.
         EmergencyContext.markSOSUsed()
@@ -161,6 +164,7 @@ final class SOSViewModel: ObservableObject {
         broadcastTask?.cancel()
         broadcastTask = nil
         isSOSActive = false
+        startedAt = nil
         signalService.turnOffFlash()
         signalService.stopSound()
         screenColor = .black
