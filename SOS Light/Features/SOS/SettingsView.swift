@@ -304,8 +304,14 @@ struct SettingsView: View {
                     Button(action: {
                         if let url = URL(string: app.url) { UIApplication.shared.open(url) }
                     }) {
-                        rowContent(app.icon, app.name, external: true)
+                        rowContent(app.icon, app.name, subtitle: app.tagline, external: true)
                     }
+                }
+                divider
+                Button(action: {
+                    if let url = URL(string: HelpContent.allAppsURL) { UIApplication.shared.open(url) }
+                }) {
+                    rowContent("square.grid.2x2.fill", "More apps from us", subtitle: "gogoodmood.com/apps", external: true)
                 }
             }
         }
@@ -337,18 +343,27 @@ struct SettingsView: View {
             .padding(.leading, 52)
     }
 
-    private func rowContent(_ icon: String, _ title: String, detail: String? = nil, external: Bool = false) -> some View {
+    private func rowContent(_ icon: String, _ title: String, subtitle: String? = nil,
+                            detail: String? = nil, external: Bool = false) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundColor(theme.accent)
                 .frame(width: 24)
-            Text(title)
-                .font(.body)
-                .foregroundColor(theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .layoutPriority(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body)
+                    .foregroundColor(theme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.footnote)
+                        .foregroundColor(theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .layoutPriority(1)
             Spacer(minLength: 8)
             if let detail {
                 Text(detail)
@@ -590,11 +605,13 @@ enum HelpContent {
              text: "Log entries stay on this iPhone. Nothing is collected or uploaded.")
     ]
 
-    static let otherApps: [(icon: String, name: String, url: String)] = [
-        ("battery.25", "LBC - Low Battery Camera", "https://apps.apple.com/id/app/low-battery-camera/id6496689003"),
-        ("desktopcomputer", "Goodmood Screen Companion", "https://apps.apple.com/id/app/goodmood-screen-companion/id6765573775?mt=12"),
-        ("waveform", "LBVR - Low Battery Voice Recorder", "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613")
+    static let otherApps: [(icon: String, name: String, tagline: String?, url: String)] = [
+        ("battery.25", "LBC - Low Battery Camera", nil, "https://apps.apple.com/id/app/low-battery-camera/id6496689003"),
+        ("timer", "Time Tell", "Hear the time, keep your focus.", "https://apps.apple.com/app/time-tell-interval-timer/id6479016269"),
+        ("waveform", "LBVR - Low Battery Voice Recorder", nil, "https://apps.apple.com/id/app/lbvr-low-battery-recorder/id6670330613")
     ]
+
+    static let allAppsURL = "https://gogoodmood.com/apps/"
 }
 
 // MARK: - Gear button
