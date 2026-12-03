@@ -88,7 +88,7 @@ final class SOSToneGenerator {
 
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
-        engine.mainMixerNode.outputVolume = 1.0
+        engine.mainMixerNode.outputVolume = DebugAudio.volume // 1, except in a muted debug run
         sourceNode = node
     }
 

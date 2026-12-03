@@ -7,8 +7,8 @@
 //  later), and Control Center / Lock Screen via the system "Shortcut"
 //  control on iOS 18.
 //
-//  Every intent opens the app: the torch, screen flash and loud tone only
-//  work while the app is in the foreground.
+//  Every intent opens the app: the torch, screen flash, loud tone and the
+//  alarm siren only work while the app is in the foreground.
 //
 
 import Foundation
@@ -24,6 +24,8 @@ enum SOSExternalAction: Equatable {
     case signalRound
     // From a trip check-in notification: open the trip plan.
     case tripPlan
+    // The loud alarm (see LoudAlarmView.swift), siren on at once.
+    case alarm
 }
 
 // Intents can run before the SOS screen exists (cold launch from Siri), so
@@ -86,6 +88,19 @@ struct SendMyLocationIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, *)
+struct SoundAlarmIntent: AppIntent {
+    static var title: LocalizedStringResource = "Sound Loud Alarm"
+    static var description = IntentDescription("Opens SOS Light and sounds a loud siren at once, to draw attention.")
+    static var openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        SOSActionRouter.shared.request(.alarm)
+        return .result()
+    }
+}
+
 // MARK: - App Shortcuts (available with no setup after install)
 
 @available(iOS 16.0, *)
@@ -110,6 +125,15 @@ struct SOSLightShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Send My Location",
             systemImageName: "location.fill"
+        )
+        AppShortcut(
+            intent: SoundAlarmIntent(),
+            phrases: [
+                "Sound alarm with \(.applicationName)",
+                "\(.applicationName) alarm"
+            ],
+            shortTitle: "Sound Alarm",
+            systemImageName: "megaphone.fill"
         )
         AppShortcut(
             intent: StopSOSIntent(),

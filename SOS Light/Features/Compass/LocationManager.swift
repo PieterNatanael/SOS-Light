@@ -38,6 +38,17 @@ enum HeadingMath {
         return delta
     }
 
+    /// Compass direction of the straight line from one coordinate to
+    /// another, in degrees (-180...180; 0 is north, 90 east).
+    static func bearing(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) -> Double {
+        let fromLat = from.latitude * .pi / 180
+        let toLat = to.latitude * .pi / 180
+        let dLon = (to.longitude - from.longitude) * .pi / 180
+        let y = sin(dLon) * cos(toLat)
+        let x = cos(fromLat) * sin(toLat) - sin(fromLat) * cos(toLat) * cos(dLon)
+        return atan2(y, x) * 180 / .pi
+    }
+
     // Normalizes any angle into 0..<360 for display.
     static func normalized(_ degrees: Double) -> Double {
         let value = degrees.truncatingRemainder(dividingBy: 360)

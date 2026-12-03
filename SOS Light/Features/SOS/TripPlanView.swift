@@ -11,6 +11,11 @@
 //  plan works through the person who receives it. The app reminds the user
 //  to check in at the return time and makes "I'm back safe" one tap.
 //
+//  A quick check-in is the same idea for a short stretch: a walk home, a
+//  taxi ride, meeting someone new. Pick 15 to 60 minutes, tell someone when
+//  you'll message them, and get reminded at that time. It shares the trip
+//  plan's store and screens, so only one of the two runs at a time.
+//
 
 import SwiftUI
 import UserNotifications
@@ -28,6 +33,17 @@ struct TripPlan: Codable, Equatable {
     var returnBy = TripPlan.defaultReturn()
     var contactName: String?
     var contactPhone: String?
+    /// A quick check-in rather than a full trip plan. Optional so plans
+    /// saved by earlier versions still load.
+    var quick: Bool?
+
+    var isQuick: Bool { quick == true }
+
+    /// What the screens call it: the user's own words, or a plain name.
+    var displayTitle: String {
+        let text = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty && isQuick ? "Quick check-in" : text
+    }
 
     static func defaultReturn() -> Date {
         // Four hours from now, rounded up to the next half hour.
@@ -49,12 +65,29 @@ final class TripPlanStore: ObservableObject {
     static let overdueGrace: TimeInterval = 30 * 60
     static let contactAlarmDelay: TimeInterval = 60 * 60
 
+    // Quick check-ins: shorter times throughout.
+    static let quickCategoryID = "QUICK_CHECKIN"
+    static let safeActionID = "CHECKIN_SAFE"
+    static let moreTimeActionID = "CHECKIN_MORE"
+    static let quickMinutes = [15, 30, 45, 60]
+    static let quickOverdueGrace: TimeInterval = 10 * 60
+    static let quickContactAlarmDelay: TimeInterval = 15 * 60
+    static let quickExtension: TimeInterval = 15 * 60
+
+    /// How much "extend" adds: an hour for a trip, 15 minutes for a check-in.
+    static func extensionTime(for trip: TripPlan) -> TimeInterval {
+        trip.isQuick ? quickExtension : 3600
+    }
+
     private static let defaultsKey = "TripPlan.active.v1"
     private static let notificationIDs = ["trip-checkin-1", "trip-checkin-2"]
 
     @Published private(set) var plan: TripPlan?
     // Set by "I'm back safe" so the sheet can offer to tell the contact.
     @Published var justReturned: TripPlan?
+    /// True when the user has turned notifications off: no reminder can
+    /// arrive, and the running plan says so.
+    @Published private(set) var remindersBlocked = false
 
     private init() {
         if let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
@@ -86,17 +119,27 @@ final class TripPlanStore: ObservableObject {
         scheduleCheckIns()
     }
 
+    /// From the notification's button, where the kind of plan isn't known.
+    func extendByDefault() {
+        guard let trip = plan else { return }
+        extend(by: Self.extensionTime(for: trip))
+    }
+
     func markBack() {
+        let wasQuick = plan?.isQuick ?? false
         justReturned = plan
         plan = nil
         save()
         cancelCheckIns()
-        GoodMoments.celebrate()
+        // No rating prompt after a check-in: it may have been a frightening
+        // walk home, not a day out.
+        if !wasQuick { GoodMoments.celebrate() }
     }
 
     // MARK: Messages
 
     static func planMessage(_ trip: TripPlan, emergencyNumber: String) -> String {
+        if trip.isQuick { return checkInMessage(trip, emergencyNumber: emergencyNumber) }
         var lines = ["TRIP PLAN (sent from SOS Light)"]
         if !trip.destination.isEmpty { lines.append("Going to: \(trip.destination)") }
         if !trip.activity.isEmpty { lines.append("Activity: \(trip.activity)") }
@@ -111,11 +154,28 @@ final class TripPlanStore: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
-    static func updateMessage(_ trip: TripPlan) -> String {
-        "Trip update: I'll be back later than planned, by \(format(trip.returnBy, relative: false)). Same plan otherwise."
+    private static func checkInMessage(_ trip: TripPlan, emergencyNumber: String) -> String {
+        var lines = ["CHECK-IN (sent from SOS Light)"]
+        if !trip.destination.isEmpty { lines.append("What I'm doing: \(trip.destination)") }
+        lines.append("I'll message you by: \(format(trip.returnBy, relative: false))")
+        let alarm = format(trip.returnBy.addingTimeInterval(quickContactAlarmDelay), relative: false)
+        lines.append("")
+        lines.append("If you haven't heard from me by \(alarm), please try to call me. If you can't reach me, call emergency services (\(emergencyNumber)) and tell them what this message says.")
+        return lines.joined(separator: "\n")
     }
 
-    static let backMessage = "I'm back safe from my trip. No need to worry. Thanks for looking out for me!"
+    static func updateMessage(_ trip: TripPlan) -> String {
+        if trip.isQuick {
+            return "Check-in update: I need a little longer. I'll message you by \(format(trip.returnBy, relative: false))."
+        }
+        return "Trip update: I'll be back later than planned, by \(format(trip.returnBy, relative: false)). Same plan otherwise."
+    }
+
+    static func backMessage(for trip: TripPlan) -> String {
+        trip.isQuick
+            ? "I'm safe. No need to worry. Thanks for looking out for me!"
+            : "I'm back safe from my trip. No need to worry. Thanks for looking out for me!"
+    }
 
     // relative: "today, 7:00 PM" for the app's own screens. Messages use the
     // full date, since the contact may read them the next day.
@@ -136,16 +196,38 @@ final class TripPlanStore: ObservableObject {
         let back = UNNotificationAction(identifier: backActionID, title: "I'm Back Safe", options: [.foreground])
         let extend = UNNotificationAction(identifier: extendActionID, title: "Extend 1 Hour", options: [])
         let category = UNNotificationCategory(identifier: categoryID, actions: [back, extend], intentIdentifiers: [], options: [])
-        center.setNotificationCategories(Set(existing + [category]))
+        let safe = UNNotificationAction(identifier: safeActionID, title: "I'm Safe", options: [.foreground])
+        let moreTime = UNNotificationAction(identifier: moreTimeActionID, title: "15 More Minutes", options: [])
+        let quickCategory = UNNotificationCategory(identifier: quickCategoryID, actions: [safe, moreTime], intentIdentifiers: [], options: [])
+        center.setNotificationCategories(Set(existing + [category, quickCategory]))
+    }
+
+    /// Looks up whether reminders can arrive, for the warning on the
+    /// running plan.
+    func refreshReminderAccess() {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            DispatchQueue.main.async {
+                self.remindersBlocked = settings.authorizationStatus == .denied
+            }
+        }
     }
 
     private func scheduleCheckIns() {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            DispatchQueue.main.async { self.remindersBlocked = !granted }
+        }
         cancelCheckIns()
         guard let trip = plan else { return }
 
-        let reminders: [(String, Date, String, String)] = [
+        let reminders: [(String, Date, String, String)] = trip.isQuick ? [
+            (Self.notificationIDs[0], trip.returnBy,
+             "Time to check in",
+             "Tap I'm Safe so nobody worries, or add 15 minutes."),
+            (Self.notificationIDs[1], trip.returnBy.addingTimeInterval(Self.quickOverdueGrace),
+             "You haven't checked in",
+             "If you need help, open SOS Light now. If you're fine, tap I'm Safe.")
+        ] : [
             (Self.notificationIDs[0], trip.returnBy,
              "Are you back safe?",
              "You planned to be back by now. Tap to check in so nobody worries."),
@@ -157,8 +239,8 @@ final class TripPlanStore: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body
-            content.sound = .default
-            content.categoryIdentifier = Self.categoryID
+            content.sound = DebugAudio.isMuted ? nil : .default
+            content.categoryIdentifier = trip.isQuick ? Self.quickCategoryID : Self.categoryID
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: date.timeIntervalSinceNow, repeats: false)
             center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         }
@@ -184,10 +266,14 @@ final class TripPlanStore: ObservableObject {
 struct TripPlanView: View {
     @CurrentTheme private var theme
     @Binding var isPresented: Bool
+    /// Open on the quick check-in form (from Safety Tools).
+    var startQuick = false
     @ObservedObject private var store = TripPlanStore.shared
     @ObservedObject private var contacts = EmergencyContactsStore.shared
     @StateObject private var presenter = SendLocationPresenter()
     @State private var draft = TripPlan()
+    @State private var quickMode = false
+    @State private var quickMinutes = 30
     @State private var now = Date()
     @State private var showSupport = false
 
@@ -204,7 +290,7 @@ struct TripPlanView: View {
                     form
                 }
             }
-            .navigationTitle("Trip Plan")
+            .navigationTitle(pageTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -218,6 +304,8 @@ struct TripPlanView: View {
         .sheet(isPresented: $showSupport) { SOSRelaxSubscriptionView(isPresented: $showSupport) }
         .onReceive(clock) { now = $0 }
         .onAppear {
+            store.refreshReminderAccess()
+            if startQuick { quickMode = true }
             if draft.contactPhone == nil, let first = contacts.contacts.first {
                 draft.contactName = first.name
                 draft.contactPhone = first.phone
@@ -225,21 +313,52 @@ struct TripPlanView: View {
         }
     }
 
+    private var pageTitle: String {
+        if let trip = store.plan ?? store.justReturned {
+            return trip.isQuick ? "Check-In" : "Trip Plan"
+        }
+        return quickMode ? "Quick Check-In" : "Trip Plan"
+    }
+
     // MARK: New plan
 
     private var form: some View {
         Form {
-            Section(footer: Text("Before you go out, tell someone where you're going and when you'll be back. If you don't return, they know to raise the alarm and where to send searchers.")) {
-                TextField("Where are you going? Route, trail, area", text: $draft.destination)
-                    .disableAutocorrection(true) // place names aren't dictionary words
-                TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
-                Stepper("People in group: \(draft.people)", value: $draft.people, in: 1...50)
-                DatePicker("Back by", selection: $draft.returnBy, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+            Section {
+                Picker("Kind of plan", selection: $quickMode) {
+                    Text("Trip plan").tag(false)
+                    Text("Quick check-in").tag(true)
+                }
+                .pickerStyle(.segmented)
             }
-            Section(header: Text("Helps searchers")) {
-                TextField("Vehicle and where it's parked", text: $draft.vehicle)
-                    .disableAutocorrection(true)
-                TextField("Notes: clothing colour, gear, medical needs", text: $draft.notes)
+            if quickMode {
+                Section(footer: Text("For a walk home, a taxi ride or meeting someone new. Tell someone when you'll message them. If they hear nothing, they know to call you. SOS Light reminds you at that time.")) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Check in within")
+                        Picker("Check in within", selection: $quickMinutes) {
+                            ForEach(TripPlanStore.quickMinutes, id: \.self) { minutes in
+                                Text("\(minutes) min").tag(minutes)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    .padding(.vertical, 4)
+                    TextField("What and where (optional)", text: $draft.destination)
+                        .disableAutocorrection(true)
+                }
+            } else {
+                Section(footer: Text("Before you go out, tell someone where you're going and when you'll be back. If you don't return, they know to raise the alarm and where to send searchers.")) {
+                    TextField("Where are you going? Route, trail, area", text: $draft.destination)
+                        .disableAutocorrection(true) // place names aren't dictionary words
+                    TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
+                    Stepper("People in group: \(draft.people)", value: $draft.people, in: 1...50)
+                    DatePicker("Back by", selection: $draft.returnBy, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                }
+                Section(header: Text("Helps searchers")) {
+                    TextField("Vehicle and where it's parked", text: $draft.vehicle)
+                        .disableAutocorrection(true)
+                    TextField("Notes: clothing colour, gear, medical needs", text: $draft.notes)
+                }
             }
             Section(header: Text("Send to"), footer: Text(contacts.contacts.isEmpty
                                                          ? "Add emergency contacts in Send My Location, or choose someone in Messages."
@@ -262,16 +381,26 @@ struct TripPlanView: View {
             }
             Section {
                 Button(action: startTrip) {
-                    Label("Start Trip & Send Plan", systemImage: "paperplane.fill")
+                    Label(quickMode ? "Start Check-In & Tell Them" : "Start Trip & Send Plan", systemImage: "paperplane.fill")
                         .font(.headline)
                 }
-                .disabled(draft.destination.trimmingCharacters(in: .whitespaces).isEmpty)
+                // A check-in can start with nothing typed.
+                .disabled(!quickMode && draft.destination.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
     }
 
     private func startTrip() {
-        store.start(draft)
+        if quickMode {
+            // Only what the check-in form shows goes into the message.
+            var checkIn = TripPlan(contactName: draft.contactName, contactPhone: draft.contactPhone)
+            checkIn.destination = draft.destination.trimmingCharacters(in: .whitespacesAndNewlines)
+            checkIn.returnBy = Date().addingTimeInterval(TimeInterval(quickMinutes * 60))
+            checkIn.quick = true
+            store.start(checkIn)
+        } else {
+            store.start(draft)
+        }
         if let trip = store.plan {
             send(TripPlanStore.planMessage(trip, emergencyNumber: EmergencyNumbers.primaryNumber), to: trip)
         }
@@ -284,21 +413,22 @@ struct TripPlanView: View {
         return Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(overdue ? "OVERDUE" : "TRIP IN PROGRESS")
+                    Text(overdue ? "OVERDUE" : (trip.isQuick ? "CHECK-IN RUNNING" : "TRIP IN PROGRESS"))
                         .font(.caption.bold())
                         .foregroundColor(overdue ? .black : .secondary)
                         .padding(.horizontal, overdue ? 8 : 0)
                         .padding(.vertical, overdue ? 3 : 0)
                         .background(overdue ? Color.white : Color.clear)
                         .cornerRadius(4)
-                    Text(trip.destination).font(.title3.bold())
-                    Text("Back by \(TripPlanStore.format(trip.returnBy))")
+                    Text(trip.displayTitle).font(.title3.bold())
+                    Text("\(trip.isQuick ? "Check in by" : "Back by") \(TripPlanStore.format(trip.returnBy))")
                         .font(.headline)
                     Text(remainingText(trip.returnBy))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     if let name = trip.contactName {
-                        Text("Plan for \(name)").font(.footnote).foregroundColor(.secondary)
+                        Text(trip.isQuick ? "\(name) is expecting your message" : "Plan for \(name)")
+                            .font(.footnote).foregroundColor(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
@@ -306,15 +436,15 @@ struct TripPlanView: View {
 
             Section {
                 Button(action: { store.markBack() }) {
-                    Label("I'm Back Safe", systemImage: "checkmark.circle.fill").font(.headline)
+                    Label(trip.isQuick ? "I'm Safe" : "I'm Back Safe", systemImage: "checkmark.circle.fill").font(.headline)
                 }
                 Button(action: { extend(trip) }) {
-                    Label("Extend 1 Hour", systemImage: "clock.arrow.circlepath")
+                    Label(trip.isQuick ? "15 More Minutes" : "Extend 1 Hour", systemImage: "clock.arrow.circlepath")
                 }
                 Button(action: {
                     send(TripPlanStore.planMessage(trip, emergencyNumber: EmergencyNumbers.primaryNumber), to: trip)
                 }) {
-                    Label("Send Plan Again", systemImage: "paperplane")
+                    Label(trip.isQuick ? "Send Again" : "Send Plan Again", systemImage: "paperplane")
                 }
             }
 
@@ -325,6 +455,20 @@ struct TripPlanView: View {
                 }
             }
 
+            // Without notifications nothing reminds the user, and the
+            // screen shouldn't let them think otherwise.
+            if store.remindersBlocked {
+                Section {
+                    Label("Notifications are off for SOS Light, so it can't remind you. Set your own timer, or allow notifications.", systemImage: "bell.slash.fill")
+                        .font(.subheadline)
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                }
+            }
+
             if let status = presenter.statusMessage {
                 Section { Text(status).font(.footnote.bold()) }
             }
@@ -332,7 +476,7 @@ struct TripPlanView: View {
     }
 
     private func extend(_ trip: TripPlan) {
-        store.extend(by: 3600)
+        store.extend(by: TripPlanStore.extensionTime(for: trip))
         if let updated = store.plan {
             send(TripPlanStore.updateMessage(updated), to: updated)
         }
@@ -353,7 +497,7 @@ struct TripPlanView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("Glad you're back safe", systemImage: "checkmark.circle.fill")
+                    Label(trip.isQuick ? "Glad you're safe" : "Glad you're back safe", systemImage: "checkmark.circle.fill")
                         .font(.title3.bold())
                     Text("Check-in reminders are cancelled.")
                         .foregroundColor(.secondary)
@@ -361,16 +505,19 @@ struct TripPlanView: View {
                 .padding(.vertical, 4)
             }
             Section {
-                Button(action: { send(TripPlanStore.backMessage, to: trip) }) {
-                    Label(trip.contactName.map { "Tell \($0) I'm Back" } ?? "Tell Them I'm Back", systemImage: "message.fill")
+                Button(action: { send(TripPlanStore.backMessage(for: trip), to: trip) }) {
+                    Label(tellThemTitle(trip), systemImage: "message.fill")
                         .font(.headline)
                 }
-                if GoodMoments.canMentionSupport {
+                // Not after a check-in: that may have been a frightening
+                // walk home, not a good day out.
+                if !trip.isQuick && GoodMoments.canMentionSupport {
                     Button(action: { showSupport = true }) {
                         Label("SOS Light helped? Leave a tip", systemImage: "heart")
                     }
                 }
-                Button("Plan Another Trip") {
+                Button(trip.isQuick ? "Start Another" : "Plan Another Trip") {
+                    quickMode = trip.isQuick
                     store.justReturned = nil
                     draft = TripPlan(contactName: draft.contactName, contactPhone: draft.contactPhone)
                 }
@@ -379,6 +526,11 @@ struct TripPlanView: View {
                 Section { Text(status).font(.footnote.bold()) }
             }
         }
+    }
+
+    private func tellThemTitle(_ trip: TripPlan) -> String {
+        let what = trip.isQuick ? "I'm Safe" : "I'm Back"
+        return trip.contactName.map { "Tell \($0) \(what)" } ?? "Tell Them \(what)"
     }
 
     // MARK: Sending

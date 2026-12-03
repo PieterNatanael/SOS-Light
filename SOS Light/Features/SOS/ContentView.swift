@@ -201,6 +201,7 @@ struct ContentView: View {
             .onAppear {
                 pulse = true
                 handlePendingAction()
+                FakeCallStore.shared.resume()
             }
         }
         // iOS suspends the app in the background, which freezes the pattern
@@ -214,6 +215,9 @@ struct ContentView: View {
             if phase == .active {
                 reminders.refresh()
                 handlePendingAction()
+                // A fake call set before the app was closed, or one whose
+                // screen couldn't open yet.
+                FakeCallStore.shared.resume()
             }
         }
         .onChange(of: actionRouter.pendingAction) { _ in
@@ -270,6 +274,10 @@ struct ContentView: View {
         let overdue = trips.isOverdue
         let title: String = {
             guard let trip = trips.plan else { return "Going out? Leave a trip plan" }
+            if trip.isQuick {
+                if overdue { return theme.isModern ? "Check-in overdue · tap to check in" : "CHECK-IN OVERDUE · tap to check in" }
+                return "Check-in running · by \(TripPlanStore.format(trip.returnBy))"
+            }
             if overdue { return theme.isModern ? "Trip overdue · tap to check in" : "TRIP OVERDUE · tap to check in" }
             return "On a trip · back by \(TripPlanStore.format(trip.returnBy))"
         }()
@@ -437,6 +445,8 @@ struct ContentView: View {
             startSignalRound()
         case .tripPlan:
             showTripPlan = true
+        case .alarm:
+            LoudAlarm.shared.start()
         }
     }
 

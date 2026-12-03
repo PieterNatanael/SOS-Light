@@ -58,7 +58,7 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
             intentIdentifiers: [],
             options: []
         )
-        TripPlanStore.registerCategory(on: center, adding: [category])
+        TripPlanStore.registerCategory(on: center, adding: [category, FakeCallStore.category()])
     }
 
     // MARK: On / off
@@ -126,7 +126,7 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
         for index in 1...Self.reminderCount {
             let content = UNMutableNotificationContent()
             content.categoryIdentifier = Self.categoryID
-            content.sound = .default
+            content.sound = DebugAudio.isMuted ? nil : .default
             if index == Self.reminderCount {
                 content.title = "Last signal reminder"
                 content.body = "Tap to signal now. If you're still waiting, turn reminders on again in SOS Light."
@@ -152,6 +152,12 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // A fake call rings on its own screen while the app is open; the
+        // notification is only for when the phone is locked.
+        if notification.request.content.categoryIdentifier == FakeCallStore.categoryID {
+            completionHandler([])
+            return
+        }
         completionHandler([.banner, .list, .sound])
     }
 
@@ -160,12 +166,27 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let category = response.notification.request.content.categoryIdentifier
-        if category == TripPlanStore.categoryID {
+        if category == FakeCallStore.categoryID {
             DispatchQueue.main.async {
                 switch response.actionIdentifier {
-                case TripPlanStore.extendActionID:
-                    TripPlanStore.shared.extend(by: 3600)
-                case TripPlanStore.backActionID:
+                case FakeCallStore.declineActionID, UNNotificationDismissActionIdentifier:
+                    FakeCallStore.shared.end()
+                case FakeCallStore.answerActionID:
+                    FakeCallStore.shared.answer()
+                default:
+                    FakeCallStore.shared.ringNow()
+                }
+            }
+            completionHandler()
+            return
+        }
+        // Trip plans and quick check-ins share one store and one screen.
+        if category == TripPlanStore.categoryID || category == TripPlanStore.quickCategoryID {
+            DispatchQueue.main.async {
+                switch response.actionIdentifier {
+                case TripPlanStore.extendActionID, TripPlanStore.moreTimeActionID:
+                    TripPlanStore.shared.extendByDefault()
+                case TripPlanStore.backActionID, TripPlanStore.safeActionID:
                     TripPlanStore.shared.markBack()
                     SOSActionRouter.shared.request(.tripPlan)
                 default:

@@ -27,12 +27,18 @@ struct SettingsView: View {
     @ObservedObject private var reminders = SignalReminderService.shared
     @ObservedObject private var contacts = EmergencyContactsStore.shared
     @ObservedObject private var trips = TripPlanStore.shared
+    @ObservedObject private var stay = StayInfoStore.shared
+    @ObservedObject private var checklist = TravelChecklistStore.shared
+    @ObservedObject private var tripNumbers = TripNumbersStore.shared
+    @AppStorage(HelpCards.storageKey) private var helpLanguage = ""
+    @AppStorage(FindNearby.storageKey) private var nearbyApp = MapsApp.apple.rawValue
     @ObservedObject private var store = SubscriptionManager.shared
 
     @State private var region: String? = EmergencyNumbers.currentRegion
     @State private var showCountries = false
     @State private var showMedical = false
     @State private var showTrip = false
+    @State private var showStay = false
     @State private var showGuide = false
     @State private var showSupport = false
     @State private var iconName = AppIconOption.current.name
@@ -60,6 +66,8 @@ struct SettingsView: View {
                     }
                     .onAppear {
                         iconName = AppIconOption.current.name
+                        // The Before You Travel checklist can change the country too.
+                        region = EmergencyNumbers.currentRegion
                         if let scrollTo {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                                 withAnimation { proxy.scrollTo(scrollTo, anchor: .top) }
@@ -87,6 +95,7 @@ struct SettingsView: View {
         .background(EmptyView().sheet(isPresented: $showGuide) { SurvivalGuideView(isPresented: $showGuide) })
         .background(EmptyView().sheet(isPresented: $showSupport) { SOSRelaxSubscriptionView(isPresented: $showSupport) })
         .fullScreenCover(isPresented: $showMedical) { ResponderCardView(isPresented: $showMedical) }
+        .background(EmptyView().fullScreenCover(isPresented: $showStay) { StayCardView(isPresented: $showStay) })
         .onChange(of: region) { EmergencyNumbers.currentRegion = $0 }
         .alert(isPresented: $reminders.showPermissionAlert) {
             Alert(
@@ -201,6 +210,34 @@ struct SettingsView: View {
                 divider
                 Button(action: { showTrip = true }) {
                     rowContent("figure.hiking", "Trip plan", detail: trips.plan == nil ? nil : (trips.isOverdue ? "Overdue" : "Active"))
+                }
+                divider
+                NavigationLink(destination: SafetyToolsView()) {
+                    rowContent(SafetyTools.icon, "Safety tools", detail: nil)
+                }
+                divider
+                Button(action: { showStay = true }) {
+                    rowContent("bed.double.fill", "Where I'm staying", detail: stay.info.isEmpty ? "Not set" : nil)
+                }
+                divider
+                // Hidden while every language is still held for review.
+                if HelpCards.isAvailable {
+                    NavigationLink(destination: HelpCardsView()) {
+                        rowContent(HelpCards.icon, "Help cards", detail: HelpCards.current(stored: helpLanguage)?.name)
+                    }
+                    divider
+                }
+                NavigationLink(destination: TripNumbersView()) {
+                    rowContent(TripNumbers.icon, "Trip numbers",
+                               detail: tripNumbers.numbers.isEmpty ? "None" : "\(tripNumbers.numbers.count)")
+                }
+                divider
+                NavigationLink(destination: FindNearbyView()) {
+                    rowContent(FindNearby.icon, "Find nearby", detail: FindNearby.app(stored: nearbyApp).name)
+                }
+                divider
+                NavigationLink(destination: TravelChecklistView()) {
+                    rowContent(TravelChecklist.icon, "Before you travel", detail: checklist.progressText)
                 }
             }
         }
@@ -488,7 +525,20 @@ enum HelpContent {
         let text: String
     }
 
-    static let sos: [Item] = [
+    /// Help Cards has its entry only while it is available.
+    static var sos: [Item] {
+        guard HelpCards.isAvailable,
+              let index = sosItems.firstIndex(where: { $0.icon == TripNumbers.icon }) else { return sosItems }
+        var items = sosItems
+        items.insert(helpCards, at: index)
+        return items
+    }
+
+    private static let helpCards = Item(
+        icon: HelpCards.icon, title: "Help cards",
+        text: "Sentences such as \"Please call the police\" and \"I am lost\", shown full screen in the local language with English underneath, to hold up to someone nearby. They work offline. Find them here in Settings and in the Survival Guide.")
+
+    private static let sosItems: [Item] = [
         Item(icon: "light.max", title: "Start SOS",
              text: "The torch and screen flash SOS in Morse code: three short, three long, three short. Tap again to stop."),
         Item(icon: "speaker.wave.3.fill", title: "Sound",
@@ -506,11 +556,21 @@ enum HelpContent {
         Item(icon: "staroflife.fill", title: "Medical info",
              text: "A card for paramedics: blood type, allergies, medicines, conditions and languages. Also set up Medical ID in the Health app so it shows on the Lock Screen."),
         Item(icon: "figure.hiking", title: "Trip plan",
-             text: "Text someone where you're going and when you'll be back. SOS Light reminds you to check in, and I'm Back Safe lets them know you're OK."),
+             text: "Text someone where you're going and when you'll be back. SOS Light reminds you to check in, and I'm Back Safe lets them know you're OK. For a walk home or a taxi ride, choose Quick check-in: 15 to 60 minutes."),
+        Item(icon: SafetyTools.icon, title: "Safety tools",
+             text: "For when you feel unsafe: a loud alarm that starts with one tap, a fake phone call that rings after 10 seconds to 5 minutes, and a quick check-in. The alarm and the call screen only sound while SOS Light is open; with the phone locked the fake call arrives as a notification. None of them calls anyone. Find them here in Settings and in the Survival Guide."),
+        Item(icon: "bed.double.fill", title: "Where I'm staying",
+             text: "Save your hotel's name and address before you go out. If you get lost, show the card in large type to a taxi driver or shop staff, or open walking directions in Maps. Tap Save This Spot while you are there, and Point Me Back shows an arrow and the distance to it with no internet."),
+        Item(icon: TripNumbers.icon, title: "Trip numbers",
+             text: "Keep your embassy, your travel insurer and policy number, your bank's lost-card line and a local contact in one place, with tap to call. Find them here in Settings and in the Survival Guide. Keep a paper copy too, in case it is your phone that goes missing."),
+        Item(icon: FindNearby.icon, title: "Find nearby",
+             text: "Searches Apple Maps or Google Maps for the nearest hospital, pharmacy, police station or embassy. It needs internet, or a map of the area downloaded in that app. Find it here in Settings and in the Survival Guide."),
+        Item(icon: "checklist", title: "Before you travel",
+             text: "A checklist to finish at home: save your hotel, set the country's emergency numbers, download an offline map, copy your passport and more. Find it here in Settings and in the Survival Guide."),
         Item(icon: "location.north.circle.fill", title: "Compass",
              text: "Shows which way you're facing. Tap Hold This Direction to keep walking straight: it tells you when to turn left or right, and Go Back flips it to return the way you came. If it says the compass may be off, move away from metal and wave your iPhone in a figure-8."),
         Item(icon: "book.fill", title: "Survival guide",
-             text: "Offline survival steps: being lost, signalling, cold and heat, water, shelter, earthquakes, floods, fire, and making your battery last."),
+             text: "Offline steps for the outdoors, city and travel, and disasters: being lost in the wild or in a city, signalling, cold and heat, beach flags, theft and scams abroad, taxis, road accidents, earthquakes, floods, fire, and making your battery last."),
         Item(icon: "mic.fill", title: "Siri and the Action button",
              text: "Say \"Hey Siri, Start SOS Light\", or add the Start SOS shortcut to your Action button or Control Center.")
     ]

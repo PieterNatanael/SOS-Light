@@ -24,9 +24,18 @@ enum EmergencyNumbers {
 
     // Only numbers we're confident about. Countries not listed fall back to
     // 112 and 911, which most mobile networks route to local services.
+    //
+    // The countries added in December 2026 (everything below "Added 2026-12")
+    // come from the UK government's foreign travel advice ("Emergency services
+    // in …" on gov.uk), cross-checked against a second source. Where the two
+    // disagreed about a service, that line was left out (Sri Lanka's fire
+    // number, for example) or the whole country was (Senegal, Zambia, Samoa
+    // and others). First entry = the number on the SOS screen's Call button.
     private static let table: [String: [EmergencyService]] = {
         func s(_ label: String, _ number: String) -> EmergencyService { EmergencyService(label: label, number: number) }
         let unified112 = [s("Emergency", "112")]
+        let unified911 = [s("Emergency", "911")]
+        let unified999 = [s("Emergency", "999")]
         var t: [String: [EmergencyService]] = [
             // North America
             "US": [s("Emergency", "911")],
@@ -68,12 +77,85 @@ enum EmergencyNumbers {
             // Americas
             "BR": [s("Police", "190"), s("Ambulance", "192"), s("Fire", "193")],
             // Africa
-            "ZA": [s("From mobile", "112"), s("Police", "10111"), s("Ambulance", "10177")]
+            "ZA": [s("From mobile", "112"), s("Police", "10111"), s("Ambulance", "10177")],
+
+            // MARK: Added 2026-12
+            // Africa
+            "EG": [s("Police", "122"), s("Ambulance", "123"), s("Fire", "180"), s("Tourist police", "126")],
+            "MA": [s("Police", "190"), s("Ambulance & Fire", "150"), s("Gendarmerie, outside cities", "177")],
+            "TN": [s("Police", "197"), s("Ambulance", "190"), s("Fire", "198")],
+            "KE": [s("Emergency", "999"), s("Also works", "112")],
+            "UG": [s("Emergency", "999"), s("Also works", "112")],
+            "MU": [s("Police", "999"), s("Ambulance", "114"), s("Fire", "115")],
+            "ET": [s("Emergency", "911"), s("Ambulance, Addis Ababa", "907")],
+            "RW": [s("Police", "112")],
+            "NA": [s("Police", "10111"), s("From mobile", "112")],
+            "BW": [s("Police", "999"), s("Ambulance", "997"), s("Fire", "998")],
+            "CV": [s("Police", "132"), s("Ambulance", "130"), s("Fire", "131")],
+            // Americas
+            "AR": [s("Police", "911"), s("Ambulance", "107"), s("Fire", "100")],
+            "CL": [s("Police", "133"), s("Ambulance", "131"), s("Fire", "132")],
+            "CO": [s("Emergency", "123"), s("Fire", "119")],
+            "PE": [s("Police", "105"), s("Ambulance", "106"), s("Fire", "116")],
+            "CU": [s("Police", "106"), s("Ambulance", "104"), s("Fire", "105")],
+            "JM": [s("Police", "119"), s("Ambulance & Fire", "110")],
+            "BO": [s("Police", "110"), s("Ambulance", "118"), s("Fire", "119")],
+            "PA": [s("Emergency", "911"), s("Police", "104"), s("Ambulance & Fire", "103")],
+            "GT": [s("Police", "110"), s("Ambulance & Fire", "122")],
+            "BS": [s("Emergency", "911"), s("Also works", "919")],
+            "PY": [s("Police", "911"), s("Ambulance", "141"), s("Fire", "132")],
+            "BB": [s("Police", "211"), s("Ambulance", "511"), s("Fire", "311")],
+            "TT": [s("Police", "999"), s("Ambulance", "811"), s("Fire", "990")],
+            "AG": [s("Emergency", "911"), s("Also works", "999")],
+            "AW": [s("Ambulance & Fire", "911"), s("Police", "100")],
+            // Asia and the Middle East
+            "LK": [s("Police", "119"), s("Ambulance", "1990")],
+            "NP": [s("Police", "100"), s("Ambulance", "102"), s("Fire", "101"), s("Tourist police", "1144")],
+            "KH": [s("Police", "117"), s("Ambulance", "119"), s("Fire", "118")],
+            "LA": [s("Police", "1191"), s("Ambulance", "1195"), s("Fire", "1190")],
+            "MM": [s("Police", "199"), s("Ambulance", "192"), s("Fire", "191")],
+            "MV": [s("Police", "119"), s("Ambulance", "102"), s("Fire", "118")],
+            "PK": [s("Police", "15"), s("Ambulance", "1122")],
+            "SA": [s("Emergency", "911"), s("Without a local SIM", "112")],
+            "OM": [s("Emergency", "9999")],
+            "LB": [s("Police", "112"), s("Ambulance", "140"), s("Fire", "175")],
+            "MN": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101")],
+            "KZ": [s("Emergency", "112"), s("Police", "102"), s("Ambulance", "103"), s("Fire", "101")],
+            "UZ": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101"), s("Also works", "112")],
+            "KG": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101"), s("Also works", "112")],
+            "TJ": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101")],
+            "AZ": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101")],
+            "AM": [s("Emergency", "911"), s("Also works", "112")],
+            "BN": [s("Police", "993"), s("Ambulance", "991"), s("Fire", "995")],
+            "BT": [s("Police", "113"), s("Ambulance", "112"), s("Fire", "110")],
+            // Europe
+            "AL": [s("Emergency", "112"), s("Ambulance", "127"), s("Fire", "128")],
+            "RS": [s("Emergency", "112"), s("Police", "192"), s("Ambulance", "194"), s("Fire", "193")],
+            "XK": [s("Emergency", "112"), s("Police", "192"), s("Ambulance", "194"), s("Fire", "193")],
+            "MK": [s("Police", "192"), s("Ambulance", "194"), s("Fire", "193")],
+            "BA": [s("Police", "122"), s("Ambulance", "124"), s("Fire", "123")],
+            "BY": [s("Police", "102"), s("Ambulance", "103"), s("Fire", "101")],
+            "AD": [s("Police", "110"), s("Ambulance", "116"), s("Fire", "118"), s("Mountain rescue", "112")],
+            "SM": [s("Police", "112"), s("Ambulance", "118"), s("Fire", "115")],
+            "GI": [s("Emergency", "999"), s("Also works", "112")],
+            // Oceania
+            "FJ": [s("Emergency", "911"), s("Fire", "910")],
+            "PF": [s("Police", "17"), s("Ambulance", "15"), s("Fire", "18")],
+            "NC": [s("Police", "17"), s("Ambulance", "15"), s("Fire", "18")],
+            "PG": [s("Police", "112"), s("Ambulance", "111"), s("Fire", "110")]
         ]
         // Single European emergency number (plus a few neighbours).
         for code in ["NL", "ES", "PT", "SE", "DK", "FI", "IS", "LU", "CZ", "SK", "HU", "SI", "HR",
-                     "RO", "BG", "EE", "LV", "LT", "MT", "CY", "LI", "RU", "TR"] {
+                     "RO", "BG", "EE", "LV", "LT", "MT", "CY", "LI", "RU", "TR",
+                     // Added 2026-12: one number for everything.
+                     "GE", "MD", "ME", "MC", "KW", "TZ", "NG", "GH"] {
             t[code] = unified112
+        }
+        for code in ["CR", "DO", "EC", "UY", "VE", "SV", "HN", "BZ", "LC", "KY", "BM", "JO"] {
+            t[code] = unified911
+        }
+        for code in ["SC", "QA", "BH", "MO"] {
+            t[code] = unified999
         }
         return t
     }()
@@ -107,6 +189,13 @@ enum EmergencyNumbers {
         set {
             UserDefaults.standard.set(newValue ?? "", forKey: regionKey)
         }
+    }
+
+    /// Only a country the user picked themselves; nil while the app is still
+    /// following the iPhone's region, or after choosing "Other country".
+    static var chosenRegion: String? {
+        guard let saved = UserDefaults.standard.string(forKey: regionKey), !saved.isEmpty else { return nil }
+        return saved
     }
 
     // Number shown on the SOS screen's Call button.
@@ -309,15 +398,17 @@ struct CountryPickerView: View {
     var body: some View {
         NavigationView {
             List {
-                ForEach(regions, id: \.self) { region in
-                    row(title: EmergencyNumbers.countryName(region),
-                        detail: EmergencyNumbers.services(for: region).map(\.number).joined(separator: " · "),
-                        selected: selection == region) {
-                        selection = region
+                Section(footer: Text("Numbers can change. If one doesn't connect, try 112 or 911, or use iPhone's Emergency SOS, which always calls the right local number.")) {
+                    ForEach(regions, id: \.self) { region in
+                        row(title: EmergencyNumbers.countryName(region),
+                            detail: EmergencyNumbers.services(for: region).map(\.number).joined(separator: " · "),
+                            selected: selection == region) {
+                            selection = region
+                        }
                     }
-                }
-                row(title: "Other country", detail: "112 · 911", selected: selection == nil || !EmergencyNumbers.supportedRegions.contains(selection ?? "")) {
-                    selection = nil
+                    row(title: "Other country", detail: "112 · 911", selected: selection == nil || !EmergencyNumbers.supportedRegions.contains(selection ?? "")) {
+                        selection = nil
+                    }
                 }
             }
             .searchable(text: $search)
