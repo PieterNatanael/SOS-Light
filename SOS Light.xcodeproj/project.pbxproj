@@ -43,18 +43,18 @@
 		21F44CA72DD2000000FC8F19 /* ResponderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */; };
 		21F44CA92DD2000000FC8F19 /* SurvivalGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */; };
 		21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */; };
+		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
+		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
+		21F44CB12DD2000000FC8F19 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */; };
 		21F44CB32DD2000000FC8F19 /* StayCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB22DD2000000FC8F19 /* StayCardView.swift */; };
+		21F44CB52DD2000000FC8F19 /* TravelChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */; };
+		21F44CB72DD2000000FC8F19 /* HelpCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB62DD2000000FC8F19 /* HelpCardsView.swift */; };
 		21F44CB92DD2000000FC8F19 /* StayArrowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB82DD2000000FC8F19 /* StayArrowView.swift */; };
 		21F44CBB2DD2000000FC8F19 /* TripNumbersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CBA2DD2000000FC8F19 /* TripNumbersView.swift */; };
 		21F44CBD2DD2000000FC8F19 /* FindNearbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CBC2DD2000000FC8F19 /* FindNearbyView.swift */; };
 		21F44CBF2DD2000000FC8F19 /* LoudAlarmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CBE2DD2000000FC8F19 /* LoudAlarmView.swift */; };
 		21F44CC12DD2000000FC8F19 /* FakeCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CC02DD2000000FC8F19 /* FakeCallView.swift */; };
 		21F44CC32DD2000000FC8F19 /* SafetyToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CC22DD2000000FC8F19 /* SafetyToolsView.swift */; };
-		21F44CB52DD2000000FC8F19 /* TravelChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */; };
-		21F44CB72DD2000000FC8F19 /* HelpCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB62DD2000000FC8F19 /* HelpCardsView.swift */; };
-		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
-		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
-		21F44CB12DD2000000FC8F19 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */; };
 		21F44CC52DD2000000FC8F19 /* AlarmSiren.wav in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CC42DD2000000FC8F19 /* AlarmSiren.wav */; };
 		21F44CC72DD2000000FC8F19 /* FakeCallRing.caf in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CC62DD2000000FC8F19 /* FakeCallRing.caf */; };
 /* End PBXBuildFile section */
@@ -97,18 +97,18 @@
 		21F44CA62DD2000000FC8F19 /* ResponderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponderCardView.swift; sourceTree = "<group>"; };
 		21F44CA82DD2000000FC8F19 /* SurvivalGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGuideView.swift; sourceTree = "<group>"; };
 		21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
+		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
+		21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		21F44CB22DD2000000FC8F19 /* StayCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StayCardView.swift; sourceTree = "<group>"; };
+		21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelChecklistView.swift; sourceTree = "<group>"; };
+		21F44CB62DD2000000FC8F19 /* HelpCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCardsView.swift; sourceTree = "<group>"; };
 		21F44CB82DD2000000FC8F19 /* StayArrowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StayArrowView.swift; sourceTree = "<group>"; };
 		21F44CBA2DD2000000FC8F19 /* TripNumbersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripNumbersView.swift; sourceTree = "<group>"; };
 		21F44CBC2DD2000000FC8F19 /* FindNearbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindNearbyView.swift; sourceTree = "<group>"; };
 		21F44CBE2DD2000000FC8F19 /* LoudAlarmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoudAlarmView.swift; sourceTree = "<group>"; };
 		21F44CC02DD2000000FC8F19 /* FakeCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeCallView.swift; sourceTree = "<group>"; };
 		21F44CC22DD2000000FC8F19 /* SafetyToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyToolsView.swift; sourceTree = "<group>"; };
-		21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelChecklistView.swift; sourceTree = "<group>"; };
-		21F44CB62DD2000000FC8F19 /* HelpCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCardsView.swift; sourceTree = "<group>"; };
-		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
-		21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		21F44CC42DD2000000FC8F19 /* AlarmSiren.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = AlarmSiren.wav; sourceTree = "<group>"; };
 		21F44CC62DD2000000FC8F19 /* FakeCallRing.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FakeCallRing.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -546,7 +546,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 3.33;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -563,7 +563,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.33;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -580,7 +580,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 3.33;
 				DEVELOPMENT_ASSET_PATHS = "\"SOS Light/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -597,7 +597,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.33;
 				PRODUCT_BUNDLE_IDENTIFIER = "PieterNatanael.SOS-Light";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
