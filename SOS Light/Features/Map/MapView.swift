@@ -53,6 +53,44 @@ struct MapView: View {
         mapManager.isOffline && showTrailOnly
     }
 
+    // With larger text the header buttons become round icon buttons, so the
+    // title, badge and buttons still fit on one line on small iPhones.
+    @Environment(\.sizeCategory) private var sizeCategory
+
+    // Also used on narrow screens (iPhone SE, mini) when offline adds the
+    // badge and the Trail Only button to the same row.
+    private var useIconOnlyHeaderButtons: Bool {
+        sizeCategory >= .extraLarge
+            || (mapManager.isOffline && UIScreen.main.bounds.width < 400)
+    }
+
+    private func headerButton(_ title: String, icon: String, background: Color,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if useIconOnlyHeaderButtons {
+                    Image(systemName: icon)
+                        .font(.subheadline.bold())
+                        .padding(12)
+                        .background(background)
+                        .clipShape(Circle())
+                } else {
+                    Label(title, systemImage: icon)
+                        .font(.caption.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(background)
+                        .clipShape(Capsule())
+                }
+            }
+            .foregroundColor(.black)
+            .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
+        }
+        .accessibilityLabel(title)
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             if isShowingTrailCanvas {
@@ -92,43 +130,41 @@ struct MapView: View {
             }
 
             VStack {
-                HStack {
+                HStack(alignment: .center, spacing: 8) {
                     Text(theme.label("Map"))
                         .font(theme.titleFont(24))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
+                        .lineLimit(1)
+                        .fixedSize()
 
                     if mapManager.isOffline {
-                        Text("OFFLINE")
+                        Label("Offline", systemImage: "wifi.slash")
                             .font(.caption2.bold())
-                            .tracking(1)
+                            .lineLimit(1)
+                            .fixedSize()
                             .foregroundColor(.black)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(Color.white.opacity(0.9))
                             .clipShape(Capsule())
+                            .accessibilityLabel("Offline, no internet")
                     }
 
-                    Spacer()
+                    Spacer(minLength: 4)
 
                     if mapManager.isOffline {
-                        Button(action: { showTrailOnly.toggle() }) {
-                            Label(
-                                showTrailOnly ? "Show Map" : "Trail Only",
-                                systemImage: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up"
-                            )
-                            .font(.caption.bold())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(Color.white.opacity(0.9))
-                            .foregroundColor(.black)
-                            .clipShape(Capsule())
-                            .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
+                        headerButton(
+                            showTrailOnly ? "Show Map" : "Trail Only",
+                            icon: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up",
+                            background: Color.white.opacity(0.9)
+                        ) {
+                            showTrailOnly.toggle()
                         }
                     }
 
                     if !isShowingTrailCanvas {
-                        Button(action: {
+                        headerButton("My Location", icon: "location.fill", background: .white) {
                             if let location = mapManager.lastLocation {
                                 region = MKCoordinateRegion(
                                     center: location.coordinate,
@@ -138,15 +174,6 @@ struct MapView: View {
                                 showingUserLocation = true
                                 isUserDragging = false
                             }
-                        }) {
-                            Label("My Location", systemImage: "location.fill")
-                                .font(.caption.bold())
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(Color.white)
-                                .foregroundColor(.black)
-                                .clipShape(Capsule())
-                                .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
                         }
                     }
                 }
@@ -795,6 +822,13 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
         networkMonitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
+                #if DEBUG
+                // Launch with `-Debug.forceOffline YES` to test offline layouts.
+                if UserDefaults.standard.bool(forKey: "Debug.forceOffline") {
+                    self?.isOffline = true
+                    return
+                }
+                #endif
                 self?.isOffline = path.status != .satisfied
             }
         }
