@@ -324,70 +324,81 @@ struct TripPlanView: View {
 
     private var form: some View {
         Form {
-            Section {
-                Picker("Kind of plan", selection: $quickMode) {
-                    Text("Trip plan").tag(false)
-                    Text("Quick check-in").tag(true)
+            Group {
+                Section {
+                    TactileSegmented(options: [(false, "Trip plan"), (true, "Quick check-in")],
+                                     selection: $quickMode, theme: theme)
+                        .accessibilityLabel("Kind of plan")
                 }
-                .pickerStyle(.segmented)
-            }
-            if quickMode {
-                Section(footer: Text("For a walk home, a taxi ride or meeting someone new. Tell someone when you'll message them. If they hear nothing, they know to call you. SOS Light reminds you at that time.")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Check in within")
-                        Picker("Check in within", selection: $quickMinutes) {
-                            ForEach(TripPlanStore.quickMinutes, id: \.self) { minutes in
-                                Text("\(minutes) min").tag(minutes)
-                            }
+                // The switch brings its own pocket.
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                if quickMode {
+                    Section(footer: Text("For a walk home, a taxi ride or meeting someone new. Tell someone when you'll message them. If they hear nothing, they know to call you. SOS Light reminds you at that time.")) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Check in within")
+                            TactileSegmented(options: TripPlanStore.quickMinutes.map { ($0, "\($0) min") },
+                                             selection: $quickMinutes, theme: theme)
+                                .accessibilityLabel("Check in within")
                         }
-                        .pickerStyle(.segmented)
+                        .padding(.vertical, 4)
+                        TextField("What and where (optional)", text: $draft.destination)
+                            .disableAutocorrection(true)
                     }
-                    .padding(.vertical, 4)
-                    TextField("What and where (optional)", text: $draft.destination)
-                        .disableAutocorrection(true)
-                }
-            } else {
-                Section(footer: Text("Before you go out, tell someone where you're going and when you'll be back. If you don't return, they know to raise the alarm and where to send searchers.")) {
-                    TextField("Where are you going? Route, trail, area", text: $draft.destination)
-                        .disableAutocorrection(true) // place names aren't dictionary words
-                    TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
-                    Stepper("People in group: \(draft.people)", value: $draft.people, in: 1...50)
-                    DatePicker("Back by", selection: $draft.returnBy, in: Date()..., displayedComponents: [.date, .hourAndMinute])
-                }
-                Section(header: Text("Helps searchers")) {
-                    TextField("Vehicle and where it's parked", text: $draft.vehicle)
-                        .disableAutocorrection(true)
-                    TextField("Notes: clothing colour, gear, medical needs", text: $draft.notes)
-                }
-            }
-            Section(header: Text("Send to"), footer: Text(contacts.contacts.isEmpty
-                                                         ? "Add emergency contacts in Send My Location, or choose someone in Messages."
-                                                         : "You'll review the text in Messages before it's sent.")) {
-                if contacts.contacts.isEmpty {
-                    Text("Choose in Messages").foregroundColor(.secondary)
                 } else {
-                    Picker("Contact", selection: Binding(
-                        get: { draft.contactPhone ?? "" },
-                        set: { phone in
-                            draft.contactPhone = phone.isEmpty ? nil : phone
-                            draft.contactName = contacts.contacts.first { $0.phone == phone }?.name
-                        })) {
-                        ForEach(contacts.contacts) { contact in
-                            Text(contact.name).tag(contact.phone)
-                        }
-                        Text("Choose in Messages").tag("")
+                    Section(footer: Text("Before you go out, tell someone where you're going and when you'll be back. If you don't return, they know to raise the alarm and where to send searchers.")) {
+                        TextField("Where are you going? Route, trail, area", text: $draft.destination)
+                            .disableAutocorrection(true) // place names aren't dictionary words
+                        TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
+                        Stepper("People in group: \(draft.people)", value: $draft.people, in: 1...50)
+                        DatePicker("Back by", selection: $draft.returnBy, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                    }
+                    Section(header: Text("Helps searchers")) {
+                        TextField("Vehicle and where it's parked", text: $draft.vehicle)
+                            .disableAutocorrection(true)
+                        TextField("Notes: clothing colour, gear, medical needs", text: $draft.notes)
                     }
                 }
-            }
-            Section {
-                Button(action: startTrip) {
-                    Label(quickMode ? "Start Check-In & Tell Them" : "Start Trip & Send Plan", systemImage: "paperplane.fill")
-                        .font(.headline)
+                Section(header: Text("Send to"), footer: Text(contacts.contacts.isEmpty
+                                                             ? "Add emergency contacts in Send My Location, or choose someone in Messages."
+                                                             : "You'll review the text in Messages before it's sent.")) {
+                    if contacts.contacts.isEmpty {
+                        Text("Choose in Messages").foregroundColor(theme.textSecondary)
+                    } else {
+                        Picker("Contact", selection: Binding(
+                            get: { draft.contactPhone ?? "" },
+                            set: { phone in
+                                draft.contactPhone = phone.isEmpty ? nil : phone
+                                draft.contactName = contacts.contacts.first { $0.phone == phone }?.name
+                            })) {
+                            ForEach(contacts.contacts) { contact in
+                                Text(contact.name).tag(contact.phone)
+                            }
+                            Text("Choose in Messages").tag("")
+                        }
+                    }
                 }
-                // A check-in can start with nothing typed.
-                .disabled(!quickMode && draft.destination.trimmingCharacters(in: .whitespaces).isEmpty)
+                Section {
+                    Button(action: startTrip) {
+                        Label(quickMode ? "Start Check-In & Tell Them" : "Start Trip & Send Plan", systemImage: "paperplane.fill")
+                    }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+                    // A check-in can start with nothing typed.
+                    .disabled(!canStart)
+                    .opacity(canStart ? 1 : 0.5)
+                }
+                // Raised keys sit on the page, not in a row.
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
+            .themedRows(theme)
         }
+        .themedList(theme)
+    }
+
+    private var canStart: Bool {
+        quickMode || !draft.destination.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private func startTrip() {
@@ -411,68 +422,78 @@ struct TripPlanView: View {
     private func activeView(_ trip: TripPlan) -> some View {
         let overdue = now > trip.returnBy
         return Form {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(overdue ? "OVERDUE" : (trip.isQuick ? "CHECK-IN RUNNING" : "TRIP IN PROGRESS"))
-                        .font(.caption.bold())
-                        .foregroundColor(overdue ? .black : .secondary)
-                        .padding(.horizontal, overdue ? 8 : 0)
-                        .padding(.vertical, overdue ? 3 : 0)
-                        .background(overdue ? Color.white : Color.clear)
-                        .cornerRadius(4)
-                    Text(trip.displayTitle).font(.title3.bold())
-                    Text("\(trip.isQuick ? "Check in by" : "Back by") \(TripPlanStore.format(trip.returnBy))")
-                        .font(.headline)
-                    Text(remainingText(trip.returnBy))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    if let name = trip.contactName {
-                        Text(trip.isQuick ? "\(name) is expecting your message" : "Plan for \(name)")
-                            .font(.footnote).foregroundColor(.secondary)
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(overdue ? "OVERDUE" : (trip.isQuick ? "CHECK-IN RUNNING" : "TRIP IN PROGRESS"))
+                            .font(.caption.bold())
+                            .foregroundColor(overdue ? .black : .secondary)
+                            .padding(.horizontal, overdue ? 8 : 0)
+                            .padding(.vertical, overdue ? 3 : 0)
+                            .background(overdue ? Color.white : Color.clear)
+                            .cornerRadius(4)
+                        Text(trip.displayTitle).font(.title3.bold())
+                        Text("\(trip.isQuick ? "Check in by" : "Back by") \(TripPlanStore.format(trip.returnBy))")
+                            .font(.headline)
+                        Text(remainingText(trip.returnBy))
+                            .font(.subheadline)
+                            .foregroundColor(theme.textSecondary)
+                        if let name = trip.contactName {
+                            Text(trip.isQuick ? "\(name) is expecting your message" : "Plan for \(name)")
+                                .font(.footnote).foregroundColor(theme.textSecondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    Button(action: { store.markBack() }) {
+                        Label(trip.isQuick ? "I'm Safe" : "I'm Back Safe", systemImage: "checkmark.circle.fill")
+                    }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+                    Button(action: { extend(trip) }) {
+                        Label(trip.isQuick ? "15 More Minutes" : "Extend 1 Hour", systemImage: "clock.arrow.circlepath")
+                    }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                    Button(action: {
+                        send(TripPlanStore.planMessage(trip, emergencyNumber: EmergencyNumbers.primaryNumber), to: trip)
+                    }) {
+                        Label(trip.isQuick ? "Send Again" : "Send Plan Again", systemImage: "paperplane")
+                    }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+
+                if overdue {
+                    Section {
+                        Text("Need help? Tap Done, then use START SOS, SEND LOCATION or CALL.")
+                            .font(.subheadline.bold())
                     }
                 }
-                .padding(.vertical, 4)
-            }
 
-            Section {
-                Button(action: { store.markBack() }) {
-                    Label(trip.isQuick ? "I'm Safe" : "I'm Back Safe", systemImage: "checkmark.circle.fill").font(.headline)
-                }
-                Button(action: { extend(trip) }) {
-                    Label(trip.isQuick ? "15 More Minutes" : "Extend 1 Hour", systemImage: "clock.arrow.circlepath")
-                }
-                Button(action: {
-                    send(TripPlanStore.planMessage(trip, emergencyNumber: EmergencyNumbers.primaryNumber), to: trip)
-                }) {
-                    Label(trip.isQuick ? "Send Again" : "Send Plan Again", systemImage: "paperplane")
-                }
-            }
-
-            if overdue {
-                Section {
-                    Text("Need help? Tap Done, then use START SOS, SEND LOCATION or CALL.")
-                        .font(.subheadline.bold())
-                }
-            }
-
-            // Without notifications nothing reminds the user, and the
-            // screen shouldn't let them think otherwise.
-            if store.remindersBlocked {
-                Section {
-                    Label("Notifications are off for SOS Light, so it can't remind you. Set your own timer, or allow notifications.", systemImage: "bell.slash.fill")
-                        .font(.subheadline)
-                    Button("Open Settings") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
+                // Without notifications nothing reminds the user, and the
+                // screen shouldn't let them think otherwise.
+                if store.remindersBlocked {
+                    Section {
+                        Label("Notifications are off for SOS Light, so it can't remind you. Set your own timer, or allow notifications.", systemImage: "bell.slash.fill")
+                            .font(.subheadline)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
                         }
                     }
                 }
-            }
 
-            if let status = presenter.statusMessage {
-                Section { Text(status).font(.footnote.bold()) }
+                if let status = presenter.statusMessage {
+                    Section { Text(status).font(.footnote.bold()) }
+                }
             }
+            .themedRows(theme)
         }
+        .themedList(theme)
     }
 
     private func extend(_ trip: TripPlan) {
@@ -495,37 +516,46 @@ struct TripPlanView: View {
 
     private func returnedView(_ trip: TripPlan) -> some View {
         Form {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(trip.isQuick ? "Glad you're safe" : "Glad you're back safe", systemImage: "checkmark.circle.fill")
-                        .font(.title3.bold())
-                    Text("Check-in reminders are cancelled.")
-                        .foregroundColor(.secondary)
-                }
-                .padding(.vertical, 4)
-            }
-            Section {
-                Button(action: { send(TripPlanStore.backMessage(for: trip), to: trip) }) {
-                    Label(tellThemTitle(trip), systemImage: "message.fill")
-                        .font(.headline)
-                }
-                // Not after a check-in: that may have been a frightening
-                // walk home, not a good day out.
-                if !trip.isQuick && GoodMoments.canMentionSupport {
-                    Button(action: { showSupport = true }) {
-                        Label("SOS Light helped? Leave a tip", systemImage: "heart")
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(trip.isQuick ? "Glad you're safe" : "Glad you're back safe", systemImage: "checkmark.circle.fill")
+                            .font(.title3.bold())
+                        Text("Check-in reminders are cancelled.")
+                            .foregroundColor(theme.textSecondary)
                     }
+                    .padding(.vertical, 4)
                 }
-                Button(trip.isQuick ? "Start Another" : "Plan Another Trip") {
-                    quickMode = trip.isQuick
-                    store.justReturned = nil
-                    draft = TripPlan(contactName: draft.contactName, contactPhone: draft.contactPhone)
+                Section {
+                    Button(action: { send(TripPlanStore.backMessage(for: trip), to: trip) }) {
+                        Label(tellThemTitle(trip), systemImage: "message.fill")
+                    }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+                    // Not after a check-in: that may have been a frightening
+                    // walk home, not a good day out.
+                    if !trip.isQuick && GoodMoments.canMentionSupport {
+                        Button(action: { showSupport = true }) {
+                            Label("SOS Light helped? Leave a tip", systemImage: "heart")
+                        }
+                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                    }
+                    Button(trip.isQuick ? "Start Another" : "Plan Another Trip") {
+                        quickMode = trip.isQuick
+                        store.justReturned = nil
+                        draft = TripPlan(contactName: draft.contactName, contactPhone: draft.contactPhone)
+                    }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                if let status = presenter.statusMessage {
+                    Section { Text(status).font(.footnote.bold()) }
                 }
             }
-            if let status = presenter.statusMessage {
-                Section { Text(status).font(.footnote.bold()) }
-            }
+            .themedRows(theme)
         }
+        .themedList(theme)
     }
 
     private func tellThemTitle(_ trip: TripPlan) -> String {

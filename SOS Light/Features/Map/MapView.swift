@@ -64,31 +64,37 @@ struct MapView: View {
             || (mapManager.isOffline && UIScreen.main.bounds.width < 400)
     }
 
-    private func headerButton(_ title: String, icon: String, background: Color,
+    /// Raised keys, like the SOS tab. `main`: the look's SOS-button colour.
+    private func headerButton(_ title: String, icon: String, main: Bool = false,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Group {
-                if useIconOnlyHeaderButtons {
-                    Image(systemName: icon)
-                        .font(.subheadline.bold())
-                        .padding(12)
-                        .background(background)
-                        .clipShape(Circle())
-                } else {
-                    Label(title, systemImage: icon)
-                        .font(.caption.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .background(background)
-                        .clipShape(Capsule())
-                }
+            if useIconOnlyHeaderButtons {
+                Image(systemName: icon)
+                    .font(.subheadline.bold())
+                    .frame(width: 20, height: 20)
+                    .padding(12)
+            } else {
+                Label(title, systemImage: icon)
+                    .font(.caption.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
             }
-            .foregroundColor(.black)
-            .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
         }
+        .buttonStyle(TactileChipStyle(theme: theme, main: main, radius: useIconOnlyHeaderButtons ? 22 : 14))
         .accessibilityLabel(title)
+    }
+
+    /// Round raised key for the icon buttons by the trail controls.
+    private func roundKey(_ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.subheadline.bold())
+                .frame(width: 20, height: 20)
+                .padding(12)
+        }
+        .buttonStyle(TactileChipStyle(theme: theme, radius: 22))
     }
 
     var body: some View {
@@ -98,7 +104,7 @@ struct MapView: View {
                     trailCoordinates: mapManager.trailCoordinates,
                     currentCoordinate: mapManager.lastLocation?.coordinate
                 )
-                .ignoresSafeArea(edges: .top)
+                .mapBleed()
             } else {
                 TrailMapView(
                     region: region,
@@ -126,7 +132,7 @@ struct MapView: View {
                     .frame(height: 130),
                     alignment: .top
                 )
-                .ignoresSafeArea(edges: .top)
+                .mapBleed()
             }
 
             VStack {
@@ -156,15 +162,14 @@ struct MapView: View {
                     if mapManager.isOffline {
                         headerButton(
                             showTrailOnly ? "Show Map" : "Trail Only",
-                            icon: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up",
-                            background: Color.white.opacity(0.9)
+                            icon: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up"
                         ) {
                             showTrailOnly.toggle()
                         }
                     }
 
                     if !isShowingTrailCanvas {
-                        headerButton("My Location", icon: "location.fill", background: .white) {
+                        headerButton("My Location", icon: "location.fill", main: true) {
                             if let location = mapManager.lastLocation {
                                 region = MKCoordinateRegion(
                                     center: location.coordinate,
@@ -229,40 +234,25 @@ struct MapView: View {
                             systemImage: mapManager.isRecordingTrail ? "stop.fill" : "mappin.and.ellipse"
                         )
                         .font(.caption.bold())
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(mapManager.isRecordingTrail ? Color.red : Color.white)
-                        .foregroundColor(mapManager.isRecordingTrail ? .white : .black)
-                        .clipShape(Capsule())
-                        .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
                     }
+                    .buttonStyle(TactileChipStyle(theme: theme, main: true,
+                                                  tint: mapManager.isRecordingTrail ? .red : nil))
 
-                    Button(action: { showingTrackingSettings = true }) {
-                        Image(systemName: "gearshape.fill")
-                            .font(.subheadline.bold())
-                            .padding(12)
-                            .background(Color.white.opacity(0.9))
-                            .foregroundColor(.black)
-                            .clipShape(Circle())
-                            .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
-                    }
+                    roundKey("gearshape.fill") { showingTrackingSettings = true }
+                        .accessibilityLabel("Tracking settings")
 
                     if !mapManager.trailCoordinates.isEmpty {
-                        Button(action: { showingClearTrailConfirmation = true }) {
-                            Image(systemName: "trash")
-                                .font(.subheadline.bold())
-                                .padding(12)
-                                .background(Color.white.opacity(0.9))
-                                .foregroundColor(.black)
-                                .clipShape(Circle())
-                                .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 3)
-                        }
+                        roundKey("trash") { showingClearTrailConfirmation = true }
+                            .accessibilityLabel("Delete trail")
                     }
 
                     Spacer()
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 20)
+                // Clear of the map's Apple Maps / Legal label.
+                .padding(.bottom, 34)
             }
         }
         .alert("Delete Trail?", isPresented: $showingClearTrailConfirmation) {
@@ -294,6 +284,21 @@ struct MapView: View {
     }
 }
 
+// MARK: - Edge to edge
+
+private extension View {
+    /// The map runs under the status bar, and on iOS 26 under the floating
+    /// glass tab bar too, so no strip of background shows below it.
+    @ViewBuilder
+    func mapBleed() -> some View {
+        if #available(iOS 26.0, *) {
+            self.ignoresSafeArea(edges: [.top, .bottom])
+        } else {
+            self.ignoresSafeArea(edges: .top)
+        }
+    }
+}
+
 // MARK: - Map Notice Card
 
 private struct MapNoticeCard: View {
@@ -319,10 +324,10 @@ private struct MapNoticeCard: View {
             }
         }
         .padding(12)
-        .background(Color.black.opacity(0.7))
-        .cornerRadius(12)
+        .background(theme.isModern ? theme.well.opacity(0.94) : Color.black.opacity(0.7))
+        .cornerRadius(theme.cardRadius)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: theme.cardRadius)
                 .stroke(theme.border, lineWidth: 1)
         )
         .padding(.horizontal, 16)
@@ -354,7 +359,7 @@ private struct TrackingSettingsSheet: View {
                                 .font(.headline)
                                 .foregroundColor(.white)
                         }
-                        .tint(.white)
+                        .toggleStyle(TactileToggleStyle(theme: theme))
 
                         Text("When on, your trail keeps recording while the screen is locked or you're in another app. This needs \"Always\" location access.\n\nWhen off, tracking pauses as soon as you leave the app and resumes when you come back. Switching tabs inside the app is always fine.\n\nOn long trails, turning this on and locking your screen saves far more battery than leaving the map open, because the display uses much more power than GPS.")
                             .font(.footnote)
@@ -368,54 +373,27 @@ private struct TrackingSettingsSheet: View {
 
                                 Button(action: openSystemSettings) {
                                     Text("Open Settings")
-                                        .font(.subheadline.bold())
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 12)
-                                        .background(theme.accent)
-                                        .foregroundColor(theme.onAccent)
-                                        .cornerRadius(10)
                                 }
+                                .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                             }
                             .padding()
                             .background(Color.white.opacity(0.1))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                            )
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.3), lineWidth: 1))
                             .cornerRadius(10)
                         }
                     }
                     .padding()
-                    .background(theme.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(theme.border, lineWidth: 1)
-                    )
-                    .cornerRadius(12)
+                    .tactileWell(.idle(theme), radius: theme.cardRadius)
 
                     Button(action: openSystemSettings) {
                         Label("Check Location Permission in Settings", systemImage: "gearshape")
-                            .font(.subheadline.bold())
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.clear)
-                            .foregroundColor(.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.8), lineWidth: 1.5)
-                            )
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                     Button("Close") {
                         isPresented = false
                     }
-                    .font(.headline.bold())
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(theme.accent)
-                    .foregroundColor(theme.onAccent)
-                    .cornerRadius(12)
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                 }
                 .padding()
             }

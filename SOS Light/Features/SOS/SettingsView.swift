@@ -316,9 +316,7 @@ struct SettingsView: View {
 
     private func group<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0) { content() }
-            .background(theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-            .cornerRadius(theme.cardRadius)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
     }
 
     private var divider: some View {
@@ -379,7 +377,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .toggleStyle(SwitchToggleStyle(tint: theme.isModern ? theme.accent : .green))
+        .toggleStyle(TactileToggleStyle(theme: theme))
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }
@@ -471,9 +469,7 @@ struct EmergencyContactsSettingsView: View {
                                 .padding(14)
                             }
                         }
-                        .background(theme.surface)
-                        .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-                        .cornerRadius(theme.cardRadius)
+                        .tactileWell(.idle(theme), radius: theme.cardRadius)
                     }
 
                     Button(action: { presenter.presentContactPicker() }) {
@@ -619,17 +615,9 @@ struct SettingsButton: View {
     @State private var showing = false
 
     var body: some View {
-        Button(action: open) {
-            Image(systemName: "gearshape")
-                .font(.system(size: theme.isModern ? 22 : 22, weight: .semibold))
-                .foregroundColor(theme.isModern ? theme.textSecondary : tint)
-                .frame(width: 44, height: 44)
-                .overlay(
-                    Circle()
-                        .stroke(theme.isModern ? Color.clear : tint.opacity(0.45), lineWidth: 1)
-                )
-        }
-        .accessibilityLabel("Settings")
+        // A raised cap, like the header buttons on the SOS tab.
+        TactileIconCap(systemName: "gearshape.fill", theme: theme, action: open)
+            .accessibilityLabel("Settings")
         .sheet(isPresented: $showing) {
             SettingsView(isPresented: $showing, scrollTo: section)
         }

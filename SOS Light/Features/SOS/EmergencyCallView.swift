@@ -259,9 +259,8 @@ struct EmergencyCallView: View {
                         }
                         .foregroundColor(.white)
                         .padding()
-                        .background(theme.surface)
-                        .cornerRadius(12)
                     }
+                    .buttonStyle(TactileChipStyle(theme: theme, radius: 16))
                     .accessibilityLabel("Country: \(countryLabel). Change")
 
                     if !isKnownCountry {
@@ -289,35 +288,18 @@ struct EmergencyCallView: View {
 
                     Button(action: { showTellRescuers = true }) {
                         Label("Show My Location to Read Out", systemImage: "text.viewfinder")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .foregroundColor(.white)
-                            .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                     Button(action: { showResponderCard = true }) {
                         Label("Show My Medical Info", systemImage: "staroflife")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .foregroundColor(.white)
-                            .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                     Button("Close") {
                         isPresented = false
                     }
-                    .font(.headline.bold())
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.white.opacity(0.12))
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                 }
                 .padding()
             }
@@ -352,14 +334,10 @@ struct EmergencyCallView: View {
             }
             .padding(primary ? 20 : 14)
             .frame(maxWidth: .infinity)
-            .background(primary ? theme.accent : (theme.isModern ? theme.surface : Color.clear))
-            .foregroundColor(primary ? theme.onAccent : .white)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.white.opacity(primary || theme.isModern ? 0 : 0.8), lineWidth: 1.5)
-            )
-            .cornerRadius(14)
         }
+        // The first number is the big light key, like the SOS button; the
+        // others are dark keys.
+        .buttonStyle(TactileChipStyle(theme: theme, main: primary, radius: 18))
         .accessibilityLabel("Call \(service.label), \(service.number)")
     }
 
@@ -377,14 +355,12 @@ struct EmergencyCallView: View {
             }
         }
         .foregroundColor(.white)
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 }
 
 struct CountryPickerView: View {
+    @CurrentTheme private var theme
     @Binding var selection: String?
     @Binding var isPresented: Bool
     @State private var search = ""
@@ -410,7 +386,9 @@ struct CountryPickerView: View {
                         selection = nil
                     }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .searchable(text: $search)
             .navigationTitle("Country")
             .navigationBarTitleDisplayMode(.inline)
@@ -429,12 +407,12 @@ struct CountryPickerView: View {
         }) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundColor(.primary)
-                    Text(detail).font(.footnote).foregroundColor(.secondary)
+                    Text(title).foregroundColor(theme.textPrimary)
+                    Text(detail).font(.footnote).foregroundColor(theme.textSecondary)
                 }
                 Spacer()
                 if selected {
-                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                    Image(systemName: "checkmark").foregroundColor(theme.accent)
                 }
             }
         }

@@ -305,6 +305,7 @@ struct StayCardView: View {
 // MARK: - Editor
 
 private struct StayInfoEditor: View {
+    @CurrentTheme private var theme
     @State var info: StayInfo
     /// What was saved when the editor opened, to tell if the place changed.
     let saved: StayInfo
@@ -327,31 +328,35 @@ private struct StayInfoEditor: View {
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("Place")) {
-                    TextField("Hotel or host name", text: $info.name)
-                        .disableAutocorrection(true)
-                }
-                Section(header: Text("Address"),
-                        footer: Text("Write it the way locals write it, in the local language if you can. Copying it from your booking is the easiest way.")) {
-                    TextEditor(text: $info.address)
-                        .disableAutocorrection(true)
-                        .frame(minHeight: 90)
-                }
-                Section(header: Text("Phone (optional)"),
-                        footer: Text("Saved only on this iPhone.")) {
-                    TextField("Reception or host number", text: $info.phone)
-                        .keyboardType(.phonePad)
-                        .textContentType(.telephoneNumber)
-                }
-                if canClear {
-                    Section {
-                        Button("Clear This Place", role: .destructive) {
-                            onSave(StayInfo())
-                            dismiss()
+                Group {
+                    Section(header: Text("Place")) {
+                        TextField("Hotel or host name", text: $info.name)
+                            .disableAutocorrection(true)
+                    }
+                    Section(header: Text("Address"),
+                            footer: Text("Write it the way locals write it, in the local language if you can. Copying it from your booking is the easiest way.")) {
+                        TextEditor(text: $info.address)
+                            .disableAutocorrection(true)
+                            .frame(minHeight: 90)
+                    }
+                    Section(header: Text("Phone (optional)"),
+                            footer: Text("Saved only on this iPhone.")) {
+                        TextField("Reception or host number", text: $info.phone)
+                            .keyboardType(.phonePad)
+                            .textContentType(.telephoneNumber)
+                    }
+                    if canClear {
+                        Section {
+                            Button("Clear This Place", role: .destructive) {
+                                onSave(StayInfo())
+                                dismiss()
+                            }
                         }
                     }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .navigationTitle("Where I'm Staying")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -379,6 +379,7 @@ struct StayArrowView: View {
 /// A sheet rather than a one-tap save: the fix takes a moment to arrive, and
 /// the spot should only be saved on purpose, while standing at the place.
 struct StaySpotSaver: View {
+    @CurrentTheme private var theme
     @ObservedObject private var store = StayInfoStore.shared
     @StateObject private var tracker = StayTracker()
     @Environment(\.dismiss) private var dismiss
@@ -386,28 +387,32 @@ struct StaySpotSaver: View {
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("Where you are now"),
-                        footer: Text("Do this at the place itself, at the entrance and outdoors if you can. GPS is less exact indoors.")) {
-                    status
-                }
+                Group {
+                    Section(header: Text("Where you are now"),
+                            footer: Text("Do this at the place itself, at the entrance and outdoors if you can. GPS is less exact indoors.")) {
+                        status
+                    }
 
-                Section(footer: Text("Saved only on this iPhone. It is used for the Point Me Back arrow and nothing else.")) {
-                    Button(store.info.pin == nil ? "Save This Spot" : "Replace with This Spot", action: save)
-                        .disabled(tracker.location == nil)
-                }
+                    Section(footer: Text("Saved only on this iPhone. It is used for the Point Me Back arrow and nothing else.")) {
+                        Button(store.info.pin == nil ? "Save This Spot" : "Replace with This Spot", action: save)
+                            .disabled(tracker.location == nil)
+                    }
 
-                if let pin = store.info.pin {
-                    Section(header: Text("Saved spot")) {
-                        Text("Saved \(pin.savedText), accurate to \(pin.accuracyText).")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Button("Remove Saved Spot", role: .destructive) {
-                            store.info.pin = nil
-                            dismiss()
+                    if let pin = store.info.pin {
+                        Section(header: Text("Saved spot")) {
+                            Text("Saved \(pin.savedText), accurate to \(pin.accuracyText).")
+                                .font(.subheadline)
+                                .foregroundColor(theme.textSecondary)
+                            Button("Remove Saved Spot", role: .destructive) {
+                                store.info.pin = nil
+                                dismiss()
+                            }
                         }
                     }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .navigationTitle(store.info.pin == nil ? "Save This Spot" : "Update Spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -428,7 +433,7 @@ struct StaySpotSaver: View {
                 Label("SOS Light can't see your location", systemImage: "location.slash.fill")
                 Text("Allow location access for SOS Light in Settings.")
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(theme.textSecondary)
             }
             Button("Open Settings", action: StayArrowView.openSettings)
         } else if let location = tracker.location {
@@ -439,7 +444,7 @@ struct StaySpotSaver: View {
                      ? "Rough: within about \(StayArrow.distanceText(location.horizontalAccuracy)). Step outside for a better fix."
                      : "Accurate to about \(StayArrow.distanceText(max(location.horizontalAccuracy, 5))).")
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(theme.textSecondary)
             }
         } else {
             HStack(spacing: 12) {

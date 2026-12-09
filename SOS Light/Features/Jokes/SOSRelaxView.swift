@@ -63,13 +63,9 @@ struct SOSRelaxView: View {
                             .cornerRadius(10)
                     }
 
-                    Picker("Section", selection: $section) {
-                        ForEach(Section.allCases) { item in
-                            Text(item.rawValue).tag(item)
-                        }
-                    }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .colorScheme(.dark)
+                    TactileSegmented(options: Section.allCases.map { ($0, $0.rawValue) },
+                                     selection: $section, theme: theme)
+                        .accessibilityLabel("Section")
 
                     switch section {
                     case .breathe:
@@ -116,14 +112,10 @@ struct SOSRelaxView: View {
 
     private var laughSection: some View {
         VStack(spacing: 14) {
-            Picker("Kind", selection: $laughKind) {
-                ForEach(LaughKind.allCases) { kind in
-                    Text(kind.rawValue).tag(kind)
-                }
-            }
-            .pickerStyle(SegmentedPickerStyle())
-            .colorScheme(.dark)
-            .frame(maxWidth: 240)
+            TactileSegmented(options: LaughKind.allCases.map { ($0, $0.rawValue) },
+                             selection: $laughKind, theme: theme)
+                .frame(maxWidth: 260)
+                .accessibilityLabel("Kind")
             .onChange(of: laughKind) { _ in
                 current = nil
                 showAnswer = false
@@ -147,12 +139,7 @@ struct SOSRelaxView: View {
                         Button(laughKind == .riddles ? "Show Answer" : "Show Punchline") {
                             showAnswer = true
                         }
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(theme.accent)
-                        .foregroundColor(theme.onAccent)
-                        .cornerRadius(12)
+                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     }
                 } else {
                     Text(laughKind == .riddles
@@ -164,22 +151,12 @@ struct SOSRelaxView: View {
             }
             .padding()
             .frame(maxWidth: .infinity, minHeight: 140)
-            .background(theme.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(theme.border, lineWidth: 1)
-            )
-            .cornerRadius(16)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
 
             Button(laughKind == .riddles ? "Give Me a Riddle" : "Tell Me a Joke") {
                 nextItem()
             }
-            .font(.system(size: 20, weight: .bold, design: .rounded))
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(theme.accent)
-            .foregroundColor(theme.onAccent)
-            .cornerRadius(14)
+            .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
 
             if let remaining = remainingFreeToday {
                 Text("\(remaining) free left today")
@@ -220,42 +197,27 @@ struct SOSRelaxView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundColor(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(groundingStep < CalmContent.groundingSteps.count - 1 ? "Next" : "Start Again") {
+                Button {
                     groundingStep = (groundingStep + 1) % CalmContent.groundingSteps.count
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                } label: {
+                    Text(groundingStep < CalmContent.groundingSteps.count - 1 ? "Next" : "Start Again")
+                        .font(.subheadline.bold())
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
                 }
-                .font(.subheadline.bold())
-                .foregroundColor(.black)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .background(Color.white)
-                .clipShape(Capsule())
+                .buttonStyle(TactileChipStyle(theme: theme, main: true))
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(theme.border, lineWidth: 1)
-            )
-            .cornerRadius(12)
+            .themedCard(theme)
 
             Button(action: { showGuide = true }) {
                 Label("Open Survival Guide", systemImage: "book")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(theme.accent)
-                    .foregroundColor(theme.onAccent)
-                    .cornerRadius(12)
             }
+            .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
             .sheet(isPresented: $showGuide) {
                 SurvivalGuideView(isPresented: $showGuide)
             }
         }
-        .padding()
-        .background(theme.surface)
-        .cornerRadius(16)
     }
 
     // MARK: Footer
@@ -275,15 +237,9 @@ struct SOSRelaxView: View {
                 showingSheet = true
             }) {
                 Text("Love SOS Light?")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
-                    .padding(.bottom, 10)
             }
+            .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+            .padding(.bottom, 10)
         }
     }
 

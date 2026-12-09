@@ -563,16 +563,16 @@ struct HelpCardsView: View {
                 }
                 Spacer(minLength: 8)
                 Text("Change")
-                    .font(.subheadline.bold())
-                    .foregroundColor(theme.accent)
+                    .font(.footnote.bold())
+                    .foregroundColor(theme.textSecondary)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.bold())
+                    .foregroundColor(theme.textSecondary)
             }
             .padding(14)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .background(theme.surface)
-        .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-        .cornerRadius(theme.cardRadius)
+        .buttonStyle(TactileChipStyle(theme: theme, radius: 16))
         .accessibilityHint("Changes the language of the cards")
     }
 
@@ -663,9 +663,7 @@ struct HelpCardsView: View {
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0) { content() }
-            .background(theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-            .cornerRadius(theme.cardRadius)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
     }
 
     private var divider: some View {
@@ -692,6 +690,7 @@ private struct HelpCardDraftNote: View {
 // MARK: - Language picker
 
 private struct HelpCardLanguagePicker: View {
+    @CurrentTheme private var theme
     @Binding var selection: String
     let current: String?
     @Binding var isPresented: Bool
@@ -699,29 +698,33 @@ private struct HelpCardLanguagePicker: View {
     var body: some View {
         NavigationView {
             List {
-                Section(footer: Text("Pick the language spoken where you are. More languages are added as native speakers check them.")) {
-                    ForEach(HelpCards.languages) { language in
-                        Button(action: {
-                            selection = language.id
-                            isPresented = false
-                        }) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(language.name).foregroundColor(.primary)
-                                    Text(language.nativeName).font(.footnote).foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                if HelpCards.isDraft(language) {
-                                    Text("Draft").font(.footnote).foregroundColor(.secondary)
-                                }
-                                if language.id == current {
-                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                Group {
+                    Section(footer: Text("Pick the language spoken where you are. More languages are added as native speakers check them.")) {
+                        ForEach(HelpCards.languages) { language in
+                            Button(action: {
+                                selection = language.id
+                                isPresented = false
+                            }) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(language.name).foregroundColor(theme.textPrimary)
+                                        Text(language.nativeName).font(.footnote).foregroundColor(theme.textSecondary)
+                                    }
+                                    Spacer()
+                                    if HelpCards.isDraft(language) {
+                                        Text("Draft").font(.footnote).foregroundColor(theme.textSecondary)
+                                    }
+                                    if language.id == current {
+                                        Image(systemName: "checkmark").foregroundColor(theme.accent)
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .navigationTitle("Language")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -128,18 +128,14 @@ struct SafetyToolsView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
                     .foregroundColor(theme.textPrimary)
-                    .background(theme.elevated)
-                    .cornerRadius(10)
+                    .tactileWell(.idle(theme), radius: 12)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 fieldLabel("Rings in")
-                Picker("Rings in", selection: $fakeCall.delay) {
-                    ForEach(FakeCallStore.delays, id: \.self) { seconds in
-                        Text(FakeCallStore.delayLabel(seconds)).tag(seconds)
-                    }
-                }
-                .pickerStyle(.segmented)
+                TactileSegmented(options: FakeCallStore.delays.map { ($0, FakeCallStore.delayLabel($0)) },
+                                 selection: $fakeCall.delay, theme: theme)
+                    .accessibilityLabel("Rings in")
             }
 
             Button(action: { fakeCall.schedule() }) {

@@ -724,148 +724,152 @@ struct SurvivalGuideView: View {
     var body: some View {
         NavigationView {
             List {
-                Section {
-                    Text("Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                // Always visible, including while searching, so anyone looking
-                // for first aid is pointed to a trained operator.
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Someone is hurt?", systemImage: "cross.case.fill")
-                            .font(.headline)
-                        Text("Call emergency services. The operator can coach you through first aid step by step, on speaker.")
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("No signal? Keep the person still, warm and lying down, and signal for help.")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button(action: { showCall = true }) {
-                            Label("Call for Help", systemImage: "phone.fill")
-                                .font(.subheadline.bold())
-                        }
-                        .padding(.top, 2)
-                    }
-                    .padding(.vertical, 4)
-                }
-                if sections.isEmpty {
+                Group {
                     Section {
-                        Text("No topic matches \"\(search)\". Try a single word, such as lost, fire or phone.")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                        Text("Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
+                            .font(.footnote)
+                            .foregroundColor(theme.textSecondary)
                     }
-                }
-                ForEach(sections, id: \.category) { section in
-                    Section(header: Text(section.category.rawValue)) {
-                        ForEach(section.topics) { topic in
-                            NavigationLink(destination: GuideTopicView(topic: topic)) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: topic.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(topic.title).font(.headline)
-                                        // In full: a cut-off summary can
-                                        // lose the part that matters.
-                                        Text(topic.summary)
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
+                    // Always visible, including while searching, so anyone looking
+                    // for first aid is pointed to a trained operator.
+                    Section {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Someone is hurt?", systemImage: "cross.case.fill")
+                                .font(.headline)
+                            Text("Call emergency services. The operator can coach you through first aid step by step, on speaker.")
+                                .font(.subheadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("No signal? Keep the person still, warm and lying down, and signal for help.")
+                                .font(.subheadline)
+                                .foregroundColor(theme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(action: { showCall = true }) {
+                                Label("Call for Help", systemImage: "phone.fill")
+                                    .font(.subheadline.bold())
                             }
+                            .padding(.top, 2)
                         }
-                        if section.category == .city && showSafetyTools {
-                            NavigationLink(destination: SafetyToolsView()) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: SafetyTools.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(SafetyTools.title).font(.headline)
-                                        Text(SafetyTools.summary)
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        if section.category == .city && showHelpCards {
-                            NavigationLink(destination: HelpCardsView()) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: HelpCards.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(HelpCards.title).font(.headline)
-                                        Text("Sentences in the local language to show someone nearby. Works offline.")
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        if section.category == .city && showTripNumbers {
-                            NavigationLink(destination: TripNumbersView()) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: TripNumbers.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(TripNumbers.title).font(.headline)
-                                        Text(tripNumbersSummary)
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        if section.category == .city && showFindNearby {
-                            NavigationLink(destination: FindNearbyView()) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: FindNearby.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(FindNearby.title).font(.headline)
-                                        Text(FindNearby.summary)
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        if section.category == .city && showChecklist {
-                            NavigationLink(destination: TravelChecklistView()) {
-                                HStack(spacing: 14) {
-                                    Image(systemName: TravelChecklist.icon)
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .frame(width: 30)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(TravelChecklist.title).font(.headline)
-                                        Text("A checklist to finish at home. \(checklist.progressText) done.")
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
+                        .padding(.vertical, 4)
+                    }
+                    if sections.isEmpty {
+                        Section {
+                            Text("No topic matches \"\(search)\". Try a single word, such as lost, fire or phone.")
+                                .font(.subheadline)
+                                .foregroundColor(theme.textSecondary)
                         }
                     }
+                    ForEach(sections, id: \.category) { section in
+                        Section(header: Text(section.category.rawValue)) {
+                            ForEach(section.topics) { topic in
+                                NavigationLink(destination: GuideTopicView(topic: topic)) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: topic.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(topic.title).font(.headline)
+                                            // In full: a cut-off summary can
+                                            // lose the part that matters.
+                                            Text(topic.summary)
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                            if section.category == .city && showSafetyTools {
+                                NavigationLink(destination: SafetyToolsView()) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: SafetyTools.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(SafetyTools.title).font(.headline)
+                                            Text(SafetyTools.summary)
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                            if section.category == .city && showHelpCards {
+                                NavigationLink(destination: HelpCardsView()) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: HelpCards.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(HelpCards.title).font(.headline)
+                                            Text("Sentences in the local language to show someone nearby. Works offline.")
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                            if section.category == .city && showTripNumbers {
+                                NavigationLink(destination: TripNumbersView()) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: TripNumbers.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(TripNumbers.title).font(.headline)
+                                            Text(tripNumbersSummary)
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                            if section.category == .city && showFindNearby {
+                                NavigationLink(destination: FindNearbyView()) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: FindNearby.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(FindNearby.title).font(.headline)
+                                            Text(FindNearby.summary)
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                            if section.category == .city && showChecklist {
+                                NavigationLink(destination: TravelChecklistView()) {
+                                    HStack(spacing: 14) {
+                                        Image(systemName: TravelChecklist.icon)
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .frame(width: 30)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(TravelChecklist.title).font(.headline)
+                                            Text("A checklist to finish at home. \(checklist.progressText) done.")
+                                                .font(.subheadline)
+                                                .foregroundColor(theme.textSecondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+                    }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .listStyle(.insetGrouped)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search, e.g. cold")
             .navigationTitle("Survival Guide")
@@ -960,8 +964,7 @@ struct GuideTopicView: View {
     // Outlined in Classic, grey pill in the modern looks, like the app's
     // other secondary buttons.
     private func actionButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous)
-        return Button(action: action) {
+        Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: systemImage)
                     .foregroundColor(theme.isModern ? theme.accent : .white)
@@ -970,13 +973,10 @@ struct GuideTopicView: View {
                     .minimumScaleFactor(0.75)
             }
             .font(.system(size: 15, weight: .bold))
-            .foregroundColor(.white)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(theme.isModern ? theme.elevated : Color.clear)
-            .overlay(shape.stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-            .clipShape(shape)
         }
+        .buttonStyle(TactileChipStyle(theme: theme, radius: theme.isModern ? 16 : 12))
     }
 
     // Outlined in Classic; a filled disc with the accent colour in the

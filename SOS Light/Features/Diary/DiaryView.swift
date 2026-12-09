@@ -53,24 +53,15 @@ struct DiaryView: View {
                         .focused($isEditorFocused)
                         .clearTextEditorBackground()
                 }
-                .background(theme.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(theme.border, lineWidth: 1)
-                )
-                .cornerRadius(12)
+                .tactileWell(.idle(theme), radius: theme.cardRadius)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("How urgent?")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(theme.textSecondary)
-                    Picker(selection: $selectedPriority, label: Text("How urgent?")) {
-                        ForEach(DiaryFormat.urgencyLevels, id: \.value) { level in
-                            Text(level.label).tag(level.value)
-                        }
-                    }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .colorScheme(.dark)
+                    TactileSegmented(options: DiaryFormat.urgencyLevels.map { ($0.value, $0.label) },
+                                     selection: $selectedPriority, theme: theme)
+                        .accessibilityLabel("How urgent?")
                 }
 
                 HStack(spacing: 10) {
@@ -82,13 +73,8 @@ struct DiaryView: View {
                         record(text: text, priority: selectedPriority)
                     }) {
                         Text("Save Entry")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(theme.accent)
-                            .foregroundColor(theme.onAccent)
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                     .disabled(!hasText)
                     .opacity(hasText ? 1 : 0.5)
 
@@ -96,14 +82,8 @@ struct DiaryView: View {
                         dataStore.exportAllEntries()
                     }) {
                         Text("Export All")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .foregroundColor(.white)
-                            .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     .disabled(dataStore.entries.isEmpty)
                     .opacity(dataStore.entries.isEmpty ? 0.5 : 1)
                 }
@@ -165,11 +145,10 @@ struct DiaryView: View {
                     } label: {
                         Label(item.text, systemImage: item.icon)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(theme.elevated))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
                     }
+                    .buttonStyle(TactileChipStyle(theme: theme))
                     .disabled(isSaving)
                     .accessibilityHint("Saves a log entry with your position now")
                 }
@@ -185,7 +164,7 @@ struct DiaryView: View {
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                 let previous = index + 1 < entries.count ? entries[index + 1] : nil
                 EntryRow(entry: entry, previous: previous)
-                    .listRowBackground(Color.white.opacity(0.06))
+                    .listRowBackground(theme.isModern ? theme.well : Color.white.opacity(0.06))
                     .contextMenu {
                         Button {
                             DataStore.share(DiaryFormat.shareText(entry))

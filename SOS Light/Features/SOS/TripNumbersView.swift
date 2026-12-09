@@ -427,9 +427,7 @@ struct TripNumbersView: View {
                     .accessibilityHint(kind.hint)
                 }
             }
-            .background(theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-            .cornerRadius(theme.cardRadius)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
         }
     }
 
@@ -473,6 +471,7 @@ struct TripNumbersView: View {
 // MARK: - Editor
 
 private struct TripNumberEditor: View {
+    @CurrentTheme private var theme
     @State var number: TripNumber
     let isNew: Bool
     let onSave: (TripNumber) -> Void
@@ -483,45 +482,49 @@ private struct TripNumberEditor: View {
     var body: some View {
         NavigationView {
             Form {
-                Section {
-                    HStack {
-                        Text("Type")
-                        Spacer()
-                        Picker("Type", selection: $number.kind) {
-                            ForEach(TripNumber.Kind.allCases) { kind in
-                                Text(kind.title).tag(kind)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .labelsHidden()
-                    }
-                }
-                Section(header: Text("Name")) {
-                    TextField(number.kind.namePrompt, text: $number.name)
-                        .disableAutocorrection(true)
-                }
-                Section(header: Text("Phone"), footer: Text(number.kind.phoneFooter)) {
-                    TextField(number.kind.phonePrompt, text: $number.phone)
-                        .keyboardType(.phonePad)
-                        .textContentType(.telephoneNumber)
-                }
-                Section(header: Text(number.kind.noteHeader), footer: Text(number.kind.noteFooter)) {
-                    // An address runs over several lines; the rest are short.
-                    if number.kind == .embassy {
-                        TextEditor(text: $number.note)
-                            .disableAutocorrection(true)
-                            .frame(minHeight: 70)
-                    } else {
-                        TextField(number.kind.notePrompt, text: $number.note)
-                            .disableAutocorrection(true)
-                    }
-                }
-                if !isNew {
+                Group {
                     Section {
-                        Button("Remove This Number", role: .destructive) { confirmRemove = true }
+                        HStack {
+                            Text("Type")
+                            Spacer()
+                            Picker("Type", selection: $number.kind) {
+                                ForEach(TripNumber.Kind.allCases) { kind in
+                                    Text(kind.title).tag(kind)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                            .labelsHidden()
+                        }
+                    }
+                    Section(header: Text("Name")) {
+                        TextField(number.kind.namePrompt, text: $number.name)
+                            .disableAutocorrection(true)
+                    }
+                    Section(header: Text("Phone"), footer: Text(number.kind.phoneFooter)) {
+                        TextField(number.kind.phonePrompt, text: $number.phone)
+                            .keyboardType(.phonePad)
+                            .textContentType(.telephoneNumber)
+                    }
+                    Section(header: Text(number.kind.noteHeader), footer: Text(number.kind.noteFooter)) {
+                        // An address runs over several lines; the rest are short.
+                        if number.kind == .embassy {
+                            TextEditor(text: $number.note)
+                                .disableAutocorrection(true)
+                                .frame(minHeight: 70)
+                        } else {
+                            TextField(number.kind.notePrompt, text: $number.note)
+                                .disableAutocorrection(true)
+                        }
+                    }
+                    if !isNew {
+                        Section {
+                            Button("Remove This Number", role: .destructive) { confirmRemove = true }
+                        }
                     }
                 }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .navigationTitle(isNew ? "Add Number" : "Edit Number")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

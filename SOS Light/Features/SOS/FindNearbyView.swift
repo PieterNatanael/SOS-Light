@@ -265,9 +265,7 @@ struct FindNearbyView: View {
                     .accessibilityHint(place.hint)
                 }
             }
-            .background(theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-            .cornerRadius(theme.cardRadius)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
         }
     }
 
@@ -280,12 +278,9 @@ struct FindNearbyView: View {
                 .tracking(theme.isModern ? 0 : 1)
                 .foregroundColor(theme.isModern ? theme.textPrimary : theme.textSecondary)
 
-            Picker("Search in", selection: $storedApp) {
-                ForEach(MapsApp.allCases) { app in
-                    Text(app.name).tag(app.rawValue)
-                }
-            }
-            .pickerStyle(.segmented)
+            TactileSegmented(options: MapsApp.allCases.map { ($0.rawValue, $0.name) },
+                             selection: $storedApp, theme: theme)
+                .accessibilityLabel("Search in")
 
             Text("Pick the one that works best where you are. Without the Google Maps app, that search opens in Safari.")
                 .font(.footnote)

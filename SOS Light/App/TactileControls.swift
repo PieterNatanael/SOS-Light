@@ -116,12 +116,41 @@ struct TactileButtonStyle<S: InsettableShape>: ButtonStyle {
     var haptic: UIImpactFeedbackGenerator.FeedbackStyle = .light
 
     func makeBody(configuration: Configuration) -> some View {
-        let down = configuration.isPressed
+        TactileFace(label: configuration.label, pressed: configuration.isPressed,
+                    shape: shape, face: face, side: side, glyph: glyph, isOn: isOn,
+                    accent: accent, onAccent: onAccent, outline: outline, flat: flat,
+                    depth: depth, fillsWhenOn: fillsWhenOn, haptic: haptic)
+    }
+}
+
+/// The drawing behind `TactileButtonStyle`, usable by other button styles.
+/// `fills`: stretch the label to the frame the caller gives (caps and keys
+/// in a fixed grid); otherwise the label's own size decides.
+struct TactileFace<S: InsettableShape, Label: View>: View {
+    var label: Label
+    var pressed: Bool
+    var shape: S
+    var face: Color
+    var side: Color
+    var glyph: Color
+    var isOn = false
+    var accent: Color
+    var onAccent: Color
+    var outline: Color = .clear
+    var flat = false
+    var depth: CGFloat = 5
+    var fillsWhenOn = false
+    var haptic: UIImpactFeedbackGenerator.FeedbackStyle = .light
+    var fills = true
+
+    var body: some View {
+        let down = pressed
+        let maxSide: CGFloat? = fills ? .infinity : nil
         return Group {
             if flat {
-                configuration.label
+                label
                     .foregroundColor(isOn ? onAccent : glyph)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(maxWidth: maxSide, maxHeight: maxSide)
                     .background(shape.fill(isOn ? accent : face))
                     .overlay(shape.strokeBorder(outline, lineWidth: 1.5))
                     .contentShape(shape)
@@ -129,9 +158,9 @@ struct TactileButtonStyle<S: InsettableShape>: ButtonStyle {
                     .opacity(down ? 0.8 : 1)
             } else {
                 let filled = isOn && fillsWhenOn
-                configuration.label
+                label
                     .foregroundColor(filled ? onAccent : (isOn ? accent : glyph))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(maxWidth: maxSide, maxHeight: maxSide)
                     .background(
                         shape
                             .fill(filled ? accent : face)
@@ -166,6 +195,110 @@ struct TactileButtonStyle<S: InsettableShape>: ButtonStyle {
 
 // MARK: - Pocket
 
+// MARK: - Chip
+
+/// A raised key that sizes to its label (chips, floating map buttons).
+/// `main`: the look's SOS-button colour instead of the dark key colour.
+/// Reserves its depth below, so callers lay it out like a plain button.
+struct TactileChipStyle: ButtonStyle {
+    var theme: Theme
+    var main = false
+    var radius: CGFloat = 14
+    /// A face colour for a state that must stand out (e.g. red Stop), with
+    /// white text.
+    var tint: Color? = nil
+
+    func makeBody(configuration: Configuration) -> some View {
+        let palette = TactilePalette.idle(theme)
+        return TactileFace(
+            label: configuration.label,
+            pressed: configuration.isPressed,
+            shape: RoundedRectangle(cornerRadius: radius, style: .continuous),
+            face: tint ?? (main ? palette.main : palette.key),
+            side: tint.map { $0.darker(0.45) } ?? (main ? palette.mainSide : palette.keySide),
+            glyph: tint != nil ? .white : (main ? palette.mainText : palette.glyph),
+            accent: palette.accent, onAccent: palette.onAccent,
+            outline: palette.flat && tint == nil ? palette.outline : .clear,
+            flat: palette.flat, depth: palette.flat ? 0 : 4, fills: false)
+            .padding(.bottom, palette.flat ? 0 : 4)
+    }
+}
+
+/// A round raised cap for header icons (settings, copy, and so on).
+struct TactileIconCap: View {
+    var systemName: String
+    var theme: Theme
+    var size: CGFloat = 44
+    var action: () -> Void
+
+    var body: some View {
+        let palette = TactilePalette.idle(theme)
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: size * 0.42, weight: .semibold))
+        }
+        .buttonStyle(palette.capStyle())
+        .frame(width: size, height: size)
+        .padding(.bottom, palette.depth)
+    }
+}
+
+// MARK: - Segmented picker
+
+/// A pocket of options; the chosen one is a raised cap with an accent ring.
+/// Classic draws it flat: an outlined strip with the choice filled white.
+struct TactileSegmented<Value: Hashable>: View {
+    var options: [(value: Value, title: String)]
+    @Binding var selection: Value
+    var theme: Theme
+    var height: CGFloat = 40
+
+    var body: some View {
+        let palette = TactilePalette.idle(theme)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return HStack(spacing: 4) {
+            ForEach(options.indices, id: \.self) { index in
+                let option = options[index]
+                let chosen = option.value == selection
+                Button {
+                    if !chosen {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { selection = option.value }
+                    }
+                } label: {
+                    Text(option.title)
+                        .font(.system(size: 14, weight: chosen ? .bold : .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .foregroundColor(chosen ? (palette.flat ? palette.onAccent : palette.accent) : palette.label)
+                        .background(
+                            ZStack {
+                                if chosen {
+                                    if palette.flat {
+                                        shape.fill(palette.accent)
+                                    } else {
+                                        shape.fill(palette.capSide).offset(y: 3)
+                                        shape.fill(palette.cap)
+                                            .overlay(shape.strokeBorder(palette.accent, lineWidth: 1.5))
+                                    }
+                                }
+                            }
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .padding(.bottom, palette.flat ? 0 : 3)
+        .frame(height: height + (palette.flat ? 8 : 11))
+        .tactileWell(palette, radius: 15)
+    }
+}
+
 /// A recessed pocket that controls sit in.
 struct TactileWell: ViewModifier {
     var palette: TactilePalette
@@ -196,6 +329,29 @@ extension View {
 }
 
 // MARK: - On/off switch
+
+/// A SwiftUI Toggle drawn as the tactile switch, so settings rows match the
+/// SOS tab's torch switch. The whole row reads as one switch to VoiceOver.
+struct TactileToggleStyle: ToggleStyle {
+    var theme: Theme
+    var symbol = ""
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.label
+            Spacer(minLength: 8)
+            TactileSwitch(isOn: configuration.isOn, symbol: symbol, palette: .idle(theme),
+                          width: 62, height: 36) {
+                configuration.isOn.toggle()
+            }
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityAction { configuration.isOn.toggle() }
+    }
+}
 
 /// A plain horizontal switch: the track lights up in the accent colour and a
 /// round knob slides across with a little bounce.
@@ -236,9 +392,11 @@ struct TactileSwitch: View {
                             palette.flat ? palette.outline
                                          : Color.white.opacity(0.22),
                             lineWidth: palette.flat ? (isOn ? 0 : 1.5) : 1))
-                    Image(systemName: symbol)
-                        .font(.system(size: knob * 0.42, weight: .bold))
-                        .foregroundColor(isOn ? palette.accent : palette.glyph)
+                    if !symbol.isEmpty {
+                        Image(systemName: symbol)
+                            .font(.system(size: knob * 0.42, weight: .bold))
+                            .foregroundColor(isOn ? palette.accent : palette.glyph)
+                    }
                 }
                 .frame(width: knob, height: knob)
                 .padding(pad)

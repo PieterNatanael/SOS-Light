@@ -389,15 +389,32 @@ struct FakeCallView: View {
 
     // MARK: Pieces
 
+    /// A raised round cap behind the caller's initial (outlined in Classic).
+    private var avatarCap: some View {
+        let palette = TactilePalette.idle(theme)
+        return ZStack {
+            if palette.flat {
+                Circle().fill(theme.elevated)
+                Circle().strokeBorder(theme.border, lineWidth: 1)
+            } else {
+                Circle().fill(palette.capSide).offset(y: 5)
+                    .shadow(color: Color.black.opacity(0.4), radius: 6, x: 0, y: 6)
+                Circle().fill(palette.cap)
+                    .overlay(Circle().strokeBorder(
+                        LinearGradient(colors: [Color.white.opacity(0.28), .clear, Color.black.opacity(0.2)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1.5))
+            }
+        }
+    }
+
     private func caller(status: String) -> some View {
         VStack(spacing: 12) {
             Text(String(store.displayName.prefix(1)).uppercased())
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .foregroundColor(theme.textPrimary)
                 .frame(width: 104, height: 104)
-                .background(theme.elevated)
-                .overlay(Circle().stroke(theme.border, lineWidth: 1))
-                .clipShape(Circle())
+                .background(avatarCap)
                 .accessibilityHidden(true)
 
             Text(store.displayName)

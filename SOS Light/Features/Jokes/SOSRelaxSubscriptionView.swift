@@ -29,15 +29,8 @@ struct SOSRelaxSubscriptionView: View {
                             .tracking(theme.titleTracking)
                             .foregroundColor(.white)
                         Spacer()
-                        Button(action: { isPresented = false }) {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundColor(theme.textSecondary)
-                                .frame(width: 36, height: 36)
-                                .background(theme.elevated)
-                                .clipShape(Circle())
-                        }
-                        .accessibilityLabel("Close")
+                        TactileIconCap(systemName: "xmark", theme: theme, size: 40) { isPresented = false }
+                            .accessibilityLabel("Close")
                     }
 
                     promise
@@ -186,10 +179,9 @@ struct SOSRelaxSubscriptionView: View {
             }
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
-            .background(theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-            .cornerRadius(theme.cardRadius)
         }
+        // A raised key, like the buttons on the SOS tab.
+        .buttonStyle(TactileChipStyle(theme: theme, radius: 16))
         .disabled(store.isLoading)
         .accessibilityLabel("\(name), \(price)")
     }

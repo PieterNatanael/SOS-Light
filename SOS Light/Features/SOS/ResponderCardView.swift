@@ -220,6 +220,7 @@ struct ResponderCardView: View {
 // MARK: - Editor
 
 private struct ResponderInfoEditor: View {
+    @CurrentTheme private var theme
     @State var info: ResponderInfo
     let onSave: (ResponderInfo) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -229,35 +230,39 @@ private struct ResponderInfoEditor: View {
     var body: some View {
         NavigationView {
             Form {
-                Section {
-                    TextField("Full name", text: $info.name)
-                        .textContentType(.name)
-                    TextField("Year of birth", text: $info.birthYear)
-                        .keyboardType(.numberPad)
-                    Picker("Blood type", selection: $info.bloodType) {
-                        ForEach(Self.bloodTypes, id: \.self) { type in
-                            Text(type.isEmpty ? "Don't know" : type).tag(type)
+                Group {
+                    Section {
+                        TextField("Full name", text: $info.name)
+                            .textContentType(.name)
+                        TextField("Year of birth", text: $info.birthYear)
+                            .keyboardType(.numberPad)
+                        Picker("Blood type", selection: $info.bloodType) {
+                            ForEach(Self.bloodTypes, id: \.self) { type in
+                                Text(type.isEmpty ? "Don't know" : type).tag(type)
+                            }
                         }
                     }
-                }
 
-                Section(header: Text("Allergies")) {
-                    TextEditor(text: $info.allergies).frame(minHeight: 60)
+                    Section(header: Text("Allergies")) {
+                        TextEditor(text: $info.allergies).frame(minHeight: 60)
+                    }
+                    Section(header: Text("Medications")) {
+                        TextEditor(text: $info.medications).frame(minHeight: 60)
+                    }
+                    Section(header: Text("Medical conditions")) {
+                        TextEditor(text: $info.conditions).frame(minHeight: 60)
+                    }
+                    Section(header: Text("Languages I speak")) {
+                        TextField("e.g. English, Bahasa Indonesia", text: $info.languages)
+                    }
+                    Section(header: Text("Other notes"),
+                            footer: Text("Saved only on this iPhone. Emergency contacts come from Send My Location.")) {
+                        TextEditor(text: $info.notes).frame(minHeight: 60)
+                    }
                 }
-                Section(header: Text("Medications")) {
-                    TextEditor(text: $info.medications).frame(minHeight: 60)
-                }
-                Section(header: Text("Medical conditions")) {
-                    TextEditor(text: $info.conditions).frame(minHeight: 60)
-                }
-                Section(header: Text("Languages I speak")) {
-                    TextField("e.g. English, Bahasa Indonesia", text: $info.languages)
-                }
-                Section(header: Text("Other notes"),
-                        footer: Text("Saved only on this iPhone. Emergency contacts come from Send My Location.")) {
-                    TextEditor(text: $info.notes).frame(minHeight: 60)
-                }
+                .themedRows(theme)
             }
+            .themedList(theme)
             .navigationTitle("My Info")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

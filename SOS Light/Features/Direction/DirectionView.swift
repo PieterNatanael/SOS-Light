@@ -41,45 +41,23 @@ struct DirectionView: View {
                             }
                         }) {
                             Text(isLocationLocked ? "Location Locked" : "Save My Location")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(theme.accent)
-                                .foregroundColor(theme.onAccent)
-                                .cornerRadius(12)
                         }
+                        .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                         .disabled(isLocationLocked)
 
                         Button(action: {
                             isLocationLocked.toggle()
                         }) {
                             Text(isLocationLocked ? "Unlock Location" : "Lock Location")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.clear)
-                                .foregroundColor(.white)
-                                .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
-                                .cornerRadius(12)
                         }
+                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                         Button(action: {
                             showMap.toggle()
                         }) {
                             Text("Show Map")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(theme.surface)
-                                .foregroundColor(.white)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
-                                )
-                                .cornerRadius(12)
                         }
+                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     }
 
                     Text("Arrow works offline. It guides you back to the saved location.")

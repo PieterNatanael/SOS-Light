@@ -76,13 +76,40 @@ struct BreathingView: View {
     var body: some View {
         VStack(spacing: 18) {
             ZStack {
-                Circle()
-                    .stroke(Color.white.opacity(0.15), lineWidth: 1)
-                    .frame(width: 220, height: 220)
-                Circle()
-                    .fill(theme.isModern ? theme.accent.opacity(isRunning ? 0.35 : 0.16) : Color.white.opacity(isRunning ? 0.14 : 0.08))
-                    .frame(width: 220, height: 220)
-                    .scaleEffect(circleScale)
+                if theme.isModern {
+                    // A raised cap that swells and settles in its pocket.
+                    let palette = TactilePalette.idle(theme)
+                    Circle()
+                        .fill(palette.wellFill)
+                        .overlay(Circle().strokeBorder(
+                            LinearGradient(colors: [Color.black.opacity(0.5), .clear, Color.white.opacity(0.1)],
+                                           startPoint: .top, endPoint: .bottom),
+                            lineWidth: 2))
+                        .frame(width: 226, height: 226)
+                    ZStack {
+                        Circle().fill(palette.capSide).offset(y: 5)
+                        Circle()
+                            .fill(palette.cap)
+                            .overlay(Circle().strokeBorder(
+                                LinearGradient(colors: [Color.white.opacity(0.28), .clear, Color.black.opacity(0.2)],
+                                               startPoint: .top, endPoint: .bottom),
+                                lineWidth: 1.5))
+                            .overlay(Circle().strokeBorder(palette.accent, lineWidth: 3).padding(5)
+                                        .opacity(isRunning ? 1 : 0))
+                    }
+                    .frame(width: 206, height: 206)
+                    // Full size at rest; during a session it swells and
+                    // settles but never gets too small for the words inside.
+                    .scaleEffect(isRunning ? 0.35 + 0.65 * circleScale : 1)
+                } else {
+                    Circle()
+                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                        .frame(width: 220, height: 220)
+                    Circle()
+                        .fill(Color.white.opacity(isRunning ? 0.14 : 0.08))
+                        .frame(width: 220, height: 220)
+                        .scaleEffect(circleScale)
+                }
                 VStack(spacing: 6) {
                     Text(centerTitle)
                         .font(.system(size: 22, weight: .bold, design: .rounded))
@@ -101,32 +128,22 @@ struct BreathingView: View {
 
             if !isRunning {
                 patternPicker
-                Picker("Length", selection: $sessionMinutes) {
-                    ForEach(Self.sessionOptions, id: \.self) { minutes in
-                        Text("\(minutes) min").tag(minutes)
-                    }
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .colorScheme(.dark)
-                .frame(maxWidth: 240)
+                TactileSegmented(options: Self.sessionOptions.map { ($0, "\($0) min") },
+                                 selection: $sessionMinutes, theme: theme)
+                    .frame(maxWidth: 260)
+                    .accessibilityLabel("Length")
             } else {
                 Text("\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left")
                     .font(.footnote.monospacedDigit())
                     .foregroundColor(theme.textSecondary)
             }
 
-            Button(action: { isRunning ? stop(completed: false) : start() }) {
-                Text(isRunning ? "Stop" : "Start Breathing")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(isRunning ? Color.clear : theme.accent)
-                    .foregroundColor(isRunning ? .white : theme.onAccent)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(isRunning ? 0.8 : 0), lineWidth: 1.5)
-                    )
-                    .cornerRadius(12)
+            if isRunning {
+                Button(action: { stop(completed: false) }) { Text("Stop") }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+            } else {
+                Button(action: start) { Text("Start Breathing") }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
             }
 
             if finished && !isRunning && GoodMoments.canMentionSupport {
@@ -165,12 +182,12 @@ struct BreathingView: View {
                         Text(option.rawValue)
                     }
                     .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .foregroundColor(pattern == option ? theme.onAccent : .white)
-                    .background(pattern == option ? theme.accent : theme.elevated)
-                    .clipShape(Capsule())
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
                 }
+                // The chosen pattern is the light key, the others dark.
+                .buttonStyle(TactileChipStyle(theme: theme, main: pattern == option))
+                .accessibilityAddTraits(pattern == option ? .isSelected : [])
                 .accessibilityLabel("\(option.title)\(locked ? ", Supporter extra" : "")")
             }
         }

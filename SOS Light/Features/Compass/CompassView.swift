@@ -56,13 +56,8 @@ struct CompassView: View {
                             Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
                             Text(isCopied ? "Copied!" : "Copy Location Details")
                         }
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(theme.accent)
-                        .foregroundColor(theme.onAccent)
-                        .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                     .disabled(locationManager.coordinates == nil)
                     .opacity(locationManager.coordinates == nil ? 0.5 : 1)
                 }
@@ -82,7 +77,32 @@ struct CompassView: View {
     // MARK: - Dial
 
     private var dial: some View {
-        ZStack {
+        let palette = TactilePalette.idle(theme)
+        return ZStack {
+            // Material looks: a raised round cap sitting in a round pocket,
+            // like the SOS button. Classic keeps the plain outlined dial.
+            if !palette.flat {
+                Circle()
+                    .fill(palette.wellFill)
+                    .overlay(Circle().strokeBorder(
+                        LinearGradient(colors: [Color.black.opacity(0.5), .clear, Color.white.opacity(0.1)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 2))
+                    .frame(width: 304, height: 304)
+                Circle()
+                    .fill(palette.capSide)
+                    .frame(width: 270, height: 270)
+                    .offset(y: 6)
+                    .shadow(color: Color.black.opacity(0.4), radius: 8, x: 0, y: 8)
+                Circle()
+                    .fill(palette.cap)
+                    .overlay(Circle().strokeBorder(
+                        LinearGradient(colors: [Color.white.opacity(0.28), .clear, Color.black.opacity(0.2)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1.5))
+                    .frame(width: 270, height: 270)
+            }
+
             // The dial turns opposite to the heading so "N" keeps
             // pointing at real north while the phone rotates.
             ZStack {
@@ -96,9 +116,11 @@ struct CompassView: View {
                     }
                 }
 
-                Circle()
-                    .stroke(Color.white.opacity(0.45), lineWidth: 2)
-                    .frame(width: 260, height: 260)
+                if palette.flat {
+                    Circle()
+                        .stroke(Color.white.opacity(0.45), lineWidth: 2)
+                        .frame(width: 260, height: 260)
+                }
 
                 // The held direction, fixed to the dial like a bezel marker.
                 if isHolding {
@@ -117,7 +139,8 @@ struct CompassView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 100, height: 100)
-                .foregroundColor(.white)
+                .foregroundColor(palette.flat ? .white : palette.main)
+                .shadow(color: palette.flat ? .clear : palette.mainSide, radius: 0, x: 0, y: 4)
         }
         .frame(width: 310, height: 310)
         .accessibilityHidden(true)
@@ -168,26 +191,16 @@ struct CompassView: View {
                         heldBearing = HeadingMath.normalized(heldBearing + 180)
                     } label: {
                         Label("Go Back", systemImage: "arrow.uturn.backward")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(theme.elevated)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     .accessibilityHint("Turns the held direction around, to walk back the way you came")
 
                     Button {
                         heldBearing = -1
                     } label: {
                         Label("Stop", systemImage: "xmark")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(theme.elevated)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                 }
             } else {
                 Button {
@@ -195,23 +208,14 @@ struct CompassView: View {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 } label: {
                     Label("Hold This Direction", systemImage: "scope")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(theme.elevated)
-                        .foregroundColor(.white)
-                        .cornerRadius(12)
                 }
+                .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                 Text("Lost people often walk in circles. Face where you want to go and tap. SOS Light tells you when you drift off course.")
                     .font(.caption)
                     .foregroundColor(theme.textSecondary)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 
     private func guidanceText(_ turn: Double) -> String {
@@ -290,14 +294,7 @@ struct CompassView: View {
             }
         }
         .foregroundColor(.white)
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(theme.border, lineWidth: 1)
-        )
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 
     private func notice(icon: String, title: String, text: String, color: Color) -> some View {
@@ -315,10 +312,7 @@ struct CompassView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.12))
-        .cornerRadius(12)
+        .themedCard(theme)
         .accessibilityElement(children: .combine)
     }
 

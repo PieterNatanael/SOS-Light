@@ -47,24 +47,13 @@ struct SendLocationView: View {
                                 contactsStore.contacts.isEmpty ? "Send Text Message" : "Text My Emergency Contacts",
                                 systemImage: "message.fill"
                             )
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(theme.accent)
-                            .foregroundColor(theme.onAccent)
-                            .cornerRadius(12)
                         }
+                        .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
 
                         Button(action: { presenter.presentShareSheet(text: messageText) }) {
                             Label("Share Another Way", systemImage: "square.and.arrow.up")
-                                .font(.subheadline.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .foregroundColor(.white)
-                                .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
                         }
+                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                         if let status = presenter.statusMessage {
                             Text(status)
@@ -76,14 +65,8 @@ struct SendLocationView: View {
 
                     Button(action: { showTellRescuers = true }) {
                         Label("Read Out to Rescuers", systemImage: "text.viewfinder")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .foregroundColor(.white)
-                            .background(theme.isModern ? theme.elevated : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5))
-                            .cornerRadius(12)
                     }
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 
                     messagePreview
 
@@ -97,12 +80,7 @@ struct SendLocationView: View {
                     Button("Close") {
                         isPresented = false
                     }
-                    .font(.headline.bold())
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.white.opacity(0.12))
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                 }
                 .padding()
             }
@@ -160,14 +138,7 @@ struct SendLocationView: View {
                 .disabled(locationProvider.isLocating)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(theme.border, lineWidth: 1)
-        )
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 
     private var messagePreview: some View {
@@ -181,10 +152,7 @@ struct SendLocationView: View {
                 .foregroundColor(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 
     private var contactsSection: some View {
@@ -225,17 +193,12 @@ struct SendLocationView: View {
             Button(action: { presenter.presentContactPicker() }) {
                 Label("Add From Contacts", systemImage: "person.crop.circle.badge.plus")
                     .font(.subheadline.bold())
-                    .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
             }
+            .buttonStyle(TactileChipStyle(theme: theme))
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(theme.border, lineWidth: 1)
-        )
-        .cornerRadius(12)
+        .themedCard(theme)
     }
 
     private func sendText() {

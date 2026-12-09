@@ -79,7 +79,8 @@ struct Theme {
     // MARK: Colours
 
     // Colours come from the buttonstyle tactile materials. Cards (surface)
-    // sit a little darker than the background, like recessed panels.
+    // use the pocket colour, so every card reads as recessed, like the SOS
+    // status bar.
     // `accent` is used for text and icons too, so it is always readable on
     // the background (4.5:1 or better); `ring` is the "on" colour of caps
     // and the torch switch, which only needs to stand out as a shape.
@@ -95,16 +96,16 @@ struct Theme {
         switch look {
         case .classic: return nil
         case .graphite: return Palette(
-            background: 0x2B2D2F, surface: 0x232527, elevated: 0x393C3F, secondary: 0xB9BCC0, accent: 0xB8E23C, onAccent: 0x1F2A05,
+            background: 0x2B2D2F, surface: 0x1B1C1E, elevated: 0x393C3F, secondary: 0xB9BCC0, accent: 0xB8E23C, onAccent: 0x1F2A05,
             well: 0x1B1C1E, cap: 0x25272A, key: 0x111213, shutter: 0xECECEC, onShutter: 0x1B1C1E, ring: 0xB8E23C)
         case .moss: return Palette(
-            background: 0x3E5A2B, surface: 0x34502A, elevated: 0x4C6B38, secondary: 0xCBD5BE, accent: 0xE6C56A, onAccent: 0x2A2A1C,
+            background: 0x3E5A2B, surface: 0x2B4120, elevated: 0x4C6B38, secondary: 0xCBD5BE, accent: 0xE6C56A, onAccent: 0x2A2A1C,
             well: 0x2B4120, cap: 0x2F4A23, key: 0x1D1F1C, shutter: 0xE6C56A, onShutter: 0x2A2A1C, ring: 0xE0642A)
         case .harbor: return Palette(
-            background: 0x1F3A5A, surface: 0x1A3250, elevated: 0x2A4A6E, secondary: 0xB7C4D3, accent: 0xF2A93B, onAccent: 0x3A2405,
+            background: 0x1F3A5A, surface: 0x142A44, elevated: 0x2A4A6E, secondary: 0xB7C4D3, accent: 0xF2A93B, onAccent: 0x3A2405,
             well: 0x142A44, cap: 0x18304C, key: 0x0E1826, shutter: 0xECE4CF, onShutter: 0x142A44, ring: 0xF2A93B)
         case .clay: return Palette(
-            background: 0x9C4A27, surface: 0x86401F, elevated: 0xA9552F, secondary: 0xFFE2D0, accent: 0xFFE7BE, onAccent: 0x3A1C0F,
+            background: 0x9C4A27, surface: 0x6F321A, elevated: 0xA9552F, secondary: 0xFFE2D0, accent: 0xFFE7BE, onAccent: 0x3A1C0F,
             well: 0x6F321A, cap: 0x8A3D1E, key: 0x3A1C0F, shutter: 0xF1D7A4, onShutter: 0x3A1C0F, ring: 0xFFE7BE)
         }
     }
@@ -126,7 +127,7 @@ struct Theme {
     var onShutter: Color { palette.map { Color(hex: $0.onShutter) } ?? .black }
     var ring: Color { palette.map { Color(hex: $0.ring) } ?? .white }
 
-    var cardRadius: CGFloat { isModern ? 10 : 12 }
+    var cardRadius: CGFloat { isModern ? 18 : 12 }
 
     // MARK: Type
 
@@ -172,56 +173,57 @@ struct CurrentTheme: DynamicProperty {
 // MARK: - Reusable styles
 
 extension View {
-    /// Card surface: filled in Midnight, outlined glass in Classic.
+    /// Card: a recessed pocket in the material looks (like the SOS status
+    /// bar), outlined glass in Classic.
     func themedCard(_ theme: Theme, padding: CGFloat = 16) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.cardRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
-            .cornerRadius(theme.cardRadius)
+            .tactileWell(.idle(theme), radius: theme.cardRadius)
     }
 }
 
-/// Main call to action: white in Classic, mint pill in Midnight.
+/// Main call to action: a raised key in the look's SOS-button colour (white
+/// and flat in Classic). It reserves its own depth below.
 struct ThemedPrimaryButtonStyle: ButtonStyle {
     let theme: Theme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(theme.buttonFont(17))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
-            .padding(.horizontal)
-            .background(theme.accent)
-            .foregroundColor(theme.onAccent)
-            .clipShape(RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        let palette = TactilePalette.idle(theme)
+        return TactileFace(
+            label: configuration.label
+                .font(theme.buttonFont(17))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .padding(.horizontal),
+            pressed: configuration.isPressed,
+            shape: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            face: palette.main, side: palette.mainSide, glyph: palette.mainText,
+            accent: palette.accent, onAccent: palette.onAccent,
+            flat: palette.flat, depth: palette.depth, haptic: .medium, fills: false)
+            .padding(.bottom, palette.depth)
     }
 }
 
-/// Secondary action: outlined in Classic, grey pill in Midnight.
+/// Secondary action: a raised dark key (outlined in Classic).
 struct ThemedSecondaryButtonStyle: ButtonStyle {
     let theme: Theme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(theme.buttonFont(16))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .padding(.horizontal)
-            .background(theme.isModern ? theme.elevated : Color.clear)
-            .foregroundColor(theme.textPrimary)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous)
-                    .stroke(theme.isModern ? Color.clear : Color.white.opacity(0.8), lineWidth: 1.5)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: theme.isModern ? 26 : 12, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+        let palette = TactilePalette.idle(theme)
+        return TactileFace(
+            label: configuration.label
+                .font(theme.buttonFont(16))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .padding(.horizontal),
+            pressed: configuration.isPressed,
+            shape: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            face: palette.key, side: palette.keySide, glyph: palette.glyph,
+            accent: palette.accent, onAccent: palette.onAccent,
+            outline: palette.flat ? Color.white.opacity(0.8) : .clear,
+            flat: palette.flat, depth: palette.depth, fills: false)
+            .padding(.bottom, palette.depth)
     }
 }
 
@@ -235,6 +237,27 @@ extension View {
         } else {
             self.background(Color.clear)
         }
+    }
+}
+
+extension View {
+    /// A List or Form on the look's background instead of system grey.
+    /// (iOS 15 keeps the system background.)
+    @ViewBuilder
+    func themedList(_ theme: Theme) -> some View {
+        if #available(iOS 16.0, *) {
+            // The foreground style also tints section headers and footers,
+            // which otherwise use system grey that is faint on a coloured look.
+            self.scrollContentBackground(.hidden).background(theme.backgroundView)
+                .foregroundStyle(theme.textPrimary)
+        } else {
+            self
+        }
+    }
+
+    /// List rows in the look's pocket colour, to go with `themedList`.
+    func themedRows(_ theme: Theme) -> some View {
+        listRowBackground(theme.isModern ? theme.well : Color.white.opacity(0.08))
     }
 }
 

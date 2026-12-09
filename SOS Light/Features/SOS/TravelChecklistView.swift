@@ -261,9 +261,7 @@ struct TravelChecklistView: View {
                                     row(item)
                                 }
                             }
-                            .background(theme.surface)
-                            .overlay(RoundedRectangle(cornerRadius: theme.cardRadius).stroke(theme.border, lineWidth: 1))
-                            .cornerRadius(theme.cardRadius)
+                            .tactileWell(.idle(theme), radius: theme.cardRadius)
                         }
                     }
 
@@ -381,12 +379,10 @@ struct TravelChecklistView: View {
                             .foregroundColor(theme.textSecondary)
                     }
                     .font(.subheadline.bold())
-                    .foregroundColor(theme.textPrimary)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 40)
-                    .background(theme.elevated)
-                    .clipShape(Capsule())
                 }
+                .buttonStyle(TactileChipStyle(theme: theme, radius: 20))
                 .padding(.leading, 40)
             }
         }
