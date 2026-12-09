@@ -24,6 +24,11 @@ struct ContentView: View {
     @State private var showTripPlan = false
     @State private var showSettings = false
     @State private var showHelp = false
+    // While SOS broadcasts, the controls fade away after a few seconds so
+    // the whole screen is the signal. Any tap brings them back.
+    @State private var controlsHidden = false
+    @State private var hideTask: Task<Void, Never>?
+    private static let hideControlsAfter: UInt64 = 8
     @AppStorage("SOS.showLabels") private var showLabels = true
     @ObservedObject private var trips = TripPlanStore.shared
     @AppStorage("EmergencyCall.region") private var emergencyRegion = ""
@@ -64,7 +69,13 @@ struct ContentView: View {
             .frame(maxWidth: 440)
             .padding(.horizontal, size.narrow ? 14 : 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .opacity(controlsHidden ? 0 : 1)
+            .allowsHitTesting(!controlsHidden)
+            .accessibilityHidden(controlsHidden)
+            // Any tap on the controls restarts the countdown.
+            .simultaneousGesture(TapGesture().onEnded { scheduleHideControls() })
             .background(palette.body.edgesIgnoringSafeArea(.all))
+            .overlay(revealCatcher)
             .animation(.easeInOut(duration: 0.2), value: showLabels)
             .onAppear {
                 pulse = true
@@ -77,6 +88,15 @@ struct ContentView: View {
         // and can leave the torch stuck on. Stop cleanly so the torch is off
         // and the UI matches reality when the user returns. A plain torch
         // stays on, like a normal flashlight.
+        .hidesTabBarAndOverlays(controlsHidden)
+        .statusBar(hidden: controlsHidden)
+        .onChange(of: viewModel.isSOSActive) { active in
+            if active {
+                scheduleHideControls()
+            } else {
+                showControls()
+            }
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .background && viewModel.isSOSActive {
                 endSignalRound()
@@ -109,6 +129,51 @@ struct ContentView: View {
                 secondaryButton: .cancel(Text("Not Now"))
             )
         }
+    }
+
+    // MARK: Flash-only screen
+
+    /// While the controls are hidden, a tap anywhere only brings them back,
+    /// so it can't press a button the person couldn't see.
+    @ViewBuilder
+    private var revealCatcher: some View {
+        if controlsHidden {
+            Color.clear
+                .contentShape(Rectangle())
+                .edgesIgnoringSafeArea(.all)
+                .onTapGesture { showControls(); scheduleHideControls() }
+                .accessibilityElement()
+                .accessibilityLabel("SOS is flashing")
+                .accessibilityHint("Shows the controls")
+                .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    private var sheetShown: Bool {
+        showSendLocation || showEmergencyCall || showGuide || showTripPlan || showSettings || showHelp
+    }
+
+    /// Hide the controls once SOS has run untouched for a few seconds.
+    /// Not with VoiceOver, which needs the controls to stay findable.
+    private func scheduleHideControls() {
+        hideTask?.cancel()
+        guard viewModel.isSOSActive, !UIAccessibility.isVoiceOverRunning else { return }
+        hideTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: Self.hideControlsAfter * 1_000_000_000)
+            guard !Task.isCancelled, viewModel.isSOSActive else { return }
+            // Never hide behind an open sheet; try again later.
+            if sheetShown {
+                scheduleHideControls()
+                return
+            }
+            withAnimation(.easeInOut(duration: 0.6)) { controlsHidden = true }
+        }
+    }
+
+    private func showControls() {
+        hideTask?.cancel()
+        hideTask = nil
+        withAnimation(.easeInOut(duration: 0.25)) { controlsHidden = false }
     }
 
     // MARK: Sizes
@@ -624,5 +689,20 @@ struct ContentView: View {
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         MainAppView()
+    }
+}
+
+private extension View {
+    /// Hides the tab bar and the home indicator on iOS 16 and later, so the
+    /// flashing fills the whole screen. On iOS 15 the tab bar stays.
+    @ViewBuilder
+    func hidesTabBarAndOverlays(_ hidden: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            self
+                .toolbar(hidden ? .hidden : .visible, for: .tabBar)
+                .persistentSystemOverlays(hidden ? .hidden : .automatic)
+        } else {
+            self
+        }
     }
 }

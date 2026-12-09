@@ -555,7 +555,7 @@ enum HelpContent {
 
     private static let sosItems: [Item] = [
         Item(icon: "light.max", title: "Start SOS",
-             text: "The torch and screen flash SOS in Morse code: three short, three long, three short. Tap again to stop."),
+             text: "The torch and screen flash SOS in Morse code: three short, three long, three short. After a few seconds the buttons fade away so the whole screen flashes; tap anywhere to bring them back, then tap Stop to end it."),
         Item(icon: "flashlight.on.fill", title: "Torch",
              text: "A plain, steady torch for seeing in the dark. Flip the switch on the SOS screen to turn it on or off. It switches off when SOS starts, because SOS uses the torch to flash."),
         Item(icon: "speaker.wave.3.fill", title: "Sound",
