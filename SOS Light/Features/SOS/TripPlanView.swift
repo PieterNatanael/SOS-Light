@@ -350,8 +350,8 @@ struct TripPlanView: View {
                         TextField("Where are you going? Route, trail, area", text: $draft.destination)
                             .disableAutocorrection(true) // place names aren't dictionary words
                         TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
-                        Stepper("People in group: \(draft.people)", value: $draft.people, in: 1...50)
-                        DatePicker("Back by", selection: $draft.returnBy, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                        TactileStepper(title: "People in group", value: $draft.people, range: 1...50, theme: theme)
+                        TactileDateField(title: "Back by", date: $draft.returnBy, minimum: Date(), theme: theme)
                     }
                     Section(header: Text("Helps searchers")) {
                         TextField("Vehicle and where it's parked", text: $draft.vehicle)

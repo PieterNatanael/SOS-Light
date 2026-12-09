@@ -410,6 +410,161 @@ struct TactileSwitch: View {
     }
 }
 
+// MARK: - Stepper
+
+/// A number in a pocket between round − and + caps, for form rows.
+/// VoiceOver reads the row as one adjustable control.
+struct TactileStepper: View {
+    var title: String
+    @Binding var value: Int
+    var range: ClosedRange<Int>
+    var theme: Theme
+
+    var body: some View {
+        let palette = TactilePalette.idle(theme)
+        HStack(spacing: 12) {
+            Text(title)
+            Spacer(minLength: 8)
+            HStack(spacing: 6) {
+                cap("minus", enabled: value > range.lowerBound, palette: palette) { value -= 1 }
+                Text("\(value)")
+                    .font(.system(size: 17, weight: .bold).monospacedDigit())
+                    .foregroundColor(palette.glyph)
+                    .frame(minWidth: 30)
+                cap("plus", enabled: value < range.upperBound, palette: palette) { value += 1 }
+            }
+            .padding(4)
+            .padding(.bottom, palette.flat ? 0 : 2)
+            .tactileWell(palette, radius: 22)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue("\(value)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: if value < range.upperBound { value += 1 }
+            case .decrement: if value > range.lowerBound { value -= 1 }
+            @unknown default: break
+            }
+        }
+    }
+
+    private func cap(_ symbol: String, enabled: Bool, palette: TactilePalette,
+                     action: @escaping () -> Void) -> some View {
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            action()
+        } label: {
+            Image(systemName: symbol).font(.system(size: 14, weight: .bold))
+        }
+        .buttonStyle(palette.capStyle())
+        .frame(width: 34, height: 34)
+        .padding(.bottom, palette.flat ? 0 : 3)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
+    }
+}
+
+// MARK: - Date and time
+
+/// A date and a time shown on two raised keys. Each opens a sheet in the
+/// look's colours: a calendar for the day, a wheel for the time.
+struct TactileDateField: View {
+    var title: String
+    @Binding var date: Date
+    var minimum: Date? = nil
+    var theme: Theme
+
+    @State private var editing: DatePickerComponents?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+            Spacer(minLength: 8)
+            key(Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)),
+                hint: "Choose the day") { editing = .date }
+            key(Text(date, format: .dateTime.hour().minute()),
+                hint: "Choose the time") { editing = .hourAndMinute }
+        }
+        .sheet(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+            TactileDateSheet(title: title, date: $date, minimum: minimum,
+                             components: editing ?? .date, theme: theme)
+        }
+    }
+
+    private func key(_ label: Text, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            label
+                .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+        }
+        .buttonStyle(TactileChipStyle(theme: theme, radius: 12))
+        .accessibilityLabel(Text(title).font(.body) + Text(", ") + label)
+        .accessibilityHint(hint)
+    }
+}
+
+private struct TactileDateSheet: View {
+    var title: String
+    @Binding var date: Date
+    var minimum: Date?
+    var components: DatePickerComponents
+    var theme: Theme
+    @Environment(\.presentationMode) private var presentationMode
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(title)
+                .font(.headline)
+                .foregroundColor(theme.textPrimary)
+                .padding(.top, 24)
+            picker
+                .labelsHidden()
+                .accentColor(theme.isModern ? theme.accent : nil)
+                .padding(.horizontal)
+            Button("Done") { presentationMode.wrappedValue.dismiss() }
+                .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+                .padding(.horizontal)
+            Spacer(minLength: 0)
+        }
+        .background(theme.backgroundView.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .modifier(DateSheetHeight(components: components))
+    }
+
+    @ViewBuilder private var picker: some View {
+        if let minimum = minimum {
+            if components == .date {
+                DatePicker("", selection: $date, in: minimum..., displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+            } else {
+                DatePicker("", selection: $date, in: minimum..., displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+            }
+        } else if components == .date {
+            DatePicker("", selection: $date, displayedComponents: .date)
+                .datePickerStyle(.graphical)
+        } else {
+            DatePicker("", selection: $date, displayedComponents: .hourAndMinute)
+                .datePickerStyle(.wheel)
+        }
+    }
+}
+
+/// A half-height sheet where the system allows it (iOS 16+).
+private struct DateSheetHeight: ViewModifier {
+    var components: DatePickerComponents
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.presentationDetents([.height(components == .date ? 500 : 340)])
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - Colour helpers
 
 extension Color {
