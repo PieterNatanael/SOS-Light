@@ -10,6 +10,8 @@ import SwiftUI
 @main
 struct SOS_LightApp: App {
     init() {
+        // Before any view reads the look: move a pre-3.34 look choice.
+        AppLook.migrateLegacyChoice()
         MapManager.resumeRecordingIfNeeded()
         SignalReminderService.shared.activate()
         GoodMoments.appLaunched()

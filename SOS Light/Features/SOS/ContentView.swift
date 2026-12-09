@@ -91,6 +91,7 @@ struct ContentView: View {
         .hidesTabBarAndOverlays(controlsHidden)
         .statusBar(hidden: controlsHidden)
         .onChange(of: viewModel.isSOSActive) { active in
+            TabBarStyle.setBroadcasting(active)
             if active {
                 scheduleHideControls()
             } else {
@@ -445,7 +446,9 @@ struct ContentView: View {
                         Image(systemName: "chevron.right").font(.caption2.bold())
                     }
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(palette.accent)
+                    // Text uses the theme's readable accent, not the cap
+                    // ring colour (Moss's orange ring is too dim as text).
+                    .foregroundColor(theme.accent)
                     .frame(minHeight: size.compact ? 36 : 44)
                     .contentShape(Rectangle())
                 }

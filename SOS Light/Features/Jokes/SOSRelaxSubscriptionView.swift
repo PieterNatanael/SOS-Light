@@ -11,7 +11,7 @@ struct SOSRelaxSubscriptionView: View {
     @ObservedObject private var store = SubscriptionManager.shared
 
     private static let perks: [(icon: String, text: String)] = [
-        ("paintpalette.fill", "Three extra colour looks: Ocean, Forest and Twilight"),
+        ("paintpalette.fill", "Three extra colour looks: Moss, Harbor and Clay"),
         ("app.badge.fill", "Alternative app icons"),
         ("wind", "Extra breathing patterns: 4-7-8 and Calm"),
         ("face.smiling.fill", "Unlimited jokes and riddles"),

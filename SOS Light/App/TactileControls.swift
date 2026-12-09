@@ -4,8 +4,8 @@
 //
 //  Physical-feeling controls for the SOS screen: raised caps that sink when
 //  pressed, recessed pockets they sit in, and a plain on/off switch.
-//  The modern looks (Midnight, Ocean, Forest, Twilight) get the moulded,
-//  raised version in their own colours. Classic and the broadcasting screen
+//  The material looks (Graphite, Moss, Harbor, Clay) get the moulded,
+//  raised version in their own colours (see Theme.swift). Classic and the broadcasting screen
 //  get the same shapes drawn flat and outlined, so the high-contrast
 //  black/white signal is never softened.
 //
@@ -49,12 +49,12 @@ struct TactilePalette {
                 accent: .white, onAccent: .black, outline: Color.white.opacity(0.6), flat: true)
         }
         return TactilePalette(
-            body: theme.background, wellFill: theme.background.darker(0.4), wellStroke: .clear,
-            cap: theme.elevated, capSide: theme.elevated.darker(0.5),
-            key: theme.surface, keySide: theme.surface.darker(0.55),
-            main: theme.accent, mainSide: theme.accent.darker(0.45), mainText: theme.onAccent,
+            body: theme.background, wellFill: theme.well, wellStroke: .clear,
+            cap: theme.cap, capSide: theme.cap.darker(0.45),
+            key: theme.key, keySide: theme.key.darker(0.5),
+            main: theme.shutter, mainSide: theme.shutter.darker(0.42), mainText: theme.onShutter,
             glyph: theme.textPrimary, label: theme.textSecondary,
-            accent: theme.accent, onAccent: theme.onAccent, outline: .clear, flat: false)
+            accent: theme.ring, onAccent: theme.onAccent, outline: .clear, flat: false)
     }
 
     /// While SOS broadcasts the screen itself is the signal: pure white or

@@ -3,8 +3,9 @@
 //  SOS Light
 //
 //  App-wide look. "Classic" is the original high-contrast black & white.
-//  "Midnight" is a softer, music-app-inspired dark look: layered near-black
-//  surfaces, one mint accent, rounded cards, sentence-case labels.
+//  The other looks are "materials" (Graphite, Moss, Harbor, Clay): moulded,
+//  device-like colours for the tactile SOS controls, with matching cards,
+//  sentence-case labels and one accent. Graphite is the default.
 //
 //  Safety rule: themes only change how the app looks while it is NOT
 //  signalling. While SOS is broadcasting the screen still flashes pure
@@ -19,40 +20,58 @@
 import SwiftUI
 
 enum AppLook: String, CaseIterable, Identifiable {
+    case graphite
     case classic
-    case midnight
-    case ocean
-    case forest
-    case twilight
+    case moss
+    case harbor
+    case clay
 
     static let storageKey = "App.look"
+    /// For everyone who never picked a look.
+    static let standard: AppLook = .graphite
     var id: String { rawValue }
 
     var name: String {
         switch self {
+        case .graphite: return "Graphite"
         case .classic: return "Classic"
-        case .midnight: return "Midnight"
-        case .ocean: return "Ocean"
-        case .forest: return "Forest"
-        case .twilight: return "Twilight"
+        case .moss: return "Moss"
+        case .harbor: return "Harbor"
+        case .clay: return "Clay"
         }
     }
 
-    /// Thank-you extras for Supporters. Classic and Midnight are free.
+    /// Thank-you extras for Supporters. Graphite and Classic are free.
     var requiresSupporter: Bool {
         switch self {
-        case .classic, .midnight: return false
-        case .ocean, .forest, .twilight: return true
+        case .graphite, .classic: return false
+        case .moss, .harbor, .clay: return true
         }
     }
 
     var subtitle: String {
         switch self {
+        case .graphite: return "Dark grey with a lime accent"
         case .classic: return "High-contrast black and white"
-        case .midnight: return "Soft dark layers with a mint accent"
-        case .ocean: return "Calm navy with seafoam"
-        case .forest: return "Deep pine with sage"
-        case .twilight: return "Dusky indigo with lavender"
+        case .moss: return "Olive green with mustard"
+        case .harbor: return "Deep navy with amber"
+        case .clay: return "Terracotta with cream"
+        }
+    }
+
+    /// Version 3.33 and earlier had Midnight, Ocean, Forest and Twilight.
+    /// Move a saved choice to the closest material once, at launch; anything
+    /// unknown is cleared so the default (Graphite) applies.
+    static func migrateLegacyChoice() {
+        let defaults = UserDefaults.standard
+        guard let raw = defaults.string(forKey: storageKey), AppLook(rawValue: raw) == nil else { return }
+        let replacements: [String: AppLook] = [
+            "midnight": .graphite, "ocean": .harbor, "forest": .moss, "twilight": .harbor
+        ]
+        if let look = replacements[raw] {
+            defaults.set(look.rawValue, forKey: storageKey)
+        } else {
+            defaults.removeObject(forKey: storageKey)
         }
     }
 }
@@ -60,23 +79,40 @@ enum AppLook: String, CaseIterable, Identifiable {
 struct Theme {
     let look: AppLook
 
-    /// Every look except Classic shares the modern styling (filled cards,
-    /// pills, sentence case); they differ only in colour.
+    /// Every look except Classic shares the modern styling (tactile
+    /// controls, filled cards, sentence case); they differ only in colour.
     var isModern: Bool { look != .classic }
 
     // MARK: Colours
 
+    // Colours come from the buttonstyle tactile materials. Cards (surface)
+    // sit a little darker than the background, like recessed panels.
+    // `accent` is used for text and icons too, so it is always readable on
+    // the background (4.5:1 or better); `ring` is the "on" colour of caps
+    // and the torch switch, which only needs to stand out as a shape.
+    // Clay's background is deeper than the buttonstyle original so white
+    // and secondary text stay readable.
     private struct Palette {
         let background, surface, elevated, secondary, accent, onAccent: UInt32
+        // Tactile SOS controls
+        let well, cap, key, shutter, onShutter, ring: UInt32
     }
 
     private var palette: Palette? {
         switch look {
         case .classic: return nil
-        case .midnight: return Palette(background: 0x121212, surface: 0x1F1F1F, elevated: 0x2A2A2A, secondary: 0xB3B3B3, accent: 0x2EE59D, onAccent: 0x05281A)
-        case .ocean: return Palette(background: 0x0B1E2D, surface: 0x12304A, elevated: 0x16354F, secondary: 0xA9BCCB, accent: 0x5EEAD4, onAccent: 0x053B34)
-        case .forest: return Palette(background: 0x0F1F1A, surface: 0x1A2E27, elevated: 0x22392F, secondary: 0xAFC4B9, accent: 0x9BE3B8, onAccent: 0x0E3A22)
-        case .twilight: return Palette(background: 0x171433, surface: 0x241F4A, elevated: 0x2C275A, secondary: 0xBDB6DE, accent: 0xB9A8FF, onAccent: 0x2A1F66)
+        case .graphite: return Palette(
+            background: 0x2B2D2F, surface: 0x232527, elevated: 0x393C3F, secondary: 0xB9BCC0, accent: 0xB8E23C, onAccent: 0x1F2A05,
+            well: 0x1B1C1E, cap: 0x25272A, key: 0x111213, shutter: 0xECECEC, onShutter: 0x1B1C1E, ring: 0xB8E23C)
+        case .moss: return Palette(
+            background: 0x3E5A2B, surface: 0x34502A, elevated: 0x4C6B38, secondary: 0xCBD5BE, accent: 0xE6C56A, onAccent: 0x2A2A1C,
+            well: 0x2B4120, cap: 0x2F4A23, key: 0x1D1F1C, shutter: 0xE6C56A, onShutter: 0x2A2A1C, ring: 0xE0642A)
+        case .harbor: return Palette(
+            background: 0x1F3A5A, surface: 0x1A3250, elevated: 0x2A4A6E, secondary: 0xB7C4D3, accent: 0xF2A93B, onAccent: 0x3A2405,
+            well: 0x142A44, cap: 0x18304C, key: 0x0E1826, shutter: 0xECE4CF, onShutter: 0x142A44, ring: 0xF2A93B)
+        case .clay: return Palette(
+            background: 0x9C4A27, surface: 0x86401F, elevated: 0xA9552F, secondary: 0xFFE2D0, accent: 0xFFE7BE, onAccent: 0x3A1C0F,
+            well: 0x6F321A, cap: 0x8A3D1E, key: 0x3A1C0F, shutter: 0xF1D7A4, onShutter: 0x3A1C0F, ring: 0xFFE7BE)
         }
     }
 
@@ -88,6 +124,14 @@ struct Theme {
     var textSecondary: Color { palette.map { Color(hex: $0.secondary) } ?? Color.white.opacity(0.72) }
     var accent: Color { palette.map { Color(hex: $0.accent) } ?? .white }
     var onAccent: Color { palette.map { Color(hex: $0.onAccent) } ?? .black }
+
+    // Tactile SOS controls (Classic draws them flat instead).
+    var well: Color { palette.map { Color(hex: $0.well) } ?? Color.white.opacity(0.06) }
+    var cap: Color { palette.map { Color(hex: $0.cap) } ?? .black }
+    var key: Color { palette.map { Color(hex: $0.key) } ?? .black }
+    var shutter: Color { palette.map { Color(hex: $0.shutter) } ?? .white }
+    var onShutter: Color { palette.map { Color(hex: $0.onShutter) } ?? .black }
+    var ring: Color { palette.map { Color(hex: $0.ring) } ?? .white }
 
     var cardRadius: CGFloat { isModern ? 10 : 12 }
 
@@ -127,12 +171,12 @@ struct Theme {
 
 @propertyWrapper
 struct CurrentTheme: DynamicProperty {
-    @AppStorage(AppLook.storageKey) private var look: AppLook = .classic
+    @AppStorage(AppLook.storageKey) private var look: AppLook = AppLook.standard
     @AppStorage(SubscriptionManager.supporterDefaultsKey) private var isSupporter = false
 
-    // A Supporter look falls back to Midnight if support ends.
+    // A Supporter look falls back to the default if support ends.
     var wrappedValue: Theme {
-        Theme(look: look.requiresSupporter && !isSupporter ? .midnight : look)
+        Theme(look: look.requiresSupporter && !isSupporter ? AppLook.standard : look)
     }
 }
 

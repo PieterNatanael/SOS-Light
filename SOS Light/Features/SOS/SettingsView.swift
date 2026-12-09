@@ -21,7 +21,7 @@ struct SettingsView: View {
     var scrollTo: SettingsSection?
 
     @CurrentTheme private var theme
-    @AppStorage(AppLook.storageKey) private var look: AppLook = .classic
+    @AppStorage(AppLook.storageKey) private var look: AppLook = AppLook.standard
     @AppStorage(SOSViewModel.soundDefaultsKey) private var soundOn = false
     @AppStorage(SOSViewModel.lowPowerDefaultsKey) private var lowPower = false
     @ObservedObject private var reminders = SignalReminderService.shared
@@ -406,31 +406,39 @@ struct SettingsView: View {
 
 // MARK: - Look preview
 
-// Tiny drawing of the SOS screen in each look, for the picker.
+// Tiny drawing of the SOS screen in each look, for the picker: three caps
+// in a pocket (the middle one "on"), the big SOS button and two keys.
 private struct LookPreview: View {
     let look: AppLook
 
     var body: some View {
         let t = Theme(look: look)
+        let flat = !t.isModern
         return VStack(spacing: 6) {
-            HStack(spacing: 3) {
+            HStack(spacing: 4) {
                 ForEach(0..<3) { index in
-                    Capsule()
-                        .fill(t.isModern ? (index == 1 ? t.accent : t.elevated) : Color.clear)
-                        .overlay(Capsule().stroke(t.isModern ? Color.clear : Color.white.opacity(0.7), lineWidth: 1))
-                        .frame(width: 18, height: 7)
+                    Circle()
+                        .fill(flat ? (index == 1 ? Color.white : Color.clear) : t.cap)
+                        .overlay(Circle().strokeBorder(flat ? Color.white.opacity(0.7)
+                                                       : (index == 1 ? t.ring : Color.clear),
+                                                       lineWidth: flat ? 1 : 1.5))
+                        .background(Circle().fill(flat ? Color.clear : t.cap.darker(0.45)).offset(y: 1.5))
+                        .frame(width: 10, height: 10)
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 5).fill(flat ? Color.clear : t.well))
             Circle()
-                .fill(t.accent)
+                .fill(t.shutter)
+                .background(Circle().fill(flat ? Color.clear : t.shutter.darker(0.42)).offset(y: 2.5))
                 .frame(width: 34, height: 34)
             HStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: t.isModern ? 3 : 5)
-                    .fill(t.isModern ? t.surface : Color.clear)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isModern ? Color.clear : Color.white, lineWidth: 1))
-                RoundedRectangle(cornerRadius: t.isModern ? 3 : 5)
-                    .fill(t.isModern ? t.surface : Color.clear)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(t.isModern ? Color.clear : Color.white, lineWidth: 1))
+                ForEach(0..<2) { _ in
+                    RoundedRectangle(cornerRadius: flat ? 5 : 3)
+                        .fill(flat ? Color.clear : t.key)
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(flat ? Color.white : Color.clear, lineWidth: 1))
+                }
             }
             .frame(height: 12)
         }
