@@ -29,7 +29,9 @@ struct ContentView: View {
     @State private var controlsHidden = false
     @State private var hideTask: Task<Void, Never>?
     private static let hideControlsAfter: UInt64 = 8
-    @AppStorage("SOS.showLabels") private var showLabels = true
+    // Off by default: the icons stand alone, and "?" shows the labels and
+    // the "How each button works" link.
+    @AppStorage("SOS.showLabels") private var showLabels = false
     @ObservedObject private var trips = TripPlanStore.shared
     @AppStorage("EmergencyCall.region") private var emergencyRegion = ""
     @CurrentTheme private var theme
@@ -456,19 +458,14 @@ struct ContentView: View {
         }
     }
 
+    // Only notes about what is happening right now. What each switch does
+    // (loud tone, reminders) is explained under "How each button works".
     private var noteText: String? {
         if isSignalRound {
             return "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply."
         }
         if roundJustEnded && !viewModel.isSOSActive {
             return "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; the next reminder comes in \(SignalReminderService.intervalMinutes) minutes."
-        }
-        if reminders.isOn, let endsAt = reminders.endsAt {
-            let time = DateFormatter.localizedString(from: endsAt, dateStyle: .none, timeStyle: .short)
-            return "Reminders every \(SignalReminderService.intervalMinutes) min until \(time). Lock your phone between signals."
-        }
-        if viewModel.isSoundOn {
-            return "Loud tone on: turn your volume all the way up."
         }
         return nil
     }
