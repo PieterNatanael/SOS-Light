@@ -3,7 +3,7 @@
 //  SOS Light
 //
 //  Built-in content for SOS Relax, so it works with no signal at all:
-//  280+ jokes (including knock-knocks) and 130+ riddles.
+//  380+ jokes (including knock-knocks) and 130+ riddles.
 //  Everything here is family friendly — people often wait with children.
 //
 
@@ -12,7 +12,111 @@ import UIKit
 
 enum CalmContent {
     // Short, gentle jokes. Setup + punchline, revealed one at a time.
+    static let featuredJokeCount = 100
     static let jokes: [Joke] = [
+        // The first `featuredJokeCount` come from the Official Joke API
+        // (official-joke-api.appspot.com), which the app used to fetch online.
+        // They're served first, before the rest of the list.
+        Joke(setup: "How many lips does a flower have?", punchline: "Tulips."),
+        Joke(setup: "What kind of shoes does a thief wear?", punchline: "Sneakers."),
+        Joke(setup: "What's the best time to go to the dentist?", punchline: "Tooth-hurty."),
+        Joke(setup: "Knock, knock. Who's there? Cows go. Cows go who?", punchline: "No, cows go moo!"),
+        Joke(setup: "Knock, knock. Who's there? Little old lady. Little old lady who?", punchline: "I didn't know you could yodel!"),
+        Joke(setup: "Did you hear about the two silkworms in a race?", punchline: "It ended in a tie."),
+        Joke(setup: "I'm reading a book about anti-gravity.", punchline: "It's impossible to put down."),
+        Joke(setup: "Want to hear a joke about a piece of paper?", punchline: "Never mind. It's tearable."),
+        Joke(setup: "Have you heard the rumour going around about butter?", punchline: "Never mind, I shouldn't spread it."),
+        Joke(setup: "Why do chicken coops only have two doors?", punchline: "If they had four, they'd be chicken sedans."),
+        Joke(setup: "Why did the invisible man turn down the job offer?", punchline: "He couldn't see himself doing it."),
+        Joke(setup: "What do you call sad coffee?", punchline: "Despresso."),
+        Joke(setup: "Why did the butcher work extra hours?", punchline: "To make ends meat."),
+        Joke(setup: "Did you hear about the hungry clock?", punchline: "It went back four seconds."),
+        Joke(setup: "Did you hear about the cheese that saved the world?", punchline: "It was legend-dairy."),
+        Joke(setup: "I can't tell if I like this blender.", punchline: "It keeps giving me mixed results."),
+        Joke(setup: "Why couldn't I get a reservation at the library?", punchline: "It was fully booked."),
+        Joke(setup: "Hey, did you get a haircut?", punchline: "No, I got them all cut."),
+        Joke(setup: "Bad at golf?", punchline: "Join the club."),
+        Joke(setup: "Can a kangaroo jump higher than a skyscraper?", punchline: "Of course. Skyscrapers can't jump."),
+        Joke(setup: "Can you put my shoes on?", punchline: "I don't think they'll fit me."),
+        Joke(setup: "Did you hear about the new restaurant on the moon?", punchline: "Great food, but no atmosphere."),
+        Joke(setup: "What do ghosts call their true love?", punchline: "Their ghoul-friend."),
+        Joke(setup: "Do you want a brief explanation of what an acorn is?", punchline: "In a nutshell, it's an oak tree."),
+        Joke(setup: "How do hens stay fit?", punchline: "They egg-cercise."),
+        Joke(setup: "How do you fix a broken pizza?", punchline: "With tomato paste."),
+        Joke(setup: "How do you get a baby alien to sleep?", punchline: "You rocket."),
+        Joke(setup: "How do you know if there's an elephant under your bed?", punchline: "Your head hits the ceiling!"),
+        Joke(setup: "How do you steal a coat?", punchline: "You jacket."),
+        Joke(setup: "How does a French skeleton say hello?", punchline: "Bone-jour!"),
+        Joke(setup: "How was the snow globe feeling after the storm?", punchline: "A little shaken."),
+        Joke(setup: "What did one spaghetti say to the other?", punchline: "Pasta la vista, baby!"),
+        Joke(setup: "Want to hear a joke about construction?", punchline: "Hold on, I'm still working on it."),
+        Joke(setup: "Want to hear my pizza joke?", punchline: "Never mind, it's too cheesy."),
+        Joke(setup: "What are the strongest days of the week?", punchline: "Saturday and Sunday. The rest are weekdays."),
+        Joke(setup: "What did one nut say as it chased another nut?", punchline: "I'm a cashew!"),
+        Joke(setup: "What did one snowman say to the other snowman?", punchline: "Can you smell carrots?"),
+        Joke(setup: "What did the beaver say to the tree?", punchline: "It's been nice gnawing you."),
+        Joke(setup: "What did the digital clock say to the grandfather clock?", punchline: "Look, no hands!"),
+        Joke(setup: "How do you make the number one disappear?", punchline: "Add a G and it's gone!"),
+        Joke(setup: "What did the mountain climber name his son?", punchline: "Cliff."),
+        Joke(setup: "Why don't you see hippos hiding in trees?", punchline: "They're really good at it."),
+        Joke(setup: "What did the red light say to the green light?", punchline: "Don't look, I'm changing!"),
+        Joke(setup: "What did the shy pebble wish for?", punchline: "That it was a little boulder."),
+        Joke(setup: "What do birds give out on Halloween?", punchline: "Tweets."),
+        Joke(setup: "What do you call a group of disorganised cats?", punchline: "A cat-astrophe."),
+        Joke(setup: "What do you call an eagle who can play the piano?", punchline: "Talon-ted!"),
+        Joke(setup: "What do you call an old snowman?", punchline: "Water."),
+        Joke(setup: "What do you call corn that joins the army?", punchline: "A kernel."),
+        Joke(setup: "What do you call two barracudas?", punchline: "A pair-acuda!"),
+        Joke(setup: "What do you get from hanging around apple trees all day?", punchline: "Sore arms."),
+        Joke(setup: "What do you get when you cross a bee and a sheep?", punchline: "A bah-humbug."),
+        Joke(setup: "What do you get when you cross a rabbit with a water hose?", punchline: "Hare spray."),
+        Joke(setup: "What does an angry pepper do?", punchline: "It gets jalapeño your face."),
+        Joke(setup: "What is red and smells like blue paint?", punchline: "Red paint."),
+        Joke(setup: "What kind of award did the dentist get?", punchline: "A little plaque."),
+        Joke(setup: "What kind of bagel can fly?", punchline: "A plane bagel."),
+        Joke(setup: "What kind of music do planets listen to?", punchline: "Nep-tunes."),
+        Joke(setup: "What kind of trousers do ghosts wear?", punchline: "Boo jeans."),
+        Joke(setup: "What kind of music do balloons hate?", punchline: "Pop music."),
+        Joke(setup: "What is a pumpkin's favourite sport?", punchline: "Squash."),
+        Joke(setup: "What's blue and not very heavy?", punchline: "Light blue."),
+        Joke(setup: "What's the difference between a guitar and a fish?", punchline: "You can tune a guitar, but you can't tuna fish."),
+        Joke(setup: "What's the difference between a hippo and a lighter?", punchline: "One is really heavy, the other is a little lighter."),
+        Joke(setup: "When do doctors get grumpy?", punchline: "When they run out of patients."),
+        Joke(setup: "When does a joke become a dad joke?", punchline: "When it becomes apparent."),
+        Joke(setup: "When is a door not a door?", punchline: "When it's ajar."),
+        Joke(setup: "Where do hamburgers go to dance?", punchline: "The meat-ball."),
+        Joke(setup: "Where do rabbits go after they get married?", punchline: "On a bunny-moon."),
+        Joke(setup: "Where do sheep go to get a haircut?", punchline: "The baa-baa shop."),
+        Joke(setup: "Where do you learn to make banana splits?", punchline: "At sundae school."),
+        Joke(setup: "Where do young cows eat lunch?", punchline: "In the calf-eteria."),
+        Joke(setup: "Which side of a chicken has the most feathers?", punchline: "The outside."),
+        Joke(setup: "Who is the coolest doctor in the hospital?", punchline: "The hip doctor."),
+        Joke(setup: "Why are fish easy to weigh?", punchline: "They have their own scales."),
+        Joke(setup: "Why are oranges the smartest fruit?", punchline: "They're made to concentrate."),
+        Joke(setup: "Why are pirates called pirates?", punchline: "Because they arrr!"),
+        Joke(setup: "Why are skeletons so calm?", punchline: "Nothing gets under their skin."),
+        Joke(setup: "Why did the barber win the race?", punchline: "He took a short cut."),
+        Joke(setup: "Why did the chicken get a penalty?", punchline: "For fowl play."),
+        Joke(setup: "Why did the girl spread peanut butter on the road?", punchline: "To go with the traffic jam."),
+        Joke(setup: "Why did the house go to the doctor?", punchline: "It had window panes."),
+        Joke(setup: "Why did the kid cross the playground?", punchline: "To get to the other slide."),
+        Joke(setup: "Why did the melons have a big wedding?", punchline: "Because they cantaloupe."),
+        Joke(setup: "Why did the opera singer go sailing?", punchline: "To hit the high Cs."),
+        Joke(setup: "Why do bananas wear sunscreen at the beach?", punchline: "So they don't peel."),
+        Joke(setup: "Why do birds fly south for the winter?", punchline: "It's too far to walk."),
+        Joke(setup: "Why do ducks make great detectives?", punchline: "They always quack the case."),
+        Joke(setup: "Why don't pirates know the alphabet?", punchline: "They always get stuck at C."),
+        Joke(setup: "Why do pumpkins sit on porches?", punchline: "They have no hands to knock on the door."),
+        Joke(setup: "Why do trees seem suspicious on sunny days?", punchline: "They're just a bit shady."),
+        Joke(setup: "Why do wizards brush their teeth three times a day?", punchline: "To prevent bat breath."),
+        Joke(setup: "Why does a moon rock taste better than an Earth rock?", punchline: "It's a little meteor."),
+        Joke(setup: "Why does Superman get invited to so many dinners?", punchline: "Because he's a supper hero."),
+        Joke(setup: "My big brother always tore the last pages out of my comic books.", punchline: "So I had to draw my own conclusions."),
+        Joke(setup: "What was a more important invention than the first telephone?", punchline: "The second one."),
+        Joke(setup: "What does a mermaid wear to maths class?", punchline: "An algae-bra."),
+        Joke(setup: "What do elves post on social media?", punchline: "Elfies."),
+        Joke(setup: "What do you call a thieving alligator?", punchline: "A crook-odile."),
+        Joke(setup: "Did you hear about the Viking who was reborn?", punchline: "He was Bjorn again."),
         Joke(setup: "Why did the scarecrow win an award?", punchline: "Because he was outstanding in his field."),
         Joke(setup: "What do you call a bear with no teeth?", punchline: "A gummy bear."),
         Joke(setup: "Why don't eggs tell jokes?", punchline: "They'd crack each other up."),
@@ -468,8 +572,9 @@ enum CalmContent {
 // seen is remembered across launches (by the setup text, so adding new
 // content in an update never breaks it). Only after every single one has
 // been shown does it start over, and never with the one just shown.
+// Unseen items among the first `servingFirst` are picked before any others.
 enum NoRepeatDeck {
-    static func next(from items: [Joke], key: String, after last: Joke?) -> Joke {
+    static func next(from items: [Joke], key: String, after last: Joke?, servingFirst firstCount: Int = 0) -> Joke {
         let defaults = UserDefaults.standard
         var seen = Set(defaults.stringArray(forKey: key) ?? [])
         var unseen = items.filter { !seen.contains($0.setup) }
@@ -477,7 +582,9 @@ enum NoRepeatDeck {
             seen = []
             unseen = items.filter { $0 != last }
         }
-        let pick = unseen.randomElement() ?? items[0]
+        let front = Set(items.prefix(firstCount).map(\.setup))
+        let unseenFront = unseen.filter { front.contains($0.setup) }
+        let pick = (unseenFront.isEmpty ? unseen : unseenFront).randomElement() ?? items[0]
         seen.insert(pick.setup)
         defaults.set(Array(seen), forKey: key)
         return pick

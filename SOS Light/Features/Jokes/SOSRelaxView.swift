@@ -309,7 +309,8 @@ struct SOSRelaxView: View {
         let item: Joke
         switch laughKind {
         case .jokes:
-            item = NoRepeatDeck.next(from: CalmContent.jokes, key: "Relax.seenJokes", after: current)
+            item = NoRepeatDeck.next(from: CalmContent.jokes, key: "Relax.seenJokes", after: current,
+                                     servingFirst: CalmContent.featuredJokeCount)
         case .riddles:
             item = NoRepeatDeck.next(from: CalmContent.riddles, key: "Relax.seenRiddles", after: current)
         }
