@@ -29,6 +29,16 @@ final class SOSSignalService {
         }
     }
 
+    /// False in the Simulator and on devices without a torch.
+    var hasTorch: Bool {
+        AVCaptureDevice.default(for: .video)?.hasTorch ?? false
+    }
+
+    /// What the torch is really doing (Control Center can change it too).
+    var isTorchOn: Bool {
+        AVCaptureDevice.default(for: .video)?.torchMode == .on
+    }
+
     // Always turn the torch off explicitly when SOS stops.
     func turnOffFlash() {
         setFlash(on: false)

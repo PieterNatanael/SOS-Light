@@ -45,6 +45,7 @@
 		21F44CAB2DD2000000FC8F19 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */; };
 		21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAC2DD2000000FC8F19 /* Theme.swift */; };
 		21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */; };
+		7AC71E0B2F00000000D0C0DE /* TactileControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC71E0A2F00000000D0C0DE /* TactileControls.swift */; };
 		21F44CB12DD2000000FC8F19 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */; };
 		21F44CB32DD2000000FC8F19 /* StayCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB22DD2000000FC8F19 /* StayCardView.swift */; };
 		21F44CB52DD2000000FC8F19 /* TravelChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */; };
@@ -99,6 +100,7 @@
 		21F44CAA2DD2000000FC8F19 /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
 		21F44CAC2DD2000000FC8F19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMoments.swift; sourceTree = "<group>"; };
+		7AC71E0A2F00000000D0C0DE /* TactileControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactileControls.swift; sourceTree = "<group>"; };
 		21F44CB02DD2000000FC8F19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		21F44CB22DD2000000FC8F19 /* StayCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StayCardView.swift; sourceTree = "<group>"; };
 		21F44CB42DD2000000FC8F19 /* TravelChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelChecklistView.swift; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 				215459232CFB11A400EA3D58 /* MainAppView.swift */,
 				21F44CAC2DD2000000FC8F19 /* Theme.swift */,
 				21F44CAE2DD2000000FC8F19 /* GoodMoments.swift */,
+				7AC71E0A2F00000000D0C0DE /* TactileControls.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -398,6 +401,7 @@
 				215459242CFB11AB00EA3D58 /* MainAppView.swift in Sources */,
 				21F44CAD2DD2000000FC8F19 /* Theme.swift in Sources */,
 				21F44CAF2DD2000000FC8F19 /* GoodMoments.swift in Sources */,
+				7AC71E0B2F00000000D0C0DE /* TactileControls.swift in Sources */,
 				215459222CFB0E1B00EA3D58 /* CompassView.swift in Sources */,
 				21F44C4F2DC863A300FC8F19 /* SubscriptionManager.swift in Sources */,
 				21F44C6B2DD1001000FC8F19 /* LocationManager.swift in Sources */,

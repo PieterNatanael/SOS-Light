@@ -56,6 +56,24 @@ final class SOSViewModel: ObservableObject {
 
     static let lowPowerDefaultsKey = "SOS.isLowPowerMode"
 
+    // Plain torch: steady light until switched off. SOS takes the torch over
+    // while it broadcasts, so the switch turns off when SOS starts.
+    @Published private(set) var isTorchOn = false
+    var hasTorch: Bool { signalService.hasTorch }
+
+    func setTorch(on: Bool) {
+        guard !isSOSActive else { return }
+        signalService.setFlash(on: on)
+        // Read it back: the torch can be busy (another app has the camera).
+        isTorchOn = signalService.isTorchOn
+    }
+
+    /// Follow changes made outside the app, e.g. from Control Center.
+    func refreshTorch() {
+        guard !isSOSActive else { return }
+        isTorchOn = signalService.isTorchOn
+    }
+
     private var restartDelay: TimeInterval {
         isLowPowerMode ? SOSConstants.lowPowerRestartDelay : SOSConstants.restartDelay
     }
@@ -100,6 +118,7 @@ final class SOSViewModel: ObservableObject {
         broadcastTask?.cancel()
         if !isSOSActive { startedAt = Date() }
         isSOSActive = true
+        isTorchOn = false
         // Lets SOS Relax drop its daily limit and sales prompts for a while.
         EmergencyContext.markSOSUsed()
         // Next signal reminder (if on) comes 10 minutes after this signal.

@@ -6,6 +6,11 @@
 //
 //SOS Light is designed to maximize the chances of getting help in emergency situations, both indoors and outdoors, for users of all ages. With a simple tap, the app activates your screen and camera flash to blink a Morse code: SOS
 //link Apple store :https://apps.apple.com/app/s0s-light/id6504213303
+//
+//  The SOS tab is drawn like a small device: icon-only controls in recessed
+//  pockets and one big SOS button (see TactileControls.swift). The "?" button
+//  puts a short label under every control; labels show on first launch and
+//  stay hidden once the person turns them off.
 
 import SwiftUI
 
@@ -17,6 +22,9 @@ struct ContentView: View {
     @State private var showEmergencyCall = false
     @State private var showGuide = false
     @State private var showTripPlan = false
+    @State private var showSettings = false
+    @State private var showHelp = false
+    @AppStorage("SOS.showLabels") private var showLabels = true
     @ObservedObject private var trips = TripPlanStore.shared
     @AppStorage("EmergencyCall.region") private var emergencyRegion = ""
     @CurrentTheme private var theme
@@ -29,190 +37,53 @@ struct ContentView: View {
     @State private var roundJustEnded = false
     private static let signalRoundSeconds: UInt64 = 60
     @Environment(\.scenePhase) private var scenePhase
-    
+
     var body: some View {
         GeometryReader { geometry in
-            // Short screens (iPhone SE, ~600pt usable): tighter spacing and a
-            // smaller dial so the hint text below never gets cut off.
-            let compact = geometry.size.height < 640
-            VStack(spacing: compact ? 9 : 22) {
-                HStack(spacing: 8) {
-                    Text(theme.label("SOS Light"))
-                        .font(theme.titleFont(theme.isModern ? 30 : 32))
-                        .tracking(theme.isModern ? 0 : 2)
-                        .foregroundColor(fg)
-                    Spacer()
-                    Button(action: { showGuide = true }) {
-                        Image(systemName: "book")
-                            .font(.system(size: 22, weight: .semibold))
-                            .foregroundColor(midnightIdle ? theme.textSecondary : fg)
-                            .frame(width: 44, height: 44)
-                            .overlay(
-                                Circle()
-                                    .stroke(midnightIdle ? Color.clear : fg.opacity(0.45), lineWidth: 1)
-                            )
-                    }
-                    .accessibilityLabel("Survival guide")
-                    .accessibilityHint("Offline survival steps")
-                    .sheet(isPresented: $showGuide) {
-                        SurvivalGuideView(isPresented: $showGuide)
-                    }
-                    SettingsButton(tint: fg)
-                }
-                // The GeometryReader already sits inside the safe area, so this
-                // is only the gap below the status bar (same as the other tabs).
-                .padding(.top, 16)
+            // Short screens (iPhone SE, ~600pt usable) get tighter spacing and
+            // a smaller SOS button; narrow ones (320pt) smaller caps.
+            let size = Sizes(compact: geometry.size.height < 640, narrow: geometry.size.width < 350)
+            VStack(spacing: size.compact ? 8 : 18) {
+                header(size)
+                    // The GeometryReader already sits inside the safe area, so
+                    // this is only the gap below the status bar.
+                    .padding(.top, size.compact ? 4 : 16)
 
                 // With the spacer at the bottom, this centres the controls in
-                // whatever room a tall screen has left; on short screens both
-                // collapse.
+                // whatever room a tall screen has left.
                 Spacer(minLength: 0)
 
-                VStack(spacing: 10) {
-                    statusLabel
+                statusWell
+                controlsRow(size)
+                sosButton(size)
+                keysRow(size)
+                messages(size)
 
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(midnightIdle ? theme.accent : fg)
-                            .frame(width: 8, height: 8)
-                            .opacity(viewModel.isSOSActive ? (pulse ? 0.25 : 1.0) : 0.35)
-
-                        Text(theme.label(viewModel.isSOSActive ? "SOS active" : "SOS inactive"))
-                            .font(theme.buttonFont(24))
-                            .foregroundColor(fg)
-                    }
-
-                    HStack(spacing: compact ? 6 : 8) {
-                        modeToggle(
-                            title: theme.label("Sound"),
-                            systemImage: viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
-                            isOn: viewModel.isSoundOn,
-                            hint: "Plays a loud tone with the light signal, even in silent mode"
-                        ) {
-                            viewModel.isSoundOn.toggle()
-                        }
-                        modeToggle(
-                            title: theme.label("Low power"),
-                            systemImage: viewModel.isLowPowerMode ? "battery.25" : "battery.100",
-                            isOn: viewModel.isLowPowerMode,
-                            hint: "Torch only with a dim screen and longer pauses, so the signal lasts longer"
-                        ) {
-                            viewModel.isLowPowerMode.toggle()
-                        }
-                        modeToggle(
-                            title: theme.label("Remind"),
-                            systemImage: reminders.isOn ? "bell.fill" : "bell.slash",
-                            isOn: reminders.isOn,
-                            hint: "Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between"
-                        ) {
-                            reminders.setOn(!reminders.isOn)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-
-                ZStack {
-                    Circle()
-                        .stroke(midnightIdle ? theme.accent.opacity(0.18) : fg.opacity(0.2), lineWidth: 1)
-                        .frame(width: compact ? 188 : 240, height: compact ? 188 : 240)
-
-                    Circle()
-                        .stroke(midnightIdle ? theme.accent.opacity(0.35) : fg.opacity(0.35), lineWidth: 2)
-                        .frame(width: compact ? 166 : 210, height: compact ? 166 : 210)
-                        .scaleEffect(viewModel.isSOSActive && pulse ? 1.08 : 1.0)
-                        .opacity(viewModel.isSOSActive ? 1 : 0.5)
-                        .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
-
-                    Button(action: {
-                        endSignalRound()
-                        roundJustEnded = false
-                        viewModel.toggleSOS()
-                    }) {
-                        Text(theme.label(viewModel.isSOSActive ? "Stop SOS" : "Start SOS"))
-                            .font(theme.buttonFont(22))
-                            .tracking(theme.isModern ? 0 : 1)
-                            .frame(width: compact ? 136 : 170, height: compact ? 136 : 170)
-                            .background(dialFill)
-                            .foregroundColor(dialText)
-                            .clipShape(Circle())
-                            .overlay(
-                                Circle()
-                                    .stroke(midnightIdle ? Color.clear : fg, lineWidth: 2)
-                            )
-                    }
-                    .shadow(color: (midnightIdle ? theme.accent : fg).opacity(midnightIdle ? 0.3 : 0.15), radius: 14, x: 0, y: 6)
-                }
-
-                HStack(spacing: 10) {
-                    actionButton(title: theme.label("Send location"), systemImage: "location.fill") {
-                        showSendLocation = true
-                    }
-                    .accessibilityHint("Opens a text message with your location for your emergency contacts")
-
-                    actionButton(title: theme.label("Call \(emergencyNumber)"), systemImage: "phone.fill") {
-                        showEmergencyCall = true
-                    }
-                    .accessibilityLabel("Call emergency services, \(emergencyNumber)")
-                    .accessibilityHint("Shows your local emergency numbers")
-                }
-                .frame(maxWidth: 340)
-                .sheet(isPresented: $showSendLocation) {
-                    SendLocationView(isPresented: $showSendLocation)
-                }
-                .background(
-                    EmptyView()
-                        .sheet(isPresented: $showEmergencyCall) {
-                            EmergencyCallView(isPresented: $showEmergencyCall)
-                        }
-                )
-
-                // Grouped with tighter spacing: the trip link's tappable area is
-                // 44pt tall, taller than its text, so it brings its own gap.
-                VStack(spacing: compact ? 0 : 10) {
-                    if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
-                        Button(action: { viewModel.isLowPowerMode = true }) {
-                            Label(lowBatteryPrompt, systemImage: "battery.25")
-                                .font(.footnote.bold())
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .foregroundColor(midnightIdle ? theme.onAccent : .black)
-                                .background(midnightIdle ? theme.accent : .white)
-                                .clipShape(Capsule())
-                        }
-                        .accessibilityHint("Turns on Low Power SOS")
-                    } else {
-                        Text(footnoteText)
-                            .font(.footnote)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .foregroundColor(fgSecondary)
-                            .padding(.horizontal)
-                    }
-
-                    tripLink
-                }
-
-                Spacer(minLength: 10)
+                Spacer(minLength: 8)
             }
+            .frame(maxWidth: 440)
+            .padding(.horizontal, size.narrow ? 14 : 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.horizontal, 22)
-            .background(screenBackground.edgesIgnoringSafeArea(.all))
+            .background(palette.body.edgesIgnoringSafeArea(.all))
+            .animation(.easeInOut(duration: 0.2), value: showLabels)
             .onAppear {
                 pulse = true
+                viewModel.refreshTorch()
                 handlePendingAction()
                 FakeCallStore.shared.resume()
             }
         }
         // iOS suspends the app in the background, which freezes the pattern
         // and can leave the torch stuck on. Stop cleanly so the torch is off
-        // and the UI matches reality when the user returns.
+        // and the UI matches reality when the user returns. A plain torch
+        // stays on, like a normal flashlight.
         .onChange(of: scenePhase) { phase in
             if phase == .background && viewModel.isSOSActive {
                 endSignalRound()
                 viewModel.stopSOS()
             }
             if phase == .active {
+                viewModel.refreshTorch()
                 reminders.refresh()
                 handlePendingAction()
                 // A fake call set before the app was closed, or one whose
@@ -240,71 +111,416 @@ struct ContentView: View {
         }
     }
 
-    // MARK: Look
-    // While SOS is broadcasting, the screen itself is the signal: it flashes
-    // pure white/black in every look. Midnight styling applies only when idle.
+    // MARK: Sizes
 
-    private var onWhite: Bool { viewModel.screenColor == .white }
-    private var midnightIdle: Bool { theme.isModern && !viewModel.isSOSActive }
-    private var fg: Color { onWhite ? .black : .white }
-    private var fgSecondary: Color { midnightIdle ? theme.textSecondary : fg.opacity(0.72) }
-    private var screenBackground: Color { viewModel.isSOSActive ? viewModel.screenColor : theme.background }
-
-    private var dialFill: Color {
-        if midnightIdle { return theme.accent }
-        // Low Power while broadcasting: outlined button, so no large white
-        // area keeps the display busy.
-        if isDimmedButton { return .black }
-        return onWhite ? .black : .white
+    private struct Sizes {
+        let compact: Bool
+        let narrow: Bool
+        var cap: CGFloat { narrow ? 42 : (compact ? 46 : 52) }
+        var capSpacing: CGFloat { narrow ? 6 : (compact ? 8 : 12) }
+        var label: CGFloat { cap + (narrow ? 8 : 12) }
+        var switchWidth: CGFloat { narrow ? 62 : 72 }
+        var switchHeight: CGFloat { narrow ? 38 : 42 }
+        var dial: CGFloat { compact ? 136 : 168 }
+        var key: CGFloat { compact ? 48 : 54 }
+        var outerRing: CGFloat { dial + (compact ? 52 : 70) }
+        var innerRing: CGFloat { dial + (compact ? 30 : 40) }
     }
 
-    private var dialText: Color {
-        if midnightIdle { return theme.onAccent }
-        if isDimmedButton { return .white }
-        return onWhite ? .white : .black
+    // MARK: Header
+
+    private func header(_ size: Sizes) -> some View {
+        HStack(alignment: .top, spacing: size.capSpacing) {
+            Text(theme.label("SOS Light"))
+                .font(theme.titleFont(theme.isModern ? 28 : 30))
+                .tracking(theme.isModern ? 0 : 2)
+                .foregroundColor(palette.glyph)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(height: 44)
+            Spacer(minLength: 4)
+
+            labeled("Guide", width: 56) {
+                capButton("book.fill", size: 44) { showGuide = true }
+            }
+            .accessibilityLabel("Survival guide")
+            .accessibilityHint("Offline survival steps")
+            .sheet(isPresented: $showGuide) {
+                SurvivalGuideView(isPresented: $showGuide)
+            }
+
+            labeled("Labels", width: 56) {
+                capButton("questionmark", size: 44, isOn: showLabels) { showLabels.toggle() }
+            }
+            .accessibilityLabel(showLabels ? "Hide labels" : "Show labels")
+            .accessibilityHint("Shows what each button does")
+            .sheet(isPresented: $showHelp) {
+                NavigationView {
+                    HelpPageView(title: "How SOS Light works", items: HelpContent.sos)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { showHelp = false }
+                            }
+                        }
+                }
+                .navigationViewStyle(.stack)
+            }
+
+            labeled("Settings", width: 56) {
+                capButton("gearshape.fill", size: 44) { openSettings() }
+            }
+            .accessibilityLabel("Settings")
+            .sheet(isPresented: $showSettings) {
+                SettingsView(isPresented: $showSettings)
+            }
+        }
     }
 
-    private var emergencyNumber: String {
-        _ = emergencyRegion // re-render when the country changes in Settings
-        return EmergencyNumbers.primaryNumber
+    // MARK: Status
+
+    private var statusWell: some View {
+        HStack(spacing: 10) {
+            // Status light: lit while broadcasting, dim on standby.
+            Circle()
+                .fill(viewModel.isSOSActive ? palette.accent : palette.glyph.opacity(0.3))
+                .frame(width: 9, height: 9)
+            statusLabel
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 40)
+        .tactileWell(palette, radius: 14)
+        .accessibilityElement(children: .combine)
     }
 
-    // "Leave a trip plan" when idle; trip status (or OVERDUE) while out.
-    private var tripLink: some View {
+    // MARK: Modes + torch
+
+    private func controlsRow(_ size: Sizes) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: size.capSpacing) {
+                labeled(viewModel.isSoundOn ? "Loud tone on" : "Loud tone off", width: size.label) {
+                    capButton(viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
+                              size: size.cap, isOn: viewModel.isSoundOn) {
+                        viewModel.isSoundOn.toggle()
+                    }
+                }
+                .accessibilityLabel("Sound \(viewModel.isSoundOn ? "on" : "off")")
+                .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
+
+                labeled(viewModel.isLowPowerMode ? "Low power on" : "Low power off", width: size.label) {
+                    capButton(viewModel.isLowPowerMode ? "battery.25" : "battery.100",
+                              size: size.cap, isOn: viewModel.isLowPowerMode) {
+                        viewModel.isLowPowerMode.toggle()
+                    }
+                }
+                .accessibilityLabel("Low power \(viewModel.isLowPowerMode ? "on" : "off")")
+                .accessibilityHint("Torch only with a dim screen and longer pauses, so the signal lasts longer")
+
+                labeled(reminders.isOn ? "Reminders on" : "Reminders off", width: size.label) {
+                    capButton(reminders.isOn ? "bell.fill" : "bell.slash",
+                              size: size.cap, isOn: reminders.isOn) {
+                        reminders.setOn(!reminders.isOn)
+                    }
+                }
+                .accessibilityLabel("Remind \(reminders.isOn ? "on" : "off")")
+                .accessibilityHint("Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between")
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .tactileWell(palette)
+
+            labeled(torchLabel, width: size.switchWidth + 4) {
+                TactileSwitch(isOn: viewModel.isTorchOn, symbol: "flashlight.on.fill", palette: palette,
+                              width: size.switchWidth, height: size.switchHeight) {
+                    viewModel.setTorch(on: !viewModel.isTorchOn)
+                }
+                // Same height as a cap, so the rows line up.
+                .frame(height: size.cap + palette.depth)
+                .opacity(torchAvailable ? 1 : 0.4)
+                .disabled(!torchAvailable)
+            }
+            .padding(10)
+            .frame(maxHeight: .infinity)
+            .tactileWell(palette)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Torch")
+            .accessibilityValue(viewModel.isTorchOn ? "On" : "Off")
+            .accessibilityHint(torchAvailable ? "Turns the torch on as a steady light" : torchLabel)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction {
+                if torchAvailable { viewModel.setTorch(on: !viewModel.isTorchOn) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var torchAvailable: Bool { viewModel.hasTorch && !viewModel.isSOSActive }
+
+    private var torchLabel: String {
+        if !viewModel.hasTorch { return "No torch" }
+        if viewModel.isSOSActive { return "Torch in use by SOS" }
+        return viewModel.isTorchOn ? "Torch on" : "Torch off"
+    }
+
+    // MARK: SOS button
+
+    private func sosButton(_ size: Sizes) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle()
+                    .stroke(palette.glyph.opacity(0.18), lineWidth: 1)
+                    .frame(width: size.outerRing, height: size.outerRing)
+
+                Circle()
+                    .stroke(palette.glyph.opacity(0.35), lineWidth: 2)
+                    .frame(width: size.innerRing, height: size.innerRing)
+                    .scaleEffect(viewModel.isSOSActive && pulse ? 1.08 : 1.0)
+                    .opacity(viewModel.isSOSActive ? 1 : 0.5)
+                    .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
+
+                Button(action: {
+                    endSignalRound()
+                    roundJustEnded = false
+                    viewModel.toggleSOS()
+                }) {
+                    Text(theme.label(viewModel.isSOSActive ? "Stop" : "SOS"))
+                        .font(.system(size: viewModel.isSOSActive ? size.dial * 0.2 : size.dial * 0.26,
+                                      weight: .heavy, design: .rounded))
+                        .tracking(2)
+                }
+                .buttonStyle(palette.mainStyle(dimmed: isDimmedButton))
+                .frame(width: size.dial, height: size.dial)
+                .padding(.bottom, palette.depth)
+                .accessibilityLabel(viewModel.isSOSActive ? "Stop SOS" : "Start SOS")
+                .accessibilityHint("Flashes SOS in Morse code with the torch and screen")
+            }
+            .frame(height: size.outerRing)
+
+            if showLabels {
+                controlLabel(viewModel.isSOSActive ? "Tap to stop" : "Flash SOS with torch + screen")
+            }
+        }
+    }
+
+    // MARK: Location, call, trip
+
+    private func keysRow(_ size: Sizes) -> some View {
+        let overdue = trips.isOverdue
+        return HStack(alignment: .top, spacing: 10) {
+            labeled("Send location") {
+                keyButton("location.fill", height: size.key) { showSendLocation = true }
+            }
+            .accessibilityLabel("Send location")
+            .accessibilityHint("Opens a text message with your location for your emergency contacts")
+            .sheet(isPresented: $showSendLocation) {
+                SendLocationView(isPresented: $showSendLocation)
+            }
+
+            labeled("Emergency call") {
+                keyButton("phone.fill", text: emergencyNumber, height: size.key) { showEmergencyCall = true }
+            }
+            .accessibilityLabel("Call emergency services, \(emergencyNumber)")
+            .accessibilityHint("Shows your local emergency numbers")
+            .sheet(isPresented: $showEmergencyCall) {
+                EmergencyCallView(isPresented: $showEmergencyCall)
+            }
+
+            labeled("Trip plan", width: size.key + 16) {
+                keyButton(trips.plan == nil ? "figure.hiking" : (overdue ? "exclamationmark.triangle.fill" : "clock"),
+                          height: size.key, isOn: overdue) { showTripPlan = true }
+                    .frame(width: size.key)
+            }
+            .accessibilityLabel(overdue ? "Trip overdue, check in" : "Trip plan")
+            .sheet(isPresented: $showTripPlan) {
+                TripPlanView(isPresented: $showTripPlan)
+            }
+        }
+    }
+
+    // MARK: Messages
+
+    // Only what changes: signal round, reminders, low battery, trip status.
+    // What each control does lives in the labels ("?").
+    private func messages(_ size: Sizes) -> some View {
+        VStack(spacing: size.compact ? 4 : 8) {
+            if battery.shouldSuggestLowPower && !viewModel.isLowPowerMode {
+                Button(action: { viewModel.isLowPowerMode = true }) {
+                    Label(lowBatteryPrompt, systemImage: "battery.25")
+                        .font(.footnote.bold())
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .foregroundColor(palette.onAccent)
+                        .background(palette.accent)
+                        .clipShape(Capsule())
+                }
+                .accessibilityHint("Turns on Low Power SOS")
+            } else if let note = noteText {
+                Text(note)
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundColor(palette.label)
+                    .padding(.horizontal)
+            }
+
+            if trips.plan != nil {
+                tripStatus
+            }
+
+            // On short screens the link gives way to live messages, so
+            // nothing is pushed under the tab bar.
+            let busy = noteText != nil || trips.plan != nil || battery.shouldSuggestLowPower
+            if showLabels && !viewModel.isSOSActive && !(size.compact && busy) {
+                Button(action: { showHelp = true }) {
+                    HStack(spacing: 4) {
+                        Text("How each button works")
+                        Image(systemName: "chevron.right").font(.caption2.bold())
+                    }
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(palette.accent)
+                    .frame(minHeight: size.compact ? 36 : 44)
+                    .contentShape(Rectangle())
+                }
+            }
+        }
+    }
+
+    private var noteText: String? {
+        if isSignalRound {
+            return "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply."
+        }
+        if roundJustEnded && !viewModel.isSOSActive {
+            return "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; the next reminder comes in \(SignalReminderService.intervalMinutes) minutes."
+        }
+        if reminders.isOn, let endsAt = reminders.endsAt {
+            let time = DateFormatter.localizedString(from: endsAt, dateStyle: .none, timeStyle: .short)
+            return "Reminders every \(SignalReminderService.intervalMinutes) min until \(time). Lock your phone between signals."
+        }
+        if viewModel.isSoundOn {
+            return "Loud tone on: turn your volume all the way up."
+        }
+        return nil
+    }
+
+    // Trip status while one is running (OVERDUE stands out).
+    private var tripStatus: some View {
         let overdue = trips.isOverdue
         let title: String = {
-            guard let trip = trips.plan else { return "Going out? Leave a trip plan" }
+            guard let trip = trips.plan else { return "" }
             if trip.isQuick {
-                if overdue { return theme.isModern ? "Check-in overdue · tap to check in" : "CHECK-IN OVERDUE · tap to check in" }
+                if overdue { return theme.label("Check-in overdue") + " · tap to check in" }
                 return "Check-in running · by \(TripPlanStore.format(trip.returnBy))"
             }
-            if overdue { return theme.isModern ? "Trip overdue · tap to check in" : "TRIP OVERDUE · tap to check in" }
+            if overdue { return theme.label("Trip overdue") + " · tap to check in" }
             return "On a trip · back by \(TripPlanStore.format(trip.returnBy))"
         }()
-        let highlight: Color = midnightIdle ? theme.accent : fg
-        let onHighlight: Color = midnightIdle ? theme.onAccent : (onWhite ? .white : .black)
         return Button(action: { showTripPlan = true }) {
             HStack(spacing: 6) {
-                Image(systemName: trips.plan == nil ? "figure.hiking" : (overdue ? "exclamationmark.triangle.fill" : "clock"))
-                    .foregroundColor(overdue ? onHighlight : (midnightIdle ? theme.accent : fg.opacity(0.85)))
+                Image(systemName: overdue ? "exclamationmark.triangle.fill" : "clock")
                 Text(title)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Image(systemName: "chevron.right").font(.caption2.bold())
             }
-            .font(midnightIdle ? .system(size: 14, weight: .semibold) : .system(size: 14, weight: .bold, design: .rounded))
+            .font(.system(size: 14, weight: .bold, design: .rounded))
             .padding(.horizontal, overdue ? 12 : 0)
             .padding(.vertical, overdue ? 6 : 0)
-            .foregroundColor(overdue ? onHighlight : (midnightIdle ? theme.textPrimary : fg.opacity(0.85)))
-            .background(overdue ? highlight : Color.clear)
+            .foregroundColor(overdue ? palette.onAccent : palette.label)
+            .background(overdue ? palette.accent : Color.clear)
             .clipShape(Capsule())
-            // The link looks the same; the tappable area is a full 44pt.
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .sheet(isPresented: $showTripPlan) {
-            TripPlanView(isPresented: $showTripPlan)
+    }
+
+    // MARK: Building blocks
+
+    /// A control with its label underneath while labels are on.
+    private func labeled<Content: View>(_ label: String, width: CGFloat? = nil,
+                                        @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 4) {
+            content()
+            if showLabels {
+                controlLabel(label)
+                    .frame(width: width)
+                    .frame(maxWidth: width == nil ? .infinity : nil)
+            }
         }
+        // One VoiceOver element: the control, with the label/hint set by the caller.
+        .accessibilityElement(children: .combine)
+    }
+
+    private func controlLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .foregroundColor(palette.label)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .transition(.opacity)
+            // The controls already carry full VoiceOver labels and hints.
+            .accessibilityHidden(true)
+    }
+
+    private func capButton(_ systemImage: String, size: CGFloat, isOn: Bool = false,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: size * 0.38, weight: .bold))
+        }
+        .buttonStyle(palette.capStyle(isOn: isOn))
+        .frame(width: size, height: size)
+        .padding(.bottom, palette.depth)
+    }
+
+    private func keyButton(_ systemImage: String, text: String? = nil, height: CGFloat, isOn: Bool = false,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: systemImage)
+                if let text {
+                    Text(text).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .font(.system(size: 20, weight: .bold, design: .rounded))
+            .padding(.horizontal, 8)
+        }
+        .buttonStyle(palette.keyStyle(isOn: isOn))
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, palette.depth)
+    }
+
+    // If iOS refused to present (e.g. tapped while another sheet was still
+    // closing), `showSettings` can be stuck at true with nothing on screen.
+    // Reset it so the next tap always opens Settings.
+    private func openSettings() {
+        if showSettings {
+            showSettings = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showSettings = true }
+        } else {
+            showSettings = true
+        }
+    }
+
+    // MARK: Look
+    // While SOS is broadcasting, the screen itself is the signal: it flashes
+    // pure white/black in every look, with flat outlined controls. The
+    // tactile, coloured look applies only when idle.
+
+    private var palette: TactilePalette {
+        viewModel.isSOSActive
+            ? .broadcasting(onWhite: viewModel.screenColor == .white)
+            : .idle(theme)
+    }
+
+    private var emergencyNumber: String {
+        _ = emergencyRegion // re-render when the country changes in Settings
+        return EmergencyNumbers.primaryNumber
     }
 
     private var isDimmedButton: Bool {
@@ -327,11 +543,9 @@ struct ContentView: View {
 
     private func statusText(elapsed: TimeInterval?) -> some View {
         Text(statusLine(elapsed: elapsed))
-            .font(midnightIdle
-                  ? .subheadline.weight(.semibold)
-                  : .system(size: 13, weight: .bold, design: .monospaced))
+            .font(.system(size: 13, weight: .bold, design: .monospaced))
             .tracking(theme.isModern ? 0 : 1.2)
-            .foregroundColor(fgSecondary)
+            .foregroundColor(palette.label)
     }
 
     private func statusLine(elapsed: TimeInterval?) -> String {
@@ -353,76 +567,6 @@ struct ContentView: View {
             return "Battery \(percent). Tap for Low Power SOS"
         }
         return "Battery saver is on. Tap for Low Power SOS"
-    }
-
-    private var footnoteText: String {
-        if isSignalRound {
-            return "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply."
-        }
-        if roundJustEnded && !viewModel.isSOSActive {
-            return "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; the next reminder comes in \(SignalReminderService.intervalMinutes) minutes."
-        }
-        if reminders.isOn, let endsAt = reminders.endsAt {
-            let time = DateFormatter.localizedString(from: endsAt, dateStyle: .none, timeStyle: .short)
-            return "Reminders on: every \(SignalReminderService.intervalMinutes) min until \(time). Lock your phone between signals to save battery."
-        }
-        if viewModel.isLowPowerMode {
-            return "Low Power: torch only, dim screen, longer pause between rounds. Point the torch toward where help may come from."
-        }
-        if viewModel.isSoundOn {
-            return "Sound is ON: a loud tone plays with the light, even in silent mode. Turn your volume all the way up."
-        }
-        if viewModel.isSOSActive {
-            return "Sending SOS with flash + screen. Tap Stop SOS to end it."
-        }
-        return "Tap once to send the SOS signal with flash + screen."
-    }
-
-    // Send location / Call: outlined capsules in Classic, filled cards in Midnight.
-    private func actionButton(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: systemImage)
-                    .foregroundColor(midnightIdle ? theme.accent : fg)
-                Text(title)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            .font(midnightIdle ? .system(size: 15, weight: .bold) : .system(size: 15, weight: .bold, design: .rounded))
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .foregroundColor(fg)
-            .background(midnightIdle ? theme.surface : Color.clear)
-            .overlay(
-                RoundedRectangle(cornerRadius: midnightIdle ? theme.cardRadius : 30, style: .continuous)
-                    .stroke(midnightIdle ? Color.clear : fg, lineWidth: 1.5)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: midnightIdle ? theme.cardRadius : 30, style: .continuous))
-        }
-    }
-
-    private func modeToggle(title: String, systemImage: String, isOn: Bool, hint: String, action: @escaping () -> Void) -> some View {
-        let onFill: Color = midnightIdle ? theme.accent : fg
-        let onText: Color = midnightIdle ? theme.onAccent : (onWhite ? .white : .black)
-        let offFill: Color = midnightIdle ? theme.elevated : Color.clear
-        return Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(midnightIdle ? .system(size: 13, weight: .semibold) : .system(size: 13, weight: .bold, design: .rounded))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 10)
-                .foregroundColor(isOn ? onText : fg)
-                .background(isOn ? onFill : offFill)
-                .overlay(Capsule().stroke(midnightIdle ? Color.clear : fg.opacity(isOn ? 1 : 0.6), lineWidth: 1))
-                .clipShape(Capsule())
-                // The chip stays compact; the tappable area is a full 44pt.
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel("\(title.capitalized) \(isOn ? "on" : "off")")
-        .accessibilityHint(hint)
     }
 
     // Only act once the app is actually in the foreground: a shortcut or a
@@ -482,6 +626,3 @@ struct ContentView_Previews: PreviewProvider {
         MainAppView()
     }
 }
-
-
-
