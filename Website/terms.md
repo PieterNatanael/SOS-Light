@@ -18,7 +18,6 @@ The following are free for everyone and will never be behind a paywall:
 
 You can choose to support the app. Either way of supporting makes you a **Supporter**, which unlocks thank-you extras only:
 
-- extra colour looks;
 - alternative app icons;
 - extra breathing patterns;
 - unlimited jokes and riddles.

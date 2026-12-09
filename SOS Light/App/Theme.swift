@@ -3,9 +3,10 @@
 //  SOS Light
 //
 //  App-wide look. "Classic" is the original high-contrast black & white.
-//  The other looks are "materials" (Graphite, Moss, Harbor, Clay): moulded,
+//  The other looks are "materials" (Clay, Graphite, Moss, Harbor): moulded,
 //  device-like colours for the tactile SOS controls, with matching cards,
-//  sentence-case labels and one accent. Graphite is the default.
+//  sentence-case labels and one accent. Clay is the default, and every look
+//  is free for everyone.
 //
 //  Safety rule: themes only change how the app looks while it is NOT
 //  signalling. While SOS is broadcasting the screen still flashes pure
@@ -20,15 +21,15 @@
 import SwiftUI
 
 enum AppLook: String, CaseIterable, Identifiable {
+    case clay
     case graphite
     case classic
     case moss
     case harbor
-    case clay
 
     static let storageKey = "App.look"
     /// For everyone who never picked a look.
-    static let standard: AppLook = .graphite
+    static let standard: AppLook = .clay
     var id: String { rawValue }
 
     var name: String {
@@ -38,14 +39,6 @@ enum AppLook: String, CaseIterable, Identifiable {
         case .moss: return "Moss"
         case .harbor: return "Harbor"
         case .clay: return "Clay"
-        }
-    }
-
-    /// Thank-you extras for Supporters. Graphite and Classic are free.
-    var requiresSupporter: Bool {
-        switch self {
-        case .graphite, .classic: return false
-        case .moss, .harbor, .clay: return true
         }
     }
 
@@ -172,12 +165,8 @@ struct Theme {
 @propertyWrapper
 struct CurrentTheme: DynamicProperty {
     @AppStorage(AppLook.storageKey) private var look: AppLook = AppLook.standard
-    @AppStorage(SubscriptionManager.supporterDefaultsKey) private var isSupporter = false
 
-    // A Supporter look falls back to the default if support ends.
-    var wrappedValue: Theme {
-        Theme(look: look.requiresSupporter && !isSupporter ? AppLook.standard : look)
-    }
+    var wrappedValue: Theme { Theme(look: look) }
 }
 
 // MARK: - Reusable styles

@@ -9,7 +9,7 @@
 //    • a yearly supporter subscription (com.soslight.fullversion), or
 //    • a one-off tip (three sizes, consumable in-app purchases).
 //  Either makes them a "Supporter", which unlocks a few thank-you extras
-//  (colour looks, app icons, breathing patterns, unlimited jokes) — never
+//  (app icons, breathing patterns, unlimited jokes) — never
 //  anything safety-related.
 //
 //  Supporter status is mirrored to UserDefaults ("Supporter.isSupporter")

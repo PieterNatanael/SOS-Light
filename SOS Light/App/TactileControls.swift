@@ -4,7 +4,7 @@
 //
 //  Physical-feeling controls for the SOS screen: raised caps that sink when
 //  pressed, recessed pockets they sit in, and a plain on/off switch.
-//  The material looks (Graphite, Moss, Harbor, Clay) get the moulded,
+//  The material looks (Clay, Graphite, Moss, Harbor) get the moulded,
 //  raised version in their own colours (see Theme.swift). Classic and the broadcasting screen
 //  get the same shapes drawn flat and outlined, so the high-contrast
 //  black/white signal is never softened.

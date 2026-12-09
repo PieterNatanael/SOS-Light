@@ -128,31 +128,16 @@ struct SettingsView: View {
         }
     }
 
+    // Every look is free.
     private func lookCard(_ option: AppLook) -> some View {
-        let locked = option.requiresSupporter && !store.isSupporter
         let selected = theme.look == option
         return Button(action: {
-            if locked {
-                showSupport = true
-            } else {
-                withAnimation(.easeInOut(duration: 0.25)) { look = option }
-            }
+            withAnimation(.easeInOut(duration: 0.25)) { look = option }
         }) {
             VStack(alignment: .leading, spacing: 8) {
                 LookPreview(look: option)
-                    .overlay(alignment: .topTrailing) {
-                        if locked {
-                            Image(systemName: "lock.fill")
-                                .font(.caption.bold())
-                                .foregroundColor(.white)
-                                .padding(6)
-                                .background(Color.black.opacity(0.55))
-                                .clipShape(Circle())
-                                .padding(6)
-                        }
-                    }
                 Text(option.name).font(.headline).foregroundColor(theme.textPrimary)
-                Text(locked ? "Supporter extra" : option.subtitle)
+                Text(option.subtitle)
                     .font(.caption)
                     .foregroundColor(theme.textSecondary)
                     .lineLimit(2)
@@ -168,7 +153,7 @@ struct SettingsView: View {
             .cornerRadius(theme.cardRadius)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(option.name) look\(locked ? ", Supporter extra" : "")")
+        .accessibilityLabel("\(option.name) look")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
