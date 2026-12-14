@@ -982,14 +982,28 @@ struct BeaconToggle: View {
                         .overlay(slot.strokeBorder(LinearGradient(colors: [Color.black.opacity(0.6), Color.white.opacity(0.14)],
                                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
                 }
-                // The glow left showing under the key once it slides up.
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(palette.flat ? palette.accent : palette.accent.opacity(0.9))
-                    .shadow(color: palette.flat ? .clear : palette.accent.opacity(0.7), radius: 6)
-                    .frame(height: max(0, travel - 4))
-                    .padding(.horizontal, pad + 4)
-                    .padding(.bottom, pad + 2)
-                    .opacity(isOn ? 1 : 0)
+                // The lens above the key: faintly lit while off, so the
+                // switch invites a push; it glows and widens once the key
+                // slides up.
+                if palette.flat {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(palette.accent)
+                        .frame(height: max(0, travel - 4))
+                        .padding(.horizontal, pad + 4)
+                        .padding(.bottom, pad + 2)
+                        .opacity(isOn ? 1 : 0)
+                } else {
+                    let lens = RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    lens
+                        .fill(LinearGradient(colors: [palette.accent, palette.accent.opacity(0.75)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .overlay(lens.strokeBorder(Color.white.opacity(isOn ? 0.5 : 0.18), lineWidth: 1))
+                        .shadow(color: palette.accent.opacity(isOn ? 0.8 : 0), radius: 8)
+                        .opacity(isOn ? 1 : 0.45)
+                        .frame(height: max(0, (isOn ? travel : travel - keyHeight * 0.1) - 4))
+                        .padding(.horizontal, pad + 3)
+                        .padding(.bottom, isOn ? pad + 2 : pad + keyHeight + depth + 5)
+                }
                 // The key.
                 key(shape: keyShape, depth: depth, keyHeight: keyHeight)
                     .padding(.horizontal, pad)
@@ -997,6 +1011,9 @@ struct BeaconToggle: View {
                     .offset(y: isOn ? -travel : 0)
             }
             .frame(width: width, height: height)
+            // A brushed-metal bezel, like the SOS lamp's ring, so the switch
+            // reads as its own piece of hardware on the body.
+            .background(bezel)
             .contentShape(slot)
         }
         .buttonStyle(.plain)
@@ -1008,7 +1025,7 @@ struct BeaconToggle: View {
         let face = VStack(spacing: keyHeight * 0.1) {
             grip
             Image(systemName: symbol)
-                .font(.system(size: keyHeight * 0.3, weight: .bold))
+                .font(.system(size: keyHeight * 0.36, weight: .bold))
             grip
         }
         if palette.flat {
@@ -1032,6 +1049,19 @@ struct BeaconToggle: View {
                 )
                 .background(shape.fill(Color(white: 0.42)).offset(y: depth))
                 .padding(.bottom, depth)
+        }
+    }
+
+    @ViewBuilder
+    private var bezel: some View {
+        if !palette.flat {
+            let ring = RoundedRectangle(cornerRadius: 15, style: .continuous)
+            ring
+                .fill(LinearGradient(colors: [Color(white: 0.9), Color(white: 0.62), Color(white: 0.45)],
+                                     startPoint: .top, endPoint: .bottom))
+                .overlay(ring.strokeBorder(Color.black.opacity(0.35), lineWidth: 1))
+                .padding(-3.5)
+                .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
         }
     }
 
