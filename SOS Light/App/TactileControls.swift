@@ -1278,3 +1278,182 @@ struct BeaconBreathDial<Content: View>: View {
         .frame(width: d, height: d)
     }
 }
+
+// MARK: - The cat
+
+/// SOS Light's mascot: the tuxedo cat from the app icon, in its SOS collar.
+/// It appears only on calm screens (Relax, an empty Log, Support), never on
+/// the SOS tab or a screen used in an emergency, and not in Classic, which
+/// stays strictly black and white. It is decoration, so VoiceOver skips it.
+struct CatMascot: View {
+    enum Pose: String {
+        case stoic = "CatStoic"
+        case deadpan = "CatDeadpan"
+        /// Head and collar only, fading out below the tag.
+        case deadpanHead = "CatDeadpanHead"
+    }
+
+    var pose: Pose
+    var height: CGFloat
+    @CurrentTheme private var theme
+
+    var body: some View {
+        if theme.isModern {
+            Image(pose.rawValue)
+                .resizable()
+                .scaledToFit()
+                .frame(height: height)
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 4)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+// MARK: - Scrolling display text
+
+/// Text on a beacon display that may be longer than the display. The
+/// display keeps its size; the text scrolls inside it, by dragging the text
+/// or the thumb on a tactile rail at the right edge (a slot with a raised
+/// key, like the torch switch). The edges fade while there is more to read,
+/// so nothing is ever silently cut off. Short text shows no rail at all.
+struct BeaconScrollArea<Content: View>: View {
+    var palette: TactilePalette
+    var height: CGFloat
+    /// When this changes (a new joke, say) the text scrolls back to the top.
+    var resetKey: AnyHashable
+    /// Turns true when new text appears at the end (the punchline): the
+    /// display then scrolls down to show it.
+    var revealEnd = false
+    @ViewBuilder var content: Content
+
+    @State private var pendingReveal = false
+    @State private var contentHeight: CGFloat = 0
+    @State private var offset: CGFloat = 0
+    @State private var dragStart: CGFloat?
+
+    private let railWidth: CGFloat = 16
+
+    var body: some View {
+        let overflow = max(0, contentHeight - height)
+        let shown = min(offset, overflow)
+        HStack(alignment: .top, spacing: 10) {
+            content
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .background(GeometryReader { geo in
+                    Color.clear.preference(key: ScrollContentHeightKey.self, value: geo.size.height)
+                })
+                .offset(y: -shown)
+                .frame(height: height, alignment: .top)
+                .clipped()
+                .mask(fade(top: shown > 1, bottom: shown < overflow - 1))
+                .contentShape(Rectangle())
+                .gesture(textDrag(overflow), including: overflow > 0 ? .all : .subviews)
+            if overflow > 0 {
+                rail(overflow: overflow, shown: shown)
+                    .transition(.opacity)
+            }
+        }
+        .frame(height: height)
+        .onPreferenceChange(ScrollContentHeightKey.self) { newHeight in
+            contentHeight = newHeight
+            if pendingReveal {
+                pendingReveal = false
+                withAnimation(.easeInOut(duration: 0.35)) { offset = max(0, newHeight - height) }
+            }
+        }
+        .onChange(of: resetKey) { _ in
+            pendingReveal = false
+            withAnimation(.easeOut(duration: 0.2)) { offset = 0 }
+        }
+        .onChange(of: revealEnd) { reveal in
+            guard reveal else { return }
+            pendingReveal = true
+            // If the new text didn't change the height, nothing to wait for.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingReveal = false }
+        }
+    }
+
+    private func fade(top: Bool, bottom: Bool) -> some View {
+        LinearGradient(stops: [
+            .init(color: top ? .clear : .black, location: 0),
+            .init(color: .black, location: top ? 0.14 : 0),
+            .init(color: .black, location: bottom ? 0.82 : 1),
+            .init(color: bottom ? .clear : .black, location: 1)
+        ], startPoint: .top, endPoint: .bottom)
+    }
+
+    private func textDrag(_ overflow: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                if dragStart == nil { dragStart = min(offset, overflow) }
+                offset = clamp((dragStart ?? 0) - value.translation.height, overflow)
+            }
+            .onEnded { _ in end(overflow) }
+    }
+
+    @ViewBuilder
+    private func rail(overflow: CGFloat, shown: CGFloat) -> some View {
+        let thumb = max(30, height * height / max(contentHeight, 1))
+        let travel = height - thumb
+        let slot = RoundedRectangle(cornerRadius: railWidth / 2, style: .continuous)
+        let key = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        ZStack(alignment: .top) {
+            if palette.flat {
+                slot.strokeBorder(palette.outline, lineWidth: 1)
+            } else {
+                slot.fill(BeaconColors.tray)
+                    .overlay(slot.strokeBorder(LinearGradient(colors: [Color.black.opacity(0.6), Color.white.opacity(0.14)],
+                                                              startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            }
+            // The thumb: a small raised key with grip ridges.
+            VStack(spacing: 2.5) {
+                ForEach(0..<3) { _ in
+                    Capsule()
+                        .fill(palette.flat ? Color.black.opacity(0.5) : Color.black.opacity(0.28))
+                        .frame(width: railWidth - 8, height: 1.5)
+                }
+            }
+            .frame(width: railWidth - 3, height: thumb - 3)
+            .background(
+                key.fill(palette.flat ? AnyShapeStyle(palette.glyph)
+                                      : AnyShapeStyle(LinearGradient(colors: [Color(white: 0.95), Color(white: 0.74)],
+                                                                     startPoint: .top, endPoint: .bottom)))
+            )
+            .background(key.fill(palette.flat ? Color.clear : Color(white: 0.4)).offset(y: 2))
+            .padding(.top, 1.5)
+            .offset(y: travel * (overflow > 0 ? shown / overflow : 0))
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if dragStart == nil {
+                            dragStart = shown
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        }
+                        let perPoint = travel > 0 ? overflow / travel : 0
+                        offset = clamp((dragStart ?? 0) + value.translation.height * perPoint, overflow)
+                    }
+                    .onEnded { _ in end(overflow) }
+            )
+        }
+        .frame(width: railWidth, height: height)
+        .accessibilityHidden(true)
+    }
+
+    private func clamp(_ value: CGFloat, _ overflow: CGFloat) -> CGFloat {
+        min(max(0, value), overflow)
+    }
+
+    /// A light tap when a drag stops at the top or bottom, like a hard stop.
+    private func end(_ overflow: CGFloat) {
+        dragStart = nil
+        if offset <= 0 || offset >= overflow {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        }
+    }
+}
+
+private struct ScrollContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}

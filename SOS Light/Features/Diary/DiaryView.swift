@@ -263,12 +263,16 @@ struct DiaryView: View {
                 .padding(.top, 11)
                 .padding(.bottom, 2)
             if entries.isEmpty {
-                Text("No entries yet. Tap a key, or write a note. Each entry keeps the time, your position and battery.")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .beaconInk(palette, dim: true)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
-                    .padding(.top, 8)
+                HStack(alignment: .top, spacing: 10) {
+                    Text("No entries yet. Tap a key, or write a note. Each entry keeps the time, your position and battery.")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .beaconInk(palette, dim: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    CatMascot(pose: .stoic, height: 84)
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
                 Spacer(minLength: 0)
             } else {
                 List {

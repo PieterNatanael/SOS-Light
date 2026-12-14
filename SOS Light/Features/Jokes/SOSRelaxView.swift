@@ -182,6 +182,11 @@ struct SOSRelaxView: View {
                     BeaconScreenHeader(title: laughKind == .riddles ? "Riddle" : "Joke",
                                        trailing: remainingFreeToday.map { "\($0) free today" },
                                        lit: current != nil, palette: palette)
+                    // Long jokes scroll inside the display (drag the text or
+                    // the rail) instead of stretching it or being cut off.
+                    BeaconScrollArea(palette: palette, height: isWide ? 220 : 126,
+                                     resetKey: AnyHashable(current?.setup ?? laughKind.rawValue),
+                                     revealEnd: showAnswer) {
                     Group {
                         if let current {
                             VStack(alignment: .leading, spacing: 10) {
@@ -209,6 +214,7 @@ struct SOSRelaxView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .animation(.easeInOut(duration: 0.25), value: showAnswer)
                 .animation(.easeInOut(duration: 0.25), value: current?.setup)
@@ -228,6 +234,11 @@ struct SOSRelaxView: View {
                 }
             }
             .beaconTray(palette)
+
+            // The cat tells the joke with a straight face, below the keys.
+            CatMascot(pose: .deadpanHead, height: 126)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 2)
         }
     }
 
@@ -246,6 +257,20 @@ struct SOSRelaxView: View {
 
     private var waitingSection: some View {
         VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Waiting for help")
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(palette.label)
+                    Text("Stay calm and stay where you are. These steps help.")
+                        .font(.subheadline)
+                        .foregroundColor(palette.label.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                CatMascot(pose: .stoic, height: 104)
+            }
+            .accessibilityElement(children: .combine)
             ForEach(Array(CalmContent.waitingSteps.enumerated()), id: \.offset) { _, step in
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: step.icon)

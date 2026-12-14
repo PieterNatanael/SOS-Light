@@ -33,6 +33,9 @@ struct SOSRelaxSubscriptionView: View {
                             .accessibilityLabel("Close")
                     }
 
+                    CatMascot(pose: .stoic, height: 150)
+                        .frame(maxWidth: .infinity)
+
                     promise
 
                     if store.isSupporter {
