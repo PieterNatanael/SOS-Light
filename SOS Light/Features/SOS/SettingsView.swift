@@ -51,6 +51,7 @@ struct SettingsView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 26) {
+                            supporterCard
                             lookSection.id(SettingsSection.look)
                             sosSection.id(SettingsSection.sos)
                             safetySection.id(SettingsSection.safety)
@@ -253,27 +254,50 @@ struct SettingsView: View {
 
     // MARK: Support
 
-    private var supportSection: some View {
-        section("Support") {
-            if store.isSupporter {
-                HStack(spacing: 12) {
+    // MARK: Supporter (top of the page)
+
+    /// Becoming a Supporter, first thing on the page. A Supporter sees a
+    /// thank-you instead, with the tip jar still one tap away.
+    private var supporterCard: some View {
+        Button(action: { showSupport = true }) {
+            HStack(spacing: 14) {
+                if theme.isModern {
+                    CatMascot(pose: .stoic, height: 64)
+                } else {
                     Image(systemName: "heart.circle.fill")
-                        .font(.system(size: 28))
+                        .font(.system(size: 34))
                         .foregroundColor(theme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("SOS Light Supporter").font(.headline).foregroundColor(theme.textPrimary)
-                        Text("Thank you for keeping it free for everyone.")
-                            .font(.caption)
-                            .foregroundColor(theme.textSecondary)
-                    }
                 }
-                .themedCard(theme, padding: 14)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(store.isSupporter ? "SOS Light Supporter" : "Become a Supporter")
+                        .font(.headline)
+                        .foregroundColor(theme.textPrimary)
+                    Text(store.isSupporter
+                         ? "Thank you for keeping it free for everyone. Tap to leave another tip."
+                         : "Unlock icon colours, more breathing and unlimited jokes. Every safety feature stays free.")
+                        .font(.caption)
+                        .foregroundColor(theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: store.isSupporter ? "heart.fill" : "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(theme.accent)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .themedCard(theme, padding: 14)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.cardRadius)
+                    .stroke(theme.accent.opacity(store.isSupporter ? 0.35 : 0.8), lineWidth: 1.5)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(store.isSupporter ? "SOS Light Supporter. Leave another tip" : "Become a Supporter")
+    }
+
+    private var supportSection: some View {
+        section("More") {
             group {
-                Button(action: { showSupport = true }) {
-                    rowContent("heart.fill", store.isSupporter ? "Leave another tip" : "Support SOS Light", detail: "Tip jar")
-                }
-                divider
                 Button(action: {
                     if let url = URL(string: "https://apps.apple.com/app/6504213303?action=write-review") {
                         UIApplication.shared.open(url)
