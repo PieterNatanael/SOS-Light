@@ -74,89 +74,68 @@ struct BreathingView: View {
     @State private var idleTimerWasDisabled = false
 
     var body: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                if theme.isModern {
-                    // A raised cap that swells and settles in its pocket.
-                    let palette = TactilePalette.idle(theme)
-                    Circle()
-                        .fill(palette.wellFill)
-                        .overlay(Circle().strokeBorder(
-                            LinearGradient(colors: [Color.black.opacity(0.5), .clear, Color.white.opacity(0.1)],
-                                           startPoint: .top, endPoint: .bottom),
-                            lineWidth: 2))
-                        .frame(width: 226, height: 226)
-                    ZStack {
-                        Circle().fill(palette.capSide).offset(y: 5)
-                        Circle()
-                            .fill(palette.cap)
-                            .overlay(Circle().strokeBorder(
-                                LinearGradient(colors: [Color.white.opacity(0.28), .clear, Color.black.opacity(0.2)],
-                                               startPoint: .top, endPoint: .bottom),
-                                lineWidth: 1.5))
-                            .overlay(Circle().strokeBorder(palette.accent, lineWidth: 3).padding(5)
-                                        .opacity(isRunning ? 1 : 0))
-                    }
-                    .frame(width: 206, height: 206)
-                    // Full size at rest; during a session it swells and
-                    // settles but never gets too small for the words inside.
-                    .scaleEffect(isRunning ? 0.35 + 0.65 * circleScale : 1)
-                } else {
-                    Circle()
-                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
-                        .frame(width: 220, height: 220)
-                    Circle()
-                        .fill(Color.white.opacity(isRunning ? 0.14 : 0.08))
-                        .frame(width: 220, height: 220)
-                        .scaleEffect(circleScale)
-                }
-                VStack(spacing: 6) {
+        let palette = TactilePalette.idle(theme)
+        VStack(spacing: 14) {
+            // The lamp: its amber glow swells as you breathe in.
+            BeaconBreathDial(palette: palette, diameter: 228, level: circleScale, running: isRunning) {
+                VStack(spacing: 4) {
                     Text(centerTitle)
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .beaconInk(palette)
                         .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                     if isRunning {
                         Text("\(secondsLeft)")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
-                            .foregroundColor(theme.textSecondary)
+                            .font(.system(size: 34, weight: .black, design: .monospaced))
+                            .beaconInk(palette)
                             .monospacedDigit()
                     }
                 }
             }
-            .frame(height: 230)
+            .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
 
             if !isRunning {
                 patternPicker
-                TactileSegmented(options: Self.sessionOptions.map { ($0, "\($0) min") },
-                                 selection: $sessionMinutes, theme: theme)
-                    .frame(maxWidth: 260)
-                    .accessibilityLabel("Length")
+                HStack(spacing: 6) {
+                    ForEach(Self.sessionOptions, id: \.self) { minutes in
+                        BeaconTrayKey(title: "\(minutes) min", palette: palette, height: 38,
+                                      latched: sessionMinutes == minutes) {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            sessionMinutes = minutes
+                        }
+                    }
+                }
+                .beaconTray(palette)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Length")
             } else {
-                Text("\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundColor(theme.textSecondary)
+                BeaconScreen(palette: palette) {
+                    BeaconScreenHeader(title: pattern.title,
+                                       trailing: "\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left",
+                                       rule: false, palette: palette)
+                }
             }
 
-            if isRunning {
-                Button(action: { stop(completed: false) }) { Text("Stop") }
-                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
-            } else {
-                Button(action: start) { Text("Start Breathing") }
-                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+            BeaconTrayKey(systemImage: isRunning ? "stop.fill" : "play.fill",
+                          title: isRunning ? "Stop" : "Start breathing",
+                          palette: palette, height: 52, latched: isRunning) {
+                if isRunning { stop(completed: false) } else { start() }
             }
+            .beaconTray(palette)
 
             if finished && !isRunning && GoodMoments.canMentionSupport {
                 Button(action: { showSupport = true }) {
                     Label("Feeling calmer? Leave a tip", systemImage: "heart")
                         .font(.subheadline.bold())
-                        .foregroundColor(theme.accent)
+                        .foregroundColor(palette.flat ? palette.glyph : palette.accent)
                 }
             }
 
-            Text("Follow the circle, or close your eyes and follow the gentle vibrations. Slow breathing helps your body calm down.")
+            Text("Follow the light, or close your eyes and follow the gentle vibrations. Slow breathing helps your body calm down.")
                 .font(.footnote)
-                .foregroundColor(theme.textSecondary)
+                .foregroundColor(palette.label.opacity(0.8))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -171,26 +150,18 @@ struct BreathingView: View {
     }
 
     private var patternPicker: some View {
-        HStack(spacing: 8) {
+        let palette = TactilePalette.idle(theme)
+        return HStack(spacing: 6) {
             ForEach(Pattern.allCases) { option in
                 let locked = option.requiresSupporter && !store.isSupporter
-                Button(action: {
+                BeaconTrayKey(systemImage: locked ? "lock.fill" : nil, title: option.rawValue,
+                              palette: palette, height: 42, latched: pattern == option) {
                     if locked { showSupport = true } else { pattern = option; finished = false }
-                }) {
-                    HStack(spacing: 4) {
-                        if locked { Image(systemName: "lock.fill").font(.caption2) }
-                        Text(option.rawValue)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
                 }
-                // The chosen pattern is the light key, the others dark.
-                .buttonStyle(TactileChipStyle(theme: theme, main: pattern == option))
-                .accessibilityAddTraits(pattern == option ? .isSelected : [])
                 .accessibilityLabel("\(option.title)\(locked ? ", Supporter extra" : "")")
             }
         }
+        .beaconTray(palette)
         .sheet(isPresented: $showSupport) { SOSRelaxSubscriptionView(isPresented: $showSupport) }
     }
 

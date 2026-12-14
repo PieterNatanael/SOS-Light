@@ -7,8 +7,10 @@
 //SOS Light is designed to maximize the chances of getting help in emergency situations, both indoors and outdoors, for users of all ages. With a simple tap, the app activates your screen and camera flash to blink a Morse code: SOS
 //link Apple store :https://apps.apple.com/app/s0s-light/id6504213303
 //
-//  The SOS tab is drawn like a small device: icon-only controls in recessed
-//  pockets and one big SOS button (see TactileControls.swift). The "?" button
+//  The SOS tab is drawn as a rescue beacon inside the screen: a body with a
+//  rubber bumper, the SOS button as its lamp, an amber display and trays of
+//  keys (see "Beacon" in TactileControls.swift). While SOS broadcasts the
+//  beacon fades away and the screen is only black and white. The "?" button
 //  puts a short label under every control; labels show on first launch and
 //  stay hidden once the person turns them off.
 
@@ -54,33 +56,30 @@ struct ContentView: View {
         GeometryReader { geometry in
             // Short screens (iPhone SE, ~600pt usable) get tighter spacing and
             // a smaller SOS button; narrow ones (320pt) smaller caps.
-            let size = Sizes(compact: geometry.size.height < 640, narrow: geometry.size.width < 350)
-            VStack(spacing: size.compact ? 8 : 18) {
+            let size = Sizes(compact: geometry.size.height < 600, narrow: geometry.size.width < 330,
+                             width: min(geometry.size.width, 440))
+            // The beacon, centred in whatever room the screen has. Never in a
+            // ScrollView: the SOS button must be on screen at once.
+            VStack(spacing: size.gap) {
                 header(size)
-                    // The GeometryReader already sits inside the safe area, so
-                    // this is only the gap below the status bar.
-                    .padding(.top, size.compact ? 4 : 16)
-
-                // With the spacer at the bottom, this centres the controls in
-                // whatever room a tall screen has left.
-                Spacer(minLength: 0)
-
+                lampRow(size)
+                BeaconGroove()
+                    .padding(.horizontal, 2)
+                    .opacity(viewModel.isSOSActive ? 0 : 1)
                 displayScreen(size)
-                controlsRow(size)
-                sosButton(size)
-                keysRow(size)
-
-                Spacer(minLength: 8)
+                modeTray(size)
+                keysTray(size)
             }
-            .frame(maxWidth: 440)
-            .padding(.horizontal, size.narrow ? 14 : 20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(.horizontal, size.bodyPadding)
+            .padding(.vertical, size.compact ? 12 : 18)
+            .animation(.easeInOut(duration: 0.3), value: viewModel.isSOSActive)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .opacity(controlsHidden ? 0 : 1)
             .allowsHitTesting(!controlsHidden)
             .accessibilityHidden(controlsHidden)
             // Any tap on the controls restarts the countdown.
             .simultaneousGesture(TapGesture().onEnded { scheduleHideControls() })
-            .background(palette.body.edgesIgnoringSafeArea(.all))
+            .background(backdrop.edgesIgnoringSafeArea(.all))
             .overlay(revealCatcher)
             .onAppear {
                 pulse = true
@@ -196,32 +195,44 @@ struct ContentView: View {
     private struct Sizes {
         let compact: Bool
         let narrow: Bool
-        var cap: CGFloat { narrow ? 42 : (compact ? 46 : 52) }
-        var capSpacing: CGFloat { narrow ? 6 : (compact ? 8 : 12) }
-        var label: CGFloat { cap + (narrow ? 8 : 12) }
-        var switchWidth: CGFloat { narrow ? 62 : 72 }
-        var switchHeight: CGFloat { narrow ? 38 : 42 }
-        var dial: CGFloat { compact ? 136 : 168 }
-        var key: CGFloat { compact ? 48 : 54 }
-        var outerRing: CGFloat { dial + (compact ? 52 : 70) }
-        var innerRing: CGFloat { dial + (compact ? 30 : 40) }
+        /// The screen's width, at most the beacon's 440.
+        let width: CGFloat
+        /// Screen edge to beacon, and beacon edge to its controls.
+        /// The device's body is drawn around the tabs, so `width` already
+        /// stops at its edge.
+        var margin: CGFloat { 0 }
+        var bodyPadding: CGFloat { narrow ? 11 : 15 }
+        var gap: CGFloat { compact ? 10 : 14 }
+        var cap: CGFloat { narrow ? 30 : (compact ? 32 : 34) }
+        var capSpacing: CGFloat { narrow ? 6 : 8 }
+        /// The torch switch: a key that slides up in a slot.
+        var switchWidth: CGFloat { narrow ? 60 : 70 }
+        var switchHeight: CGFloat { compact ? 92 : 116 }
+        var key: CGFloat { compact ? 40 : 46 }
+        var side: CGFloat { narrow ? 80 : 96 }
+        var displayHeight: CGFloat { compact ? 84 : 100 }
+        /// The lamp: what's left beside the torch column, within limits.
+        var lamp: CGFloat {
+            let room = width - 2 * (margin + bodyPadding) - side - 12
+            return max(130, min(room, compact ? 168 : 224))
+        }
+        /// The plain SOS button (Classic, broadcasting) inside the lamp's rings.
+        var dial: CGFloat { lamp * 0.72 }
+        var innerRing: CGFloat { lamp * 0.86 }
     }
 
     // MARK: Header
 
     private func header(_ size: Sizes) -> some View {
-        HStack(alignment: .top, spacing: size.capSpacing) {
-            Text(theme.label("SOS Light"))
-                .font(theme.titleFont(theme.isModern ? 28 : 30))
-                .tracking(theme.isModern ? 0 : 2)
-                .foregroundColor(palette.glyph)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(height: 44)
+        HStack(alignment: .center, spacing: size.capSpacing) {
+            // The name stamped into the beacon.
+            BeaconStamp(text: "SOS·Light", size: size.narrow ? 14 : 16, palette: palette)
+                .accessibilityLabel("SOS Light")
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
 
             control {
-                capButton("book.fill", size: 44) { showGuide = true }
+                capButton("book.fill", size: size.cap) { showGuide = true }
             }
             .accessibilityLabel("Survival guide")
             .accessibilityHint("Offline survival steps")
@@ -230,7 +241,7 @@ struct ContentView: View {
             }
 
             control {
-                capButton("questionmark", size: 44, isOn: explainPage != nil) {
+                capButton("questionmark", size: size.cap, isOn: explainPage != nil) {
                     explainPage = explainPage == nil ? 0 : nil
                 }
             }
@@ -249,7 +260,7 @@ struct ContentView: View {
             }
 
             control {
-                capButton("gearshape.fill", size: 44) { openSettings() }
+                capButton("gearshape.fill", size: size.cap) { openSettings() }
             }
             .accessibilityLabel("Settings")
             .sheet(isPresented: $showSettings) {
@@ -293,8 +304,11 @@ struct ContentView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, size.compact ? 8 : 11)
-        .frame(height: size.compact ? 88 : 108)
+        .frame(height: size.displayHeight)
         .background(glass.fill(displayGlass))
+        .overlay(glass.strokeBorder(LinearGradient(colors: [Color.black.opacity(0.6), Color.white.opacity(0.18)],
+                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                    .opacity(viewModel.isSOSActive ? 0 : 1))
         .overlay(glass.strokeBorder(viewModel.isSOSActive ? palette.wellStroke : Color.white.opacity(0.06), lineWidth: 1))
         .padding(viewModel.isSOSActive ? 0 : 5)
         .tactileWell(palette, radius: 16)
@@ -317,7 +331,8 @@ struct ContentView: View {
             }
         }
         .font(.system(size: 14, weight: message.urgent ? .bold : .semibold, design: .rounded))
-        .foregroundColor(message.dim ? displayInk.opacity(0.55) : displayInk)
+        .foregroundColor(message.dim ? displayInk.opacity(0.6) : displayInk)
+        .shadow(color: litDisplay ? BeaconColors.amber.opacity(0.45) : .clear, radius: 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .bottomTrailing) {
             if let footer = message.footer {
@@ -428,83 +443,65 @@ struct ContentView: View {
         }
     }
 
-    /// Text on the screen: the look's accent, like a lit display. While
-    /// broadcasting, the flat signal colour.
+    /// Text on the screen: amber, like the beacon's lit LCD (white in
+    /// Classic). While broadcasting, the flat signal colour.
     private var displayInk: Color {
-        viewModel.isSOSActive ? palette.glyph : (theme.isModern ? theme.accent : .white)
+        viewModel.isSOSActive ? palette.glyph : (theme.isModern ? BeaconColors.amber : .white)
     }
 
-    private var displayGlass: Color {
-        viewModel.isSOSActive ? .clear : Color(white: 0.03)
+    /// The amber display glows a little, as a lit LCD does.
+    private var litDisplay: Bool { theme.isModern && !viewModel.isSOSActive }
+
+    private var displayGlass: LinearGradient {
+        let colors: [Color] = viewModel.isSOSActive ? [.clear, .clear] : [Color(white: 0.11), Color(white: 0.03)]
+        return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
     }
 
-    // MARK: Modes + torch
+    /// Behind the beacon: a shade darker than the look, so the beacon stands
+    /// out. While broadcasting, the signal colour.
+    private var backdrop: Color {
+        // The device's body is drawn around all tabs (MainAppView); this tab
+        // only paints the flash.
+        viewModel.isSOSActive ? palette.body : .clear
+    }
 
-    private func controlsRow(_ size: Sizes) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            HStack(alignment: .top, spacing: size.capSpacing) {
-                control {
-                    capButton(viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
-                              size: size.cap, isOn: viewModel.isSoundOn) {
-                        viewModel.isSoundOn.toggle()
-                        showOnScreen(viewModel.isSoundOn
-                                     ? "Loud tone on. It plays with the light, even in silent mode."
-                                     : "Loud tone off. Light only.")
-                    }
-                }
-                .accessibilityLabel("Sound \(viewModel.isSoundOn ? "on" : "off")")
-                .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
+    // MARK: Lamp + torch
 
-                control {
-                    capButton(viewModel.isLowPowerMode ? "battery.25" : "battery.100",
-                              size: size.cap, isOn: viewModel.isLowPowerMode) {
-                        viewModel.isLowPowerMode.toggle()
-                        showOnScreen(viewModel.isLowPowerMode
-                                     ? "Low power on. Torch only, dim screen and longer pauses, so the battery lasts."
-                                     : "Low power off. Torch and screen flash together.")
-                    }
-                }
-                .accessibilityLabel("Low power \(viewModel.isLowPowerMode ? "on" : "off")")
-                .accessibilityHint("Torch only with a dim screen and longer pauses, so the signal lasts longer")
-
-                control {
-                    capButton(reminders.isOn ? "bell.fill" : "bell.slash",
-                              size: size.cap, isOn: reminders.isOn) {
-                        awaitingReminderNote = true
-                        reminders.setOn(!reminders.isOn)
-                    }
-                }
-                .accessibilityLabel("Remind \(reminders.isOn ? "on" : "off")")
-                .accessibilityHint("Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between")
+    /// The lamp (the SOS button) and, beside it, the torch switch over the
+    /// siren's speaker slots.
+    private func lampRow(_ size: Sizes) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            sosButton(size)
+            VStack(spacing: size.compact ? 6 : 10) {
+                BeaconStamp(text: "Torch", size: 11, palette: palette)
+                    .accessibilityHidden(true)
+                torchSwitch(size)
+                BeaconGrille(lit: viewModel.isSoundOn, palette: palette, width: size.side * 0.62)
+                    .padding(.top, 4)
+                    .opacity(viewModel.isSOSActive ? 0 : 1)
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .tactileWell(palette)
-
-            control {
-                TactileSwitch(isOn: viewModel.isTorchOn, symbol: "flashlight.on.fill", palette: palette,
-                              width: size.switchWidth, height: size.switchHeight) {
-                    viewModel.setTorch(on: !viewModel.isTorchOn)
-                    showOnScreen(viewModel.isTorchOn ? "Torch on. A steady light." : "Torch off.")
-                }
-                // Same height as a cap, so the rows line up.
-                .frame(height: size.cap + palette.depth)
-                .opacity(torchAvailable ? 1 : 0.4)
-                .disabled(!torchAvailable)
-            }
-            .padding(10)
-            .frame(maxHeight: .infinity)
-            .tactileWell(palette)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Torch")
-            .accessibilityValue(viewModel.isTorchOn ? "On" : "Off")
-            .accessibilityHint(torchAvailable ? "Turns the torch on as a steady light" : torchLabel)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction {
-                if torchAvailable { viewModel.setTorch(on: !viewModel.isTorchOn) }
-            }
+            .frame(width: size.side)
         }
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func torchSwitch(_ size: Sizes) -> some View {
+        control {
+            BeaconToggle(isOn: viewModel.isTorchOn, symbol: "flashlight.on.fill", palette: palette,
+                         width: size.switchWidth, height: size.switchHeight) {
+                viewModel.setTorch(on: !viewModel.isTorchOn)
+                showOnScreen(viewModel.isTorchOn ? "Torch on. A steady light." : "Torch off.")
+            }
+            .opacity(torchAvailable ? 1 : 0.4)
+            .disabled(!torchAvailable)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Torch")
+        .accessibilityValue(viewModel.isTorchOn ? "On" : "Off")
+        .accessibilityHint(torchAvailable ? "Turns the torch on as a steady light" : torchLabel)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction {
+            if torchAvailable { viewModel.setTorch(on: !viewModel.isTorchOn) }
+        }
     }
 
     private var torchAvailable: Bool { viewModel.hasTorch && !viewModel.isSOSActive }
@@ -517,12 +514,17 @@ struct ContentView: View {
 
     // MARK: SOS button
 
+    /// On standby, the beacon's lamp with its blinking light. Classic and the
+    /// broadcasting screen draw the plain round button inside rings, which
+    /// pulse while SOS runs.
     private func sosButton(_ size: Sizes) -> some View {
-        VStack(spacing: 6) {
-            ZStack {
+        let lampDrawn = !palette.flat && !isDimmedButton
+        let diameter = lampDrawn ? size.lamp : size.dial
+        return ZStack {
+            if !lampDrawn {
                 Circle()
                     .stroke(palette.glyph.opacity(0.18), lineWidth: 1)
-                    .frame(width: size.outerRing, height: size.outerRing)
+                    .frame(width: size.lamp, height: size.lamp)
 
                 Circle()
                     .stroke(palette.glyph.opacity(0.35), lineWidth: 2)
@@ -530,34 +532,82 @@ struct ContentView: View {
                     .scaleEffect(viewModel.isSOSActive && pulse ? 1.08 : 1.0)
                     .opacity(viewModel.isSOSActive ? 1 : 0.5)
                     .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
-
-                Button(action: {
-                    endSignalRound()
-                    roundJustEnded = false
-                    viewModel.toggleSOS()
-                }) {
-                    Text(theme.label(viewModel.isSOSActive ? "Stop" : "SOS"))
-                        .font(.system(size: viewModel.isSOSActive ? size.dial * 0.2 : size.dial * 0.26,
-                                      weight: .heavy, design: .rounded))
-                        .tracking(2)
-                }
-                .buttonStyle(palette.mainStyle(dimmed: isDimmedButton))
-                .frame(width: size.dial, height: size.dial)
-                .padding(.bottom, palette.depth)
-                .accessibilityLabel(viewModel.isSOSActive ? "Stop SOS" : "Start SOS")
-                .accessibilityHint("Flashes SOS in Morse code with the torch and screen")
             }
-            .frame(height: size.outerRing)
+
+            Button(action: {
+                endSignalRound()
+                roundJustEnded = false
+                viewModel.toggleSOS()
+            }) {
+                Text(theme.label(viewModel.isSOSActive ? "Stop" : "SOS"))
+                    .font(.system(size: viewModel.isSOSActive ? size.dial * 0.2 : diameter * (lampDrawn ? 0.19 : 0.26),
+                                  weight: .heavy, design: .rounded))
+                    .tracking(2)
+            }
+            .buttonStyle(BeaconLampStyle(palette: palette, dimmed: isDimmedButton, diameter: diameter))
+            .frame(width: diameter, height: diameter)
+            .padding(.bottom, lampDrawn ? 0 : palette.depth)
+            .accessibilityLabel(viewModel.isSOSActive ? "Stop SOS" : "Start SOS")
+            .accessibilityHint("Flashes SOS in Morse code with the torch and screen")
+        }
+        .frame(width: size.lamp, height: size.lamp)
+        .overlay(alignment: .topTrailing) {
+            if lampDrawn {
+                let inset = BeaconLayout.ledInset(diameter: size.lamp) - 4.5
+                BeaconLED(blinking: !viewModel.isLowPowerMode)
+                    .offset(x: -inset, y: inset)
+            }
         }
     }
 
-    // MARK: Location, call, trip
+    // MARK: Trays
 
-    private func keysRow(_ size: Sizes) -> some View {
-        let overdue = trips.isOverdue
-        return HStack(alignment: .top, spacing: 10) {
+    /// Sound, Low power and Remind: keys that stay down while they're on.
+    private func modeTray(_ size: Sizes) -> some View {
+        HStack(spacing: 6) {
             control {
-                keyButton("location.fill", height: size.key) { showSendLocation = true }
+                trayKey(viewModel.isSoundOn ? "speaker.wave.3.fill" : "speaker.slash.fill",
+                        height: size.key, latched: viewModel.isSoundOn) {
+                    viewModel.isSoundOn.toggle()
+                    showOnScreen(viewModel.isSoundOn
+                                 ? "Loud tone on. It plays with the light, even in silent mode."
+                                 : "Loud tone off. Light only.")
+                }
+            }
+            .accessibilityLabel("Sound \(viewModel.isSoundOn ? "on" : "off")")
+            .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
+
+            control {
+                trayKey(viewModel.isLowPowerMode ? "battery.25" : "battery.100",
+                        height: size.key, latched: viewModel.isLowPowerMode) {
+                    viewModel.isLowPowerMode.toggle()
+                    showOnScreen(viewModel.isLowPowerMode
+                                 ? "Low power on. Torch only, dim screen and longer pauses, so the battery lasts."
+                                 : "Low power off. Torch and screen flash together.")
+                }
+            }
+            .accessibilityLabel("Low power \(viewModel.isLowPowerMode ? "on" : "off")")
+            .accessibilityHint("Torch only with a dim screen and longer pauses, so the signal lasts longer")
+
+            control {
+                trayKey(reminders.isOn ? "bell.fill" : "bell.slash",
+                        height: size.key, latched: reminders.isOn) {
+                    awaitingReminderNote = true
+                    reminders.setOn(!reminders.isOn)
+                }
+            }
+            .accessibilityLabel("Remind \(reminders.isOn ? "on" : "off")")
+            .accessibilityHint("Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between")
+        }
+        .beaconTray(palette)
+    }
+
+    /// Send location, call the emergency number (in red), trip plan.
+    private func keysTray(_ size: Sizes) -> some View {
+        let overdue = trips.isOverdue
+        return HStack(spacing: 6) {
+            control {
+                trayKey("location.fill", height: size.key) { showSendLocation = true }
             }
             .accessibilityLabel("Send location")
             .accessibilityHint("Opens a text message with your location for your emergency contacts")
@@ -566,7 +616,9 @@ struct ContentView: View {
             }
 
             control {
-                keyButton("phone.fill", text: emergencyNumber, height: size.key) { showEmergencyCall = true }
+                trayKey("phone.fill", text: emergencyNumber, height: size.key, tint: Self.callRed) {
+                    showEmergencyCall = true
+                }
             }
             .accessibilityLabel("Call emergency services, \(emergencyNumber)")
             .accessibilityHint("Shows your local emergency numbers")
@@ -575,16 +627,19 @@ struct ContentView: View {
             }
 
             control {
-                keyButton(trips.plan == nil ? "figure.hiking" : (overdue ? "exclamationmark.triangle.fill" : "clock"),
-                          height: size.key, isOn: overdue) { showTripPlan = true }
-                    .frame(width: size.key)
+                trayKey(trips.plan == nil ? "figure.hiking" : (overdue ? "exclamationmark.triangle.fill" : "clock"),
+                        height: size.key, latched: overdue && palette.flat,
+                        tint: overdue ? Self.callRed : nil) { showTripPlan = true }
             }
             .accessibilityLabel(overdue ? "Trip overdue, check in" : "Trip plan")
             .sheet(isPresented: $showTripPlan) {
                 TripPlanView(isPresented: $showTripPlan)
             }
         }
+        .beaconTray(palette)
     }
+
+    private static let callRed = Color(red: 0.78, green: 0.16, blue: 0.13)
 
     // MARK: Building blocks
 
@@ -604,22 +659,22 @@ struct ContentView: View {
         .padding(.bottom, palette.depth)
     }
 
-    private func keyButton(_ systemImage: String, text: String? = nil, height: CGFloat, isOn: Bool = false,
-                           action: @escaping () -> Void) -> some View {
+    private func trayKey(_ systemImage: String, text: String? = nil, height: CGFloat,
+                         latched: Bool = false, tint: Color? = nil,
+                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Image(systemName: systemImage)
                 if let text {
                     Text(text).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
-            .font(.system(size: 20, weight: .bold, design: .rounded))
-            .padding(.horizontal, 8)
+            .font(.system(size: 18, weight: .bold, design: .rounded))
+            .padding(.horizontal, 6)
         }
-        .buttonStyle(palette.keyStyle(isOn: isOn))
-        .frame(height: height)
+        .buttonStyle(BeaconKeyStyle(palette: palette, latched: latched, tint: tint))
+        .frame(height: height + (palette.flat ? 0 : BeaconKeyStyle.depth))
         .frame(maxWidth: .infinity)
-        .padding(.bottom, palette.depth)
     }
 
     // If iOS refused to present (e.g. tapped while another sheet was still
@@ -755,16 +810,26 @@ struct ContentView_Previews: PreviewProvider {
 }
 
 private extension View {
-    /// Hides the tab bar and the home indicator on iOS 16 and later, so the
-    /// flashing fills the whole screen. On iOS 15 the tab bar stays.
-    @ViewBuilder
+    /// Hides the device's tab keys, and the home indicator on iOS 16 and
+    /// later, so the flashing fills the whole screen.
     func hidesTabBarAndOverlays(_ hidden: Bool) -> some View {
-        if #available(iOS 16.0, *) {
-            self
-                .toolbar(hidden ? .hidden : .visible, for: .tabBar)
-                .persistentSystemOverlays(hidden ? .hidden : .automatic)
-        } else {
-            self
+        modifier(HidesTabKeys(hidden: hidden))
+    }
+}
+
+private struct HidesTabKeys: ViewModifier {
+    var hidden: Bool
+
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 16.0, *) {
+                content.persistentSystemOverlays(hidden ? .hidden : .automatic)
+            } else {
+                content
+            }
         }
+        .onAppear { TabDeck.shared.hidden = hidden }
+        .onChange(of: hidden) { TabDeck.shared.hidden = $0 }
+        .onDisappear { TabDeck.shared.hidden = false }
     }
 }

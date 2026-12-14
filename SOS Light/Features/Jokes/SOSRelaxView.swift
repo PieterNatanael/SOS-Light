@@ -38,49 +38,30 @@ struct SOSRelaxView: View {
     private let lastUsedDateKey = "lastUsedDate"
 
     var body: some View {
-        ZStack {
-            theme.backgroundView
+        ScrollView {
+            // The same rugged device as the SOS tab: a body in the look's
+            // colour, keys in dark trays, words on an amber display.
+            VStack(spacing: 14) {
+                header
+                batteryNote
+                modeTray
+                BeaconGroove()
+                    .padding(.horizontal, 2)
 
-            ScrollView {
-                VStack(spacing: 16) {
-                    VStack(spacing: 4) {
-                        Text(theme.label("SOS Relax"))
-                            .font(theme.titleFont(34))
-                            .tracking(theme.titleTracking)
-                            .foregroundColor(.white)
-                        Text("Calm while you wait · works offline")
-                            .font(.footnote)
-                            .foregroundColor(theme.textSecondary)
-                    }
-
-                    if let percent = battery.percentText, battery.shouldSuggestLowPower {
-                        Label("Battery \(percent). Lock your screen when you can, to save power for signalling.", systemImage: "battery.25")
-                            .font(.footnote.bold())
-                            .foregroundColor(.black)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white)
-                            .cornerRadius(10)
-                    }
-
-                    TactileSegmented(options: Section.allCases.map { ($0, $0.rawValue) },
-                                     selection: $section, theme: theme)
-                        .accessibilityLabel("Section")
-
-                    switch section {
-                    case .breathe:
-                        BreathingView()
-                    case .laugh:
-                        laughSection
-                    case .wait:
-                        waitingSection
-                    }
-
-                    footer
+                switch section {
+                case .breathe:
+                    BreathingView()
+                case .laugh:
+                    laughSection
+                case .wait:
+                    waitingSection
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical)
+
+                footer
             }
+            .padding(.horizontal, 15)
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showingSheet) {
             SOSRelaxSubscriptionView(isPresented: $showingSheet)
@@ -108,61 +89,134 @@ struct SOSRelaxView: View {
         }
     }
 
+    private var palette: TactilePalette { .idle(theme) }
+
+    /// Behind the device: a shade darker than the look, as on the SOS tab.
+    private var backdrop: Color {
+        theme.isModern ? theme.background.darker(0.4) : .black
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            BeaconStamp(text: "SOS·Relax", size: 17, palette: palette)
+                .accessibilityLabel("SOS Relax")
+                .accessibilityAddTraits(.isHeader)
+            Text("Calm while you wait · works offline")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(palette.label.opacity(0.75))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 2)
+    }
+
+    @ViewBuilder
+    private var batteryNote: some View {
+        if let percent = battery.percentText, battery.shouldSuggestLowPower {
+            BeaconScreen(palette: palette) {
+                Label("Battery \(percent). Lock your screen when you can, to save power for signalling.",
+                      systemImage: "battery.25")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .beaconInk(palette)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: Modes
+
+    private var modeTray: some View {
+        HStack(spacing: 6) {
+            modeKey(.breathe, icon: "wind", title: "Breathe")
+            modeKey(.laugh, icon: "face.smiling", title: "Laugh")
+            modeKey(.wait, icon: "hourglass", title: "Wait")
+        }
+        .beaconTray(palette)
+    }
+
+    private func modeKey(_ option: Section, icon: String, title: String) -> some View {
+        BeaconTrayKey(systemImage: icon, title: title, palette: palette, height: 54,
+                      latched: section == option, stacked: true) {
+            guard section != option else { return }
+            UISelectionFeedbackGenerator().selectionChanged()
+            withAnimation(.easeInOut(duration: 0.2)) { section = option }
+        }
+        .accessibilityLabel(option.rawValue)
+    }
+
     // MARK: Laugh
 
     private var laughSection: some View {
-        VStack(spacing: 14) {
-            TactileSegmented(options: LaughKind.allCases.map { ($0, $0.rawValue) },
-                             selection: $laughKind, theme: theme)
-                .frame(maxWidth: 260)
-                .accessibilityLabel("Kind")
-            .onChange(of: laughKind) { _ in
-                current = nil
-                showAnswer = false
+        VStack(spacing: 12) {
+            HStack(spacing: 6) {
+                kindKey(.jokes, icon: "theatermasks.fill")
+                kindKey(.riddles, icon: "questionmark.bubble.fill")
             }
+            .beaconTray(palette)
 
-            VStack(spacing: 12) {
-                if let current {
-                    Text(current.setup)
-                        .font(.title3.weight(.semibold))
-                        .foregroundColor(.white)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if showAnswer {
-                        Text(current.punchline)
-                            .font(.body.bold())
-                            .foregroundColor(theme.textSecondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Button(laughKind == .riddles ? "Show Answer" : "Show Punchline") {
-                            showAnswer = true
+            BeaconScreen(palette: palette, minHeight: 176) {
+                VStack(alignment: .leading, spacing: 10) {
+                    BeaconScreenHeader(title: laughKind == .riddles ? "Riddle" : "Joke",
+                                       trailing: remainingFreeToday.map { "\($0) free today" },
+                                       lit: current != nil, palette: palette)
+                    Group {
+                        if let current {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(current.setup)
+                                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                                    .beaconInk(palette)
+                                if showAnswer {
+                                    Text("› " + current.punchline)
+                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                        .beaconInk(palette)
+                                        .transition(.opacity)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .id(current.setup)
+                            .transition(.opacity)
+                        } else {
+                            Text(laughKind == .riddles
+                                 ? "Press the key below for a riddle to think about."
+                                 : "Press the key below for a light-hearted joke.")
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .beaconInk(palette, dim: true)
                         }
-                        .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     }
-                } else {
-                    Text(laughKind == .riddles
-                         ? "Tap below for a riddle to think about."
-                         : "Tap below for a light-hearted joke.")
-                        .foregroundColor(theme.textSecondary)
-                        .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .animation(.easeInOut(duration: 0.25), value: showAnswer)
+                .animation(.easeInOut(duration: 0.25), value: current?.setup)
+            }
+            .accessibilityElement(children: .combine)
+
+            HStack(spacing: 6) {
+                BeaconTrayKey(systemImage: "eye.fill",
+                              title: laughKind == .riddles ? "Answer" : "Punchline",
+                              palette: palette, enabled: current != nil && !showAnswer) {
+                    showAnswer = true
+                }
+                BeaconTrayKey(systemImage: "sparkles",
+                              title: laughKind == .riddles ? "New riddle" : "New joke",
+                              palette: palette) {
+                    nextItem()
                 }
             }
-            .padding()
-            .frame(maxWidth: .infinity, minHeight: 140)
-            .tactileWell(.idle(theme), radius: theme.cardRadius)
+            .beaconTray(palette)
+        }
+    }
 
-            Button(laughKind == .riddles ? "Give Me a Riddle" : "Tell Me a Joke") {
-                nextItem()
-            }
-            .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
-
-            if let remaining = remainingFreeToday {
-                Text("\(remaining) free left today")
-                    .font(.caption)
-                    .foregroundColor(.white.opacity(0.55))
-            }
+    private func kindKey(_ kind: LaughKind, icon: String) -> some View {
+        BeaconTrayKey(systemImage: icon, title: kind.rawValue, palette: palette, height: 42,
+                      latched: laughKind == kind) {
+            guard laughKind != kind else { return }
+            UISelectionFeedbackGenerator().selectionChanged()
+            laughKind = kind
+            current = nil
+            showAnswer = false
         }
     }
 
@@ -173,47 +227,56 @@ struct SOSRelaxView: View {
             ForEach(Array(CalmContent.waitingSteps.enumerated()), id: \.offset) { _, step in
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: step.icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .frame(width: 28)
-                        .foregroundColor(.white)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(palette.flat ? palette.glyph : palette.accent)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(palette.flat ? Color.clear : BeaconColors.tray))
+                        .overlay(Circle().strokeBorder(palette.flat ? palette.outline
+                                                                    : Color.white.opacity(0.1), lineWidth: 1))
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(step.title)
-                            .font(.headline)
-                            .foregroundColor(.white)
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundColor(palette.label)
                         Text(step.detail)
                             .font(.subheadline)
-                            .foregroundColor(theme.textSecondary)
+                            .foregroundColor(palette.label.opacity(0.8))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .accessibilityElement(children: .combine)
             }
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text(theme.label("Feeling panicky? Try 5-4-3-2-1"))
-                    .font(.caption.bold())
-                    .tracking(1)
-                    .foregroundColor(theme.textSecondary)
-                Text(CalmContent.groundingSteps[groundingStep])
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
+            BeaconScreen(palette: palette) {
+                VStack(alignment: .leading, spacing: 10) {
+                    BeaconScreenHeader(title: "Feeling panicky? 5-4-3-2-1",
+                                       trailing: "\(groundingStep + 1)/\(CalmContent.groundingSteps.count)",
+                                       palette: palette)
+                    Text(CalmContent.groundingSteps[groundingStep])
+                        .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        .beaconInk(palette)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .id(groundingStep)
+                        .transition(.opacity)
+                }
+                .animation(.easeInOut(duration: 0.25), value: groundingStep)
+            }
+            .accessibilityElement(children: .combine)
+
+            HStack(spacing: 6) {
+                BeaconTrayKey(systemImage: groundingStep < CalmContent.groundingSteps.count - 1
+                                  ? "arrow.right" : "arrow.counterclockwise",
+                              title: groundingStep < CalmContent.groundingSteps.count - 1 ? "Next" : "Start again",
+                              palette: palette) {
                     groundingStep = (groundingStep + 1) % CalmContent.groundingSteps.count
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                } label: {
-                    Text(groundingStep < CalmContent.groundingSteps.count - 1 ? "Next" : "Start Again")
-                        .font(.subheadline.bold())
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
                 }
-                .buttonStyle(TactileChipStyle(theme: theme, main: true))
+                BeaconTrayKey(systemImage: "book.fill", title: "Guide", palette: palette) {
+                    showGuide = true
+                }
+                .accessibilityLabel("Open Survival Guide")
             }
-            .themedCard(theme)
-
-            Button(action: { showGuide = true }) {
-                Label("Open Survival Guide", systemImage: "book")
-            }
-            .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
+            .beaconTray(palette)
             .sheet(isPresented: $showGuide) {
                 SurvivalGuideView(isPresented: $showGuide)
             }
@@ -226,20 +289,19 @@ struct SOSRelaxView: View {
     private var footer: some View {
         if subscriptionManager.isSupporter {
             Text("You are recognized as an SOS Light Supporter. Thank you.")
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(palette.label.opacity(0.85))
                 .font(.footnote)
                 .multilineTextAlignment(.center)
         }
 
         // No sales pitch for someone who may be waiting for rescue.
         if !isEmergency {
-            Button(action: {
+            BeaconTrayKey(systemImage: "heart.fill", title: "Love SOS Light?", palette: palette, height: 40) {
                 showingSheet = true
-            }) {
-                Text("Love SOS Light?")
             }
-            .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
-            .padding(.bottom, 10)
+            .frame(maxWidth: 220)
+            .beaconTray(palette)
+            .padding(.top, 4)
         }
     }
 

@@ -21,46 +21,68 @@ struct MainAppView: View {
         TabBarStyle.apply(CurrentTheme().wrappedValue)
     }
     
-    var body: some View {
-        TabView(selection: $selectedTab) {
-            ContentView()
-                .tabItem {
-                    Image(systemName: "light.max")
-                    Text("SOS")
-                }
-                .tag(0)
-            
-            CompassView()
-                .tabItem {
-                    Image(systemName: "location.north.circle.fill")
-                    Text("Compass")
-                }
-                .tag(1)
-            
-            DiaryView(dataStore: diaryStore)
-                .tabItem {
-                    Image(systemName: "square.and.pencil")
-                    Text("Log")
-                }
-                .tag(2)
-            
-            
-            DirectionView()
-                .tabItem {
-                    Image(systemName: "figure.walk")
-                    Text("Location")
-                }
-                .tag(3)
-            
-            SOSRelaxView()
-                .tabItem {
-                    Image(systemName: "face.smiling")
-                    Text("Relax")
-                }
-                .tag(4)
+    @ObservedObject private var deck = TabDeck.shared
 
-            
+    var body: some View {
+        let palette: TactilePalette = deck.broadcasting ? .broadcasting(onWhite: false) : .idle(theme)
+        let shell = !deck.broadcasting
+        // One device for the whole app: each tab is drawn on its face, and
+        // the tab keys sit along its bottom edge. Apple's tab bar is hidden;
+        // TabView stays underneath so each tab keeps its state and its own
+        // appear/disappear (the compass stops when you leave it).
+        VStack(spacing: 0) {
+            TabView(selection: $selectedTab) {
+                ContentView()
+                    .hidesSystemTabBar()
+                    .tag(0)
+                CompassView()
+                    .hidesSystemTabBar()
+                    .tag(1)
+                DiaryView(dataStore: diaryStore)
+                    .hidesSystemTabBar()
+                    .tag(2)
+                DirectionView()
+                    .hidesSystemTabBar()
+                    .tag(3)
+                SOSRelaxView()
+                    .hidesSystemTabBar()
+                    .tag(4)
+            }
+            // Scrolling pages stay on the device's face.
+            // Round only the top corners: the face runs on into the keys.
+            // No mask while SOS flashes, so the light reaches the screen's
+            // edges, under the status bar too.
+            .modifier(FaceMask(on: shell))
+            .padding(.horizontal, shell ? 8.5 : 0)
+            .padding(.top, shell ? 8.5 : 0)
+
+            // Hidden while SOS flashes with its controls tucked away, so the
+            // light fills the screen.
+            if !deck.hidden {
+                VStack(spacing: 10) {
+                    if shell {
+                        BeaconGroove()
+                    }
+                    DeviceTabBar(selection: $selectedTab, palette: palette)
+                }
+                .padding(.horizontal, shell ? 20 : 12)
+                .padding(.top, shell ? 2 : 8)
+                .padding(.bottom, shell ? 20 : 8)
+                .transition(.opacity)
+            }
         }
+        .background(BeaconBody(theme: theme).opacity(shell ? 1 : 0))
+        .overlay(BeaconBody(theme: theme, screwsOnly: true).opacity(shell ? 1 : 0))
+        .frame(maxWidth: shell ? 440 : .infinity)
+        .padding(.horizontal, shell ? 10 : 0)
+        .padding(.vertical, shell ? 6 : 0)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(barBackdrop.edgesIgnoringSafeArea(.all))
+        // The keyboard slides over the keys instead of pushing them up into
+        // the page; the Log tab keeps its note and Save at the top.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .animation(.easeInOut(duration: 0.3), value: deck.hidden)
+        .animation(.easeInOut(duration: 0.3), value: deck.broadcasting)
         // The whole app is designed dark; never let Light Mode turn system
         // text (e.g. the compass letters) black on a black background.
         .preferredColorScheme(.dark)
@@ -68,8 +90,107 @@ struct MainAppView: View {
         .onChange(of: actionRouter.pendingAction) { action in
             if action != nil { selectedTab = 0 }
         }
-        // The bar under the tabs takes the look's background colour.
         .onChange(of: theme.look) { _ in TabBarStyle.apply(theme) }
+    }
+
+    /// Behind the device: a shade darker than the look. Black while SOS
+    /// flashes (the SOS tab paints the flash itself).
+    private var barBackdrop: Color {
+        if deck.broadcasting || !theme.isModern { return .black }
+        return theme.background.darker(0.4)
+    }
+}
+
+// MARK: - Device tab keys
+
+/// What the tab keys need to know from the SOS screen.
+final class TabDeck: ObservableObject {
+    static let shared = TabDeck()
+    /// SOS is flashing: the keys turn plain black and white.
+    @Published var broadcasting = false
+    /// SOS has tucked its controls away: the keys go too.
+    @Published var hidden = false
+}
+
+/// The five tabs as a row of text keys along the device's bottom edge:
+/// the current tab stays pressed in, its name lit, like the Sound key.
+struct DeviceTabBar: View {
+    @Binding var selection: Int
+    var palette: TactilePalette
+
+    private static let titles = ["SOS", "Compass", "Log", "Location", "Relax"]
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(Self.titles.indices, id: \.self) { index in
+                let chosen = selection == index
+                Button {
+                    guard !chosen else { return }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    selection = index
+                } label: {
+                    Text(Self.titles[index])
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 3)
+                }
+                .buttonStyle(BeaconKeyStyle(palette: palette, latched: chosen))
+                .frame(height: 36 + (palette.flat ? 0 : BeaconKeyStyle.depth))
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+                .accessibilityHint(chosen ? "" : "Opens the \(Self.titles[index]) tab")
+            }
+        }
+        .beaconTray(palette)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Tabs")
+    }
+}
+
+extension View {
+    /// Hides Apple's tab bar for this tab (the device's own keys replace
+    /// it) and paints the device's face behind the page, since TabView
+    /// draws its pages on black.
+    @ViewBuilder
+    func hidesSystemTabBar() -> some View {
+        if #available(iOS 16.0, *) {
+            self.toolbar(.hidden, for: .tabBar)
+                .background(DeviceFace().edgesIgnoringSafeArea(.all))
+        } else {
+            self.background(DeviceFace().edgesIgnoringSafeArea(.all))
+        }
+    }
+}
+
+/// Keeps the same view tree on and off (an `if` here would rebuild every
+/// tab and drop the SOS screen's state); off, the mask simply reaches well
+/// past the screen's edges.
+private struct FaceMask: ViewModifier {
+    var on: Bool
+
+    func body(content: Content) -> some View {
+        content.mask(
+            RoundedRectangle(cornerRadius: on ? 25.5 : 0, style: .continuous)
+                .padding(.bottom, -40)
+                .padding(on ? 0 : -400)
+        )
+    }
+}
+
+/// The face of the device in the look's colour, lit from above, matching
+/// the body drawn around it. Classic is black.
+private struct DeviceFace: View {
+    @CurrentTheme private var theme
+
+    var body: some View {
+        if theme.isModern {
+            theme.background
+                .overlay(LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.02), Color.black.opacity(0.13)],
+                                        startPoint: .top, endPoint: .bottom))
+        } else {
+            Color.black
+        }
     }
 }
 
@@ -90,6 +211,7 @@ enum TabBarStyle {
     static func setBroadcasting(_ on: Bool) {
         guard on != broadcasting else { return }
         broadcasting = on
+        TabDeck.shared.broadcasting = on
         update()
     }
 
@@ -120,6 +242,9 @@ enum TabBarStyle {
         proxy.isTranslucent = floating
 
         for bar in liveTabBars() {
+            // The device's own keys replace the bar (iOS 15 has no SwiftUI
+            // way to hide it).
+            bar.isHidden = true
             bar.standardAppearance = appearance
             bar.scrollEdgeAppearance = appearance
             bar.isTranslucent = floating

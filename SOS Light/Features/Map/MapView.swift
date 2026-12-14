@@ -53,207 +53,27 @@ struct MapView: View {
         mapManager.isOffline && showTrailOnly
     }
 
-    // With larger text the header buttons become round icon buttons, so the
-    // title, badge and buttons still fit on one line on small iPhones.
-    @Environment(\.sizeCategory) private var sizeCategory
+    private var palette: TactilePalette { .idle(theme) }
 
-    // Also used on narrow screens (iPhone SE, mini) when offline adds the
-    // badge and the Trail Only button to the same row.
-    private var useIconOnlyHeaderButtons: Bool {
-        sizeCategory >= .extraLarge
-            || (mapManager.isOffline && UIScreen.main.bounds.width < 400)
-    }
-
-    /// Raised keys, like the SOS tab. `main`: the look's SOS-button colour.
-    private func headerButton(_ title: String, icon: String, main: Bool = false,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            if useIconOnlyHeaderButtons {
-                Image(systemName: icon)
-                    .font(.subheadline.bold())
-                    .frame(width: 20, height: 20)
-                    .padding(12)
-            } else {
-                Label(title, systemImage: icon)
-                    .font(.caption.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-            }
-        }
-        .buttonStyle(TactileChipStyle(theme: theme, main: main, radius: useIconOnlyHeaderButtons ? 22 : 14))
-        .accessibilityLabel(title)
-    }
-
-    /// Round raised key for the icon buttons by the trail controls.
-    private func roundKey(_ icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.subheadline.bold())
-                .frame(width: 20, height: 20)
-                .padding(12)
-        }
-        .buttonStyle(TactileChipStyle(theme: theme, radius: 22))
+    /// Behind the device: a shade darker than the look, as on the SOS tab.
+    private var backdrop: Color {
+        theme.isModern ? theme.background.darker(0.4) : .black
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            if isShowingTrailCanvas {
-                OfflineTrailCanvas(
-                    trailCoordinates: mapManager.trailCoordinates,
-                    currentCoordinate: mapManager.lastLocation?.coordinate
-                )
-                .mapBleed()
-            } else {
-                TrailMapView(
-                    region: region,
-                    regionUpdateToken: regionUpdateToken,
-                    trailCoordinates: mapManager.trailCoordinates,
-                    onUserDrag: {
-                        isUserDragging = true
-                        showingUserLocation = false
-                    }
-                )
-                .onReceive(mapManager.$lastLocation) { location in
-                    guard let location = location, showingUserLocation else { return }
-                    region = MKCoordinateRegion(
-                        center: location.coordinate,
-                        span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-                    )
-                    regionUpdateToken += 1
-                }
-                .overlay(
-                    LinearGradient(
-                        colors: [Color.black.opacity(0.45), .clear],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 130),
-                    alignment: .top
-                )
-                .mapBleed()
+        GeometryReader { geometry in
+            let compact = geometry.size.height < 640
+            // A rugged GPS handheld, the same device as the SOS tab: the map
+            // is its screen, with an amber status display and keys below.
+            VStack(spacing: compact ? 10 : 12) {
+                header
+                mapWindow
+                statusScreen
+                controlsTray
             }
-
-            VStack {
-                HStack(alignment: .center, spacing: 8) {
-                    Text(theme.label("Map"))
-                        .font(theme.titleFont(24))
-                        .tracking(theme.titleTracking)
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .fixedSize()
-
-                    if mapManager.isOffline {
-                        Label("Offline", systemImage: "wifi.slash")
-                            .font(.caption2.bold())
-                            .lineLimit(1)
-                            .fixedSize()
-                            .foregroundColor(.black)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.white.opacity(0.9))
-                            .clipShape(Capsule())
-                            .accessibilityLabel("Offline, no internet")
-                    }
-
-                    Spacer(minLength: 4)
-
-                    if mapManager.isOffline {
-                        headerButton(
-                            showTrailOnly ? "Show Map" : "Trail Only",
-                            icon: showTrailOnly ? "map" : "point.topleft.down.curvedto.point.bottomright.up"
-                        ) {
-                            showTrailOnly.toggle()
-                        }
-                    }
-
-                    if !isShowingTrailCanvas {
-                        headerButton("My Location", icon: "location.fill", main: true) {
-                            if let location = mapManager.lastLocation {
-                                region = MKCoordinateRegion(
-                                    center: location.coordinate,
-                                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-                                )
-                                regionUpdateToken += 1
-                                showingUserLocation = true
-                                isUserDragging = false
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-
-                if mapManager.isOffline && !showTrailOnly {
-                    MapNoticeCard(
-                        text: "No internet. Showing map areas you viewed earlier — blank areas weren't loaded. Your trail and the return arrow still work.",
-                        onDismiss: nil
-                    )
-                } else if !mapManager.isOffline && !hasDismissedOfflineTip {
-                    MapNoticeCard(
-                        text: "Tip: before heading out, browse your route here while you have signal. Areas you view are more likely to stay visible if you lose internet.",
-                        onDismiss: { hasDismissedOfflineTip = true }
-                    )
-                }
-
-                if !mapManager.trailCoordinates.isEmpty {
-                    ReturnArrowBadge(
-                        rotation: mapManager.arrowRotationToStart,
-                        distanceText: mapManager.distanceToStartText
-                    )
-                    .padding(.top, 10)
-                }
-
-                Spacer()
-
-                if mapManager.isRecordingTrail {
-                    Text(mapManager.isBackgroundTrackingActive
-                         ? "Tracking continues in the background. Lock your screen to save battery on long trails."
-                         : "Leaving the app pauses tracking. Switching tabs is fine.")
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.75))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 8)
-                }
-
-                // Trail controls
-                HStack {
-                    Button(action: {
-                        // Starting a new trail wipes the previous one, so warn
-                        // first when there's an existing trail to lose.
-                        if !mapManager.isRecordingTrail, !mapManager.trailCoordinates.isEmpty {
-                            showingReplaceTrailConfirmation = true
-                        } else {
-                            mapManager.toggleTrailRecording()
-                        }
-                    }) {
-                        Label(
-                            mapManager.isRecordingTrail ? "Stop" : "Save My Location",
-                            systemImage: mapManager.isRecordingTrail ? "stop.fill" : "mappin.and.ellipse"
-                        )
-                        .font(.caption.bold())
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(TactileChipStyle(theme: theme, main: true,
-                                                  tint: mapManager.isRecordingTrail ? .red : nil))
-
-                    roundKey("gearshape.fill") { showingTrackingSettings = true }
-                        .accessibilityLabel("Tracking settings")
-
-                    if !mapManager.trailCoordinates.isEmpty {
-                        roundKey("trash") { showingClearTrailConfirmation = true }
-                            .accessibilityLabel("Delete trail")
-                    }
-
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
-                // Clear of the map's Apple Maps / Legal label.
-                .padding(.bottom, 34)
-            }
+            .padding(.horizontal, geometry.size.width < 330 ? 9 : 13)
+            .padding(.vertical, compact ? 14 : 18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .alert("Delete Trail?", isPresented: $showingClearTrailConfirmation) {
             Button("Delete", role: .destructive) {
@@ -284,18 +104,194 @@ struct MapView: View {
     }
 }
 
-// MARK: - Edge to edge
+// MARK: - Device parts
 
-private extension View {
-    /// The map runs under the status bar, and on iOS 26 under the floating
-    /// glass tab bar too, so no strip of background shows below it.
-    @ViewBuilder
-    func mapBleed() -> some View {
-        if #available(iOS 26.0, *) {
-            self.ignoresSafeArea(edges: [.top, .bottom])
-        } else {
-            self.ignoresSafeArea(edges: .top)
+private extension MapView {
+    var header: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                BeaconStamp(text: "SOS·Map", size: 15, palette: palette)
+                    .accessibilityLabel("Map")
+                    .accessibilityAddTraits(.isHeader)
+                // Network light: lit while online; maps you viewed before
+                // still show offline, so it's a status, not a warning.
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(mapManager.isOffline ? Color.clear
+                                                   : (palette.flat ? Color.white : Color(red: 0.45, green: 0.85, blue: 0.4)))
+                        .overlay(Circle().strokeBorder(palette.label.opacity(mapManager.isOffline ? 0.7 : 0), lineWidth: 1.5))
+                        .frame(width: 8, height: 8)
+                    BeaconStamp(text: mapManager.isOffline ? "Offline" : "Online", size: 10, palette: palette)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(mapManager.isOffline ? "Offline, no internet" : "Online")
+            }
+            Spacer(minLength: 4)
+            if mapManager.isOffline {
+                cap(showTrailOnly ? "map.fill" : "point.topleft.down.curvedto.point.bottomright.up",
+                    isOn: showTrailOnly) {
+                    showTrailOnly.toggle()
+                }
+                .accessibilityLabel(showTrailOnly ? "Show map" : "Trail only")
+            }
+            if !isShowingTrailCanvas {
+                cap("location.fill", isOn: showingUserLocation) {
+                    if let location = mapManager.lastLocation {
+                        region = MKCoordinateRegion(
+                            center: location.coordinate,
+                            span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                        )
+                        regionUpdateToken += 1
+                        showingUserLocation = true
+                        isUserDragging = false
+                    }
+                }
+                .accessibilityLabel("My location")
+            }
         }
+    }
+
+    /// A round cap on the body, as on the SOS tab.
+    func cap(_ icon: String, isOn: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .bold))
+        }
+        .buttonStyle(palette.capStyle(isOn: isOn))
+        .frame(width: 42, height: 42)
+        .padding(.bottom, palette.depth)
+    }
+
+    /// The map, set into the body like a screen.
+    var mapWindow: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return ZStack(alignment: .top) {
+            if isShowingTrailCanvas {
+                OfflineTrailCanvas(
+                    trailCoordinates: mapManager.trailCoordinates,
+                    currentCoordinate: mapManager.lastLocation?.coordinate
+                )
+            } else {
+                TrailMapView(
+                    region: region,
+                    regionUpdateToken: regionUpdateToken,
+                    trailCoordinates: mapManager.trailCoordinates,
+                    onUserDrag: {
+                        isUserDragging = true
+                        showingUserLocation = false
+                    }
+                )
+                .onReceive(mapManager.$lastLocation) { location in
+                    guard let location = location, showingUserLocation else { return }
+                    region = MKCoordinateRegion(
+                        center: location.coordinate,
+                        span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                    )
+                    regionUpdateToken += 1
+                }
+            }
+
+            VStack(spacing: 8) {
+                if mapManager.isOffline && !showTrailOnly {
+                    MapNoticeCard(
+                        text: "No internet. Showing map areas you viewed earlier — blank areas weren't loaded. Your trail and the return arrow still work.",
+                        onDismiss: nil
+                    )
+                } else if !mapManager.isOffline && !hasDismissedOfflineTip {
+                    MapNoticeCard(
+                        text: "Tip: before heading out, browse your route here while you have signal. Areas you view are more likely to stay visible if you lose internet.",
+                        onDismiss: { hasDismissedOfflineTip = true }
+                    )
+                }
+                if !mapManager.trailCoordinates.isEmpty {
+                    ReturnArrowBadge(
+                        rotation: mapManager.arrowRotationToStart,
+                        distanceText: mapManager.distanceToStartText
+                    )
+                }
+            }
+            .padding(8)
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.black.opacity(0.55), lineWidth: 1))
+        .padding(5)
+        .tactileWell(palette, radius: 18)
+        .frame(maxHeight: .infinity)
+    }
+
+    /// The amber display: what the trail is doing, in a line or two.
+    var statusScreen: some View {
+        let recording = mapManager.isRecordingTrail
+        let hasTrail = !mapManager.trailCoordinates.isEmpty
+        let title = recording ? "Recording trail" : (hasTrail ? "Trail saved" : "Ready")
+        let text: String
+        if recording {
+            text = mapManager.isBackgroundTrackingActive
+                ? "Tracking continues in the background. Lock your screen to save battery."
+                : "Leaving the app pauses tracking. Switching tabs is fine."
+        } else if hasTrail {
+            text = "The arrow on the map points back to your saved location."
+        } else {
+            text = "Save your location to find the way back, even offline."
+        }
+        return BeaconScreen(palette: palette) {
+            VStack(alignment: .leading, spacing: 7) {
+                // The distance is on the map's way-back arrow, not repeated here.
+                BeaconScreenHeader(title: title, lit: recording, palette: palette)
+                Text(text)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .beaconInk(palette, dim: !recording)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Save / Stop, settings and delete, in a tray like the SOS tab's keys.
+    var controlsTray: some View {
+        let recording = mapManager.isRecordingTrail
+        return HStack(spacing: 6) {
+            Button(action: {
+                // Starting a new trail wipes the previous one, so warn
+                // first when there's an existing trail to lose.
+                if !recording, !mapManager.trailCoordinates.isEmpty {
+                    showingReplaceTrailConfirmation = true
+                } else {
+                    mapManager.toggleTrailRecording()
+                }
+            }) {
+                HStack(spacing: 7) {
+                    Image(systemName: recording ? "stop.fill" : "mappin.and.ellipse")
+                    Text(recording ? "Stop" : "Save my location")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .padding(.horizontal, 6)
+            }
+            .buttonStyle(BeaconKeyStyle(palette: palette, latched: false,
+                                        tint: recording ? Color(red: 0.78, green: 0.16, blue: 0.13) : nil))
+            .frame(height: 48 + (palette.flat ? 0 : BeaconKeyStyle.depth))
+            .frame(maxWidth: .infinity)
+            .layoutPriority(1)
+
+            BeaconTrayKey(systemImage: "gearshape.fill", palette: palette, height: 48) {
+                showingTrackingSettings = true
+            }
+            .frame(width: 58)
+            .accessibilityLabel("Tracking settings")
+
+            if !mapManager.trailCoordinates.isEmpty {
+                BeaconTrayKey(systemImage: "trash.fill", palette: palette, height: 48) {
+                    showingClearTrailConfirmation = true
+                }
+                .frame(width: 58)
+                .accessibilityLabel("Delete trail")
+            }
+        }
+        .beaconTray(palette)
     }
 }
 
@@ -307,31 +303,27 @@ private struct MapNoticeCard: View {
     let onDismiss: (() -> Void)?
 
     var body: some View {
+        let palette = TactilePalette.idle(theme)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         HStack(alignment: .top, spacing: 10) {
             Text(text)
-                .font(.caption)
-                .foregroundColor(.white)
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .beaconInk(palette)
                 .fixedSize(horizontal: false, vertical: true)
             if let onDismiss {
                 Spacer(minLength: 0)
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.caption.bold())
-                        .foregroundColor(theme.textSecondary)
+                        .foregroundColor(BeaconColors.ink(palette).opacity(0.8))
                         .padding(4)
                 }
                 .accessibilityLabel("Dismiss tip")
             }
         }
         .padding(12)
-        .background(theme.isModern ? theme.well.opacity(0.94) : Color.black.opacity(0.7))
-        .cornerRadius(theme.cardRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.cardRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .background(shape.fill(Color.black.opacity(0.82)))
+        .overlay(shape.strokeBorder(palette.flat ? Color.white.opacity(0.5) : Color.white.opacity(0.12), lineWidth: 1))
     }
 }
 
@@ -437,32 +429,37 @@ private struct TrackingSettingsSheet: View {
 // MARK: - Return Arrow Badge
 
 private struct ReturnArrowBadge: View {
+    @CurrentTheme private var theme
     let rotation: Double
     let distanceText: String
 
     @State private var isEnlarged = false
 
     var body: some View {
+        let palette = TactilePalette.idle(theme)
         HStack(spacing: isEnlarged ? 14 : 8) {
             Image(systemName: "location.north.fill")
-                .font(.system(size: isEnlarged ? 32 : 14, weight: .bold))
+                .font(.system(size: isEnlarged ? 32 : 15, weight: .bold))
                 .rotationEffect(.degrees(rotation))
                 .animation(.easeInOut, value: rotation)
             if !distanceText.isEmpty {
                 Text(distanceText)
-                    .font(isEnlarged ? .title2.bold() : .caption.bold())
+                    .font(.system(size: isEnlarged ? 24 : 13, weight: .bold, design: .monospaced))
             }
         }
-        .foregroundColor(.black)
+        .beaconInk(palette)
         .padding(.horizontal, isEnlarged ? 22 : 12)
         .padding(.vertical, isEnlarged ? 16 : 8)
-        .background(Color.white)
-        .clipShape(Capsule())
-        .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
+        .background(Capsule().fill(Color.black.opacity(0.85)))
+        .overlay(Capsule().strokeBorder(BeaconColors.ink(palette).opacity(0.4), lineWidth: 1))
+        .shadow(color: .black.opacity(0.3), radius: 6, x: 0, y: 2)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isEnlarged)
         .onTapGesture {
             isEnlarged.toggle()
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Way back\(distanceText.isEmpty ? "" : ", \(distanceText)")")
+        .accessibilityHint("Tap to make it bigger")
     }
 }
 

@@ -19,51 +19,23 @@ struct CompassView: View {
     private var isHolding: Bool { heldBearing >= 0 }
 
     var body: some View {
-        ZStack {
-            theme.backgroundView
-
-            ScrollView {
-                VStack(spacing: 16) {
-                    Text(theme.label("Compass"))
-                        .font(theme.titleFont(34))
-                        .tracking(theme.titleTracking)
-                        .foregroundColor(.white)
-
-                    dial
-
-                    headingReadout
-
-                    if !locationManager.hasHeading {
-                        notice(icon: "exclamationmark.circle",
-                               title: "No compass on this device",
-                               text: "Your coordinates below still work.",
-                               color: theme.textSecondary)
-                    } else if locationManager.isHeadingUnreliable {
-                        notice(icon: "exclamationmark.triangle.fill",
-                               title: "Compass may be off",
-                               text: "Move away from cars, metal and other phones, then wave your iPhone in a figure-8 a few times.",
-                               color: .orange)
-                    }
-
-                    if locationManager.hasHeading {
-                        holdCard
-                    }
-
-                    locationCard
-
-                    Button(action: copyLocationInformation) {
-                        HStack {
-                            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                            Text(isCopied ? "Copied!" : "Copy Location Details")
-                        }
-                    }
-                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
-                    .disabled(locationManager.coordinates == nil)
-                    .opacity(locationManager.coordinates == nil ? 0.5 : 1)
+        ScrollView {
+            // A rugged field compass, the same device as the SOS tab: a lens
+            // dial, readings on amber displays, and keys in dark trays.
+            VStack(spacing: 14) {
+                header
+                dial
+                    .padding(.vertical, 4)
+                headingScreen
+                if locationManager.hasHeading {
+                    holdTray
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical)
+                locationScreen
+                copyKey
             }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity)
         }
         .onAppear {
             locationManager.start()
@@ -74,148 +46,237 @@ struct CompassView: View {
         .onChange(of: heldBearing) { _ in updateCourse() }
     }
 
+    private var palette: TactilePalette { .idle(theme) }
+
+    /// Behind the device: a shade darker than the look, as on the SOS tab.
+    private var backdrop: Color {
+        theme.isModern ? theme.background.darker(0.4) : .black
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                BeaconStamp(text: "SOS·Compass", size: 15, palette: palette)
+                    .accessibilityLabel("Compass")
+                    .accessibilityAddTraits(.isHeader)
+                BeaconStamp(text: !locationManager.hasHeading ? "No sensor"
+                                  : (locationManager.isTrueNorth ? "True north" : "Magnetic north"),
+                            size: 10, palette: palette)
+                    .opacity(0.8)
+            }
+            Spacer(minLength: 4)
+        }
+    }
+
     // MARK: - Dial
 
+    /// The lens: a dark bezel and silver ring around dark glass. The card of
+    /// marks turns so N keeps pointing at real north; the arrow stays put,
+    /// showing where the phone faces.
     private var dial: some View {
-        let palette = TactilePalette.idle(theme)
+        let size: CGFloat = 272
+        let ink = BeaconColors.ink(palette)
         return ZStack {
-            // Material looks: a raised round cap sitting in a round pocket,
-            // like the SOS button. Classic keeps the plain outlined dial.
-            if !palette.flat {
+            if palette.flat {
+                Circle().strokeBorder(palette.outline, lineWidth: 2)
+                Circle().strokeBorder(palette.outline.opacity(0.4), lineWidth: 1).padding(size * 0.07)
+            } else {
                 Circle()
-                    .fill(palette.wellFill)
-                    .overlay(Circle().strokeBorder(
-                        LinearGradient(colors: [Color.black.opacity(0.5), .clear, Color.white.opacity(0.1)],
-                                       startPoint: .top, endPoint: .bottom),
-                        lineWidth: 2))
-                    .frame(width: 304, height: 304)
+                    .fill(LinearGradient(colors: [Color(white: 0.24), Color(white: 0.06)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .shadow(color: Color.black.opacity(0.45), radius: 8, x: 0, y: 5)
                 Circle()
-                    .fill(palette.capSide)
-                    .frame(width: 270, height: 270)
-                    .offset(y: 6)
-                    .shadow(color: Color.black.opacity(0.4), radius: 8, x: 0, y: 8)
+                    .strokeBorder(LinearGradient(colors: [Color(white: 0.9), Color(white: 0.5), Color(white: 0.78)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: size * 0.03)
+                    .padding(size * 0.045)
                 Circle()
-                    .fill(palette.cap)
-                    .overlay(Circle().strokeBorder(
-                        LinearGradient(colors: [Color.white.opacity(0.28), .clear, Color.black.opacity(0.2)],
-                                       startPoint: .top, endPoint: .bottom),
-                        lineWidth: 1.5))
-                    .frame(width: 270, height: 270)
+                    .fill(RadialGradient(colors: [Color(white: 0.13), Color(white: 0.03)],
+                                         center: .center, startRadius: 0, endRadius: size * 0.42))
+                    .padding(size * 0.075)
             }
 
-            // The dial turns opposite to the heading so "N" keeps
-            // pointing at real north while the phone rotates.
+            // The card of marks, turning against the heading.
             ZStack {
                 Circle()
-                    .stroke(theme.border, lineWidth: 1)
-                    .frame(width: 250, height: 250)
-
+                    .strokeBorder(ink.opacity(0.12), lineWidth: 1)
+                    .frame(width: size * 0.5, height: size * 0.5)
                 ForEach(0..<360, id: \.self) { degree in
                     if degree % 15 == 0 {
-                        CompassMarkView(degree: Double(degree))
+                        CompassMarkView(degree: Double(degree), radius: size * 0.36)
                     }
                 }
-
-                if palette.flat {
-                    Circle()
-                        .stroke(Color.white.opacity(0.45), lineWidth: 2)
-                        .frame(width: 260, height: 260)
-                }
-
-                // The held direction, fixed to the dial like a bezel marker.
+                // The held direction, fixed to the card like a bezel marker.
                 if isHolding {
                     Image(systemName: "arrowtriangle.down.fill")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(isOnCourse ? theme.accent : .orange)
-                        .offset(y: -146)
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(isOnCourse ? palette.accent : .orange)
+                        .offset(y: -size * 0.455)
                         .rotationEffect(Angle(degrees: heldBearing))
                 }
             }
             .rotationEffect(Angle(degrees: locationManager.dialRotation))
             .animation(.easeOut(duration: 0.3), value: locationManager.dialRotation)
 
+            // Lubber line: the fixed mark the heading is read against.
+            Capsule()
+                .fill(palette.flat ? Color.white : palette.main)
+                .frame(width: 4, height: 16)
+                .offset(y: -size * 0.455)
+
             // Fixed arrow: the direction the phone is facing.
             Image(systemName: "location.north.fill")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: 100, height: 100)
+                .frame(width: size * 0.26, height: size * 0.26)
                 .foregroundColor(palette.flat ? .white : palette.main)
-                .shadow(color: palette.flat ? .clear : palette.mainSide, radius: 0, x: 0, y: 4)
+                .shadow(color: palette.flat ? .clear : Color.black.opacity(0.6), radius: 0, x: 0, y: 3)
         }
-        .frame(width: 310, height: 310)
+        .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
-    private var headingReadout: some View {
+    // MARK: - Heading display
+
+    private var headingScreen: some View {
         let heading = HeadingMath.normalized(locationManager.heading.rounded())
-        return VStack(spacing: 4) {
-            if locationManager.hasHeading {
-                Text("\(Int(heading) % 360)° \(HeadingMath.cardinal(heading))")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                Text(locationManager.isTrueNorth ? "Facing · true north" : "Facing · magnetic north")
-                    .font(.caption)
-                    .foregroundColor(theme.textSecondary)
+        return BeaconScreen(palette: palette) {
+            VStack(alignment: .leading, spacing: 8) {
+                if !locationManager.hasHeading {
+                    BeaconScreenHeader(title: "No compass on this device", lit: false, palette: palette)
+                    Text("Your coordinates below still work.")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .beaconInk(palette, dim: true)
+                } else {
+                    BeaconScreenHeader(title: "Facing",
+                                       trailing: locationManager.isTrueNorth ? "True N" : "Magnetic N",
+                                       palette: palette)
+                    Text("\(Int(heading) % 360)° \(HeadingMath.cardinal(heading))")
+                        .font(.system(size: 34, weight: .bold, design: .monospaced))
+                        .beaconInk(palette)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if isHolding {
+                        let turn = HeadingMath.turn(from: locationManager.heading, to: heldBearing)
+                        HStack(spacing: 8) {
+                            Image(systemName: guidanceIcon(turn))
+                                .font(.system(size: 18, weight: .bold))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(guidanceText(turn))
+                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                Text("Holding \(Int(heldBearing.rounded()) % 360)° \(HeadingMath.cardinal(heldBearing))")
+                                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                    .opacity(0.7)
+                            }
+                        }
+                        .foregroundColor(isOnCourse ? palette.accent : BeaconColors.ink(palette))
+                    }
+                    if locationManager.isHeadingUnreliable {
+                        Label("Compass may be off. Move away from cars, metal and other phones, then wave your iPhone in a figure-8.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundColor(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(locationManager.hasHeading
-            ? "Heading \(Int(heading) % 360) degrees, \(HeadingMath.cardinalWords(heading))"
-            : "No compass on this device")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(headingAccessibility)
+    }
+
+    private var headingAccessibility: String {
+        guard locationManager.hasHeading else { return "No compass on this device. Your coordinates below still work." }
+        let heading = HeadingMath.normalized(locationManager.heading.rounded())
+        var text = "Heading \(Int(heading) % 360) degrees, \(HeadingMath.cardinalWords(heading))"
+        if isHolding {
+            text += ". " + guidanceText(HeadingMath.turn(from: locationManager.heading, to: heldBearing))
+        }
+        if locationManager.isHeadingUnreliable { text += ". Compass may be off." }
+        return text
     }
 
     // MARK: - Hold a direction
 
-    private var holdCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if isHolding {
-                let turn = HeadingMath.turn(from: locationManager.heading, to: heldBearing)
-                HStack(spacing: 12) {
-                    Image(systemName: guidanceIcon(turn))
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundColor(isOnCourse ? theme.accent : .white)
-                        .frame(width: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(guidanceText(turn))
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(isOnCourse ? theme.accent : .white)
-                        Text("Holding \(Int(heldBearing.rounded()) % 360)° \(HeadingMath.cardinal(heldBearing))")
-                            .font(.subheadline)
-                            .foregroundColor(theme.textSecondary)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-
-                HStack(spacing: 10) {
-                    Button {
+    private var holdTray: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                if isHolding {
+                    BeaconTrayKey(systemImage: "arrow.uturn.backward", title: "Go back", palette: palette) {
                         heldBearing = HeadingMath.normalized(heldBearing + 180)
-                    } label: {
-                        Label("Go Back", systemImage: "arrow.uturn.backward")
                     }
-                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     .accessibilityHint("Turns the held direction around, to walk back the way you came")
-
-                    Button {
+                    BeaconTrayKey(systemImage: "xmark", title: "Stop", palette: palette) {
                         heldBearing = -1
-                    } label: {
-                        Label("Stop", systemImage: "xmark")
                     }
-                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+                } else {
+                    BeaconTrayKey(systemImage: "scope", title: "Hold this direction", palette: palette) {
+                        heldBearing = HeadingMath.normalized(locationManager.heading.rounded())
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    }
                 }
-            } else {
-                Button {
-                    heldBearing = HeadingMath.normalized(locationManager.heading.rounded())
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                } label: {
-                    Label("Hold This Direction", systemImage: "scope")
-                }
-                .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
+            }
+            .beaconTray(palette)
+            if !isHolding {
                 Text("Lost people often walk in circles. Face where you want to go and tap. SOS Light tells you when you drift off course.")
                     .font(.caption)
-                    .foregroundColor(theme.textSecondary)
+                    .foregroundColor(palette.label.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 2)
             }
         }
-        .themedCard(theme)
+    }
+
+    // MARK: - Position
+
+    private var locationScreen: some View {
+        BeaconScreen(palette: palette) {
+            VStack(alignment: .leading, spacing: 8) {
+                if let coords = locationManager.coordinates {
+                    BeaconScreenHeader(title: "Position",
+                                       trailing: "±\(lengthString(locationManager.accuracy))",
+                                       palette: palette)
+                    Text(coordinatesString(coords))
+                        .font(.system(size: 19, weight: .bold, design: .monospaced))
+                        .beaconInk(palette)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .textSelection(.enabled)
+                    Text(locationManager.placeNameNeedsInternet
+                         ? "Place name needs internet. Your coordinates still work."
+                         : locationManager.placeName)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .beaconInk(palette, dim: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if locationManager.verticalAccuracy >= 0 {
+                        Text("ALT \(lengthString(locationManager.altitude))")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .beaconInk(palette, dim: true)
+                    }
+                } else {
+                    BeaconScreenHeader(title: "Position", lit: false, palette: palette)
+                    HStack(spacing: 10) {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: BeaconColors.ink(palette)))
+                        Text("Finding GPS… Open sky helps.")
+                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .beaconInk(palette)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var copyKey: some View {
+        BeaconTrayKey(systemImage: isCopied ? "checkmark" : "doc.on.doc",
+                      title: isCopied ? "Copied!" : "Copy location details",
+                      palette: palette, latched: isCopied,
+                      enabled: locationManager.coordinates != nil) {
+            copyLocationInformation()
+        }
+        .beaconTray(palette)
     }
 
     private func guidanceText(_ turn: Double) -> String {
@@ -243,77 +304,6 @@ struct CompassView: View {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
         isOnCourse = nowOnCourse
-    }
-
-    // MARK: - Location details
-
-    private var locationCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let coords = locationManager.coordinates {
-                HStack(alignment: .top) {
-                    Image(systemName: "mappin.circle")
-                    if locationManager.placeNameNeedsInternet {
-                        Text("Place name needs internet. Your coordinates below still work.")
-                            .foregroundColor(theme.textSecondary)
-                    } else {
-                        Text(locationManager.placeName)
-                            .fontWeight(.bold)
-                    }
-                }
-
-                HStack(alignment: .top) {
-                    Image(systemName: "map")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Coordinates")
-                            .font(.caption)
-                            .foregroundColor(theme.textSecondary)
-                        Text(coordinatesString(coords))
-                            .fontWeight(.bold)
-                            .textSelection(.enabled)
-                    }
-                }
-
-                HStack {
-                    Image(systemName: "location.circle")
-                    Text("Accuracy: ±\(lengthString(locationManager.accuracy))")
-                        .foregroundColor(accuracyColor)
-                }
-
-                if locationManager.verticalAccuracy >= 0 {
-                    HStack {
-                        Image(systemName: "arrow.up.and.down.circle")
-                        Text("Altitude: \(lengthString(locationManager.altitude))")
-                    }
-                }
-            } else {
-                HStack(spacing: 10) {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    Text("Finding GPS… Open sky helps.")
-                }
-            }
-        }
-        .foregroundColor(.white)
-        .themedCard(theme)
-    }
-
-    private func notice(icon: String, title: String, text: String, color: Color) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundColor(color)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundColor(.white)
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundColor(theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .themedCard(theme)
-        .accessibilityElement(children: .combine)
     }
 
     private func coordinatesString(_ coordinate: CLLocationCoordinate2D) -> String {
@@ -354,19 +344,6 @@ struct CompassView: View {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             isCopied = false
-        }
-    }
-
-    private var accuracyColor: Color {
-        switch locationManager.accuracy {
-        case ..<0:
-            return .white.opacity(0.55)
-        case 0..<10:
-            return .white
-        case 10..<50:
-            return .white.opacity(0.8)
-        default:
-            return .white.opacity(0.55)
         }
     }
 }

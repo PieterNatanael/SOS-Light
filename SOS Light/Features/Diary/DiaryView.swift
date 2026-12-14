@@ -12,120 +12,112 @@ struct DiaryView: View {
     @FocusState private var isEditorFocused: Bool
 
     /// One-tap entries for when typing is hard: cold hands, low battery, stress.
-    private static let quickLogs: [(icon: String, text: String, priority: String)] = [
-        ("mappin.and.ellipse", "Stopped here", "Low"),
-        ("figure.walk", "Moving on", "Low"),
-        ("light.max", "Signalled for help", "Medium"),
-        ("binoculars", "Saw or heard rescuers", "High"),
-        ("drop", "Found water", "Low"),
-        ("bandage", "Someone is hurt", "High")
+    /// `short` is the word on the key; `text` is what's saved.
+    private static let quickLogs: [(icon: String, short: String, text: String, priority: String)] = [
+        ("mappin.and.ellipse", "Stopped", "Stopped here", "Low"),
+        ("figure.walk", "Moving on", "Moving on", "Low"),
+        ("light.max", "Signalled", "Signalled for help", "Medium"),
+        ("binoculars", "Rescuers", "Saw or heard rescuers", "High"),
+        ("drop.fill", "Water", "Found water", "Low"),
+        ("bandage.fill", "Hurt", "Someone is hurt", "High")
     ]
 
     var body: some View {
-        ZStack {
-            theme.backgroundView
-
-            VStack(spacing: 12) {
-                HStack {
-                    Text(theme.label("SOS Log"))
-                        .font(theme.titleFont(32))
-                        .tracking(theme.titleTracking)
-                        .foregroundColor(.white)
-                    Spacer()
-                    SettingsButton(section: .help)
+        GeometryReader { geometry in
+            let compact = geometry.size.height < 640
+            // A rugged field recorder, the same device as the SOS tab: one-tap
+            // keys, a note on dark glass, and the log on an amber display.
+            VStack(spacing: compact ? 9 : 12) {
+                header
+                // While typing, the keyboard needs the room: only the note,
+                // urgency and Save stay.
+                if !isEditorFocused {
+                    quickLogGrid
                 }
-
-                quickLogRow
-
-                ZStack(alignment: .topLeading) {
-                    if newText.isEmpty {
-                        Text("What's happening? Your position and battery are added for you.")
-                            .foregroundColor(theme.textSecondary)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                    }
-
-                    TextEditor(text: $newText)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .frame(minHeight: 76, maxHeight: 120)
-                        .focused($isEditorFocused)
-                        .clearTextEditorBackground()
-                }
-                .tactileWell(.idle(theme), radius: theme.cardRadius)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("How urgent?")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(theme.textSecondary)
-                    TactileSegmented(options: DiaryFormat.urgencyLevels.map { ($0.value, $0.label) },
-                                     selection: $selectedPriority, theme: theme)
-                        .accessibilityLabel("How urgent?")
-                }
-
-                HStack(spacing: 10) {
-                    Button(action: {
-                        isEditorFocused = false
-                        let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !text.isEmpty else { return }
-                        newText = ""
-                        record(text: text, priority: selectedPriority)
-                    }) {
-                        Text("Save Entry")
-                    }
-                    .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
-                    .disabled(!hasText)
-                    .opacity(hasText ? 1 : 0.5)
-
-                    Button(action: {
-                        dataStore.exportAllEntries()
-                    }) {
-                        Text("Export All")
-                    }
-                    .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
-                    .disabled(dataStore.entries.isEmpty)
-                    .opacity(dataStore.entries.isEmpty ? 0.5 : 1)
-                }
-
-                if locator.isDenied {
+                noteScreen(compact)
+                urgencyTray
+                saveKey
+                if locator.isDenied && !isEditorFocused {
                     Text("Location is off for SOS Light, so entries are saved without your position.")
                         .font(.caption)
-                        .foregroundColor(theme.textSecondary)
+                        .foregroundColor(palette.label.opacity(0.8))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-
-                timeline
-            }
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        isEditorFocused = false
-                    }
+                if !isEditorFocused {
+                    timeline
+                } else {
+                    Spacer(minLength: 0)
                 }
             }
-            .onTapGesture {
-                isEditorFocused = false
-            }
-            .padding()
-
-            if let confirmation {
-                VStack {
-                    Spacer()
+            .padding(.horizontal, geometry.size.width < 330 ? 9 : 13)
+            .padding(.vertical, compact ? 14 : 18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottom) {
+                if let confirmation {
                     Label(confirmation, systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(theme.onAccent)
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .beaconInk(palette)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(theme.accent))
-                        .padding(.bottom, 24)
+                        .background(Capsule().fill(Color.black.opacity(0.9)))
+                        .overlay(Capsule().strokeBorder(BeaconColors.ink(palette).opacity(0.4), lineWidth: 1))
+                        .padding(.bottom, 28)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .allowsHitTesting(false)
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .allowsHitTesting(false)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: isEditorFocused)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    isEditorFocused = false
+                }
             }
         }
         .onAppear { locator.refresh() }
+    }
+
+    private var palette: TactilePalette { .idle(theme) }
+
+    /// Behind the device: a shade darker than the look, as on the SOS tab.
+    private var backdrop: Color {
+        theme.isModern ? theme.background.darker(0.4) : .black
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                BeaconStamp(text: "SOS·Log", size: 15, palette: palette)
+                    .accessibilityLabel("SOS Log")
+                    .accessibilityAddTraits(.isHeader)
+                BeaconStamp(text: entryCountText, size: 10, palette: palette)
+                    .opacity(0.8)
+            }
+            Spacer(minLength: 4)
+            Button {
+                dataStore.exportAllEntries()
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 15, weight: .bold))
+            }
+            .buttonStyle(palette.capStyle())
+            .frame(width: 42, height: 42)
+            .padding(.bottom, palette.depth)
+            .disabled(dataStore.entries.isEmpty)
+            .opacity(dataStore.entries.isEmpty ? 0.45 : 1)
+            .accessibilityLabel("Export all entries")
+            SettingsButton(section: .help)
+        }
+        .onTapGesture { isEditorFocused = false }
+    }
+
+    private var entryCountText: String {
+        let count = dataStore.entries.count
+        return count == 1 ? "1 entry" : "\(count) entries"
     }
 
     /// Something to save: the Save button is dimmed until there is.
@@ -135,57 +127,160 @@ struct DiaryView: View {
 
     // MARK: - Quick log
 
-    private var quickLogRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(Self.quickLogs, id: \.text) { item in
-                    Button {
-                        isEditorFocused = false
-                        record(text: item.text, priority: item.priority)
-                    } label: {
-                        Label(item.text, systemImage: item.icon)
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                    }
-                    .buttonStyle(TactileChipStyle(theme: theme))
-                    .disabled(isSaving)
-                    .accessibilityHint("Saves a log entry with your position now")
+    private var quickLogGrid: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
+        return LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(Self.quickLogs, id: \.text) { item in
+                BeaconTrayKey(systemImage: item.icon, title: item.short, palette: palette,
+                              height: 50, stacked: true, enabled: !isSaving) {
+                    isEditorFocused = false
+                    record(text: item.text, priority: item.priority)
                 }
+                .accessibilityLabel(item.text)
+                .accessibilityHint("Saves a log entry with your position now")
             }
         }
+        .beaconTray(palette)
+    }
+
+    // MARK: - Note
+
+    private func noteScreen(_ compact: Bool) -> some View {
+        let glass = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return ZStack(alignment: .topLeading) {
+            if newText.isEmpty {
+                Text("What's happening? Your position and battery are added for you.")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .beaconInk(palette, dim: true)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .accessibilityHidden(true)
+            }
+            TextEditor(text: $newText)
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .foregroundColor(BeaconColors.ink(palette))
+                .accentColor(BeaconColors.ink(palette))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .focused($isEditorFocused)
+                .clearTextEditorBackground()
+                .accessibilityLabel("Log note")
+        }
+        .frame(height: compact ? 72 : 92)
+        .background(glass.fill(LinearGradient(colors: palette.flat ? [.black, .black]
+                                                                   : [Color(white: 0.11), Color(white: 0.03)],
+                                              startPoint: .top, endPoint: .bottom)))
+        .overlay(glass.strokeBorder(LinearGradient(colors: [Color.black.opacity(0.6), Color.white.opacity(0.18)],
+                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .clipShape(glass)
+        .padding(5)
+        .tactileWell(palette, radius: 16)
+    }
+
+    // MARK: - Urgency + save
+
+    private static let callRed = Color(red: 0.78, green: 0.16, blue: 0.13)
+
+    private var urgencyTray: some View {
+        HStack(spacing: 6) {
+            ForEach(DiaryFormat.urgencyLevels, id: \.value) { level in
+                let chosen = selectedPriority == level.value
+                Button {
+                    guard !chosen else { return }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    selectedPriority = level.value
+                } label: {
+                    Text(level.label)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 4)
+                }
+                // An emergency entry stands out in red once chosen.
+                .buttonStyle(BeaconKeyStyle(palette: palette, latched: chosen,
+                                            tint: chosen && level.value == "High" ? Self.callRed : nil))
+                .frame(height: 42 + (palette.flat ? 0 : BeaconKeyStyle.depth))
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .beaconTray(palette)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("How urgent?")
+    }
+
+    private var saveKey: some View {
+        BeaconTrayKey(systemImage: "square.and.pencil", title: "Save entry", palette: palette,
+                      height: 46, enabled: hasText && !isSaving) {
+            isEditorFocused = false
+            let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return }
+            newText = ""
+            record(text: text, priority: selectedPriority)
+        }
+        .beaconTray(palette)
     }
 
     // MARK: - Timeline
 
     private var timeline: some View {
         let entries = dataStore.newestFirst
-        return List {
-            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                let previous = index + 1 < entries.count ? entries[index + 1] : nil
-                EntryRow(entry: entry, previous: previous)
-                    .listRowBackground(theme.isModern ? theme.well : Color.white.opacity(0.06))
-                    .contextMenu {
-                        Button {
-                            DataStore.share(DiaryFormat.shareText(entry))
-                        } label: {
-                            Label("Share Entry", systemImage: "square.and.arrow.up")
-                        }
-                        if let coordinates = DiaryFormat.coordinates(entry) {
-                            Button {
-                                UIPasteboard.general.string = coordinates
-                            } label: {
-                                Label("Copy Position", systemImage: "doc.on.doc")
+        let glass = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            BeaconScreenHeader(title: "Log", trailing: entries.isEmpty ? nil : "Newest first",
+                               lit: !entries.isEmpty, palette: palette)
+                .padding(.horizontal, 14)
+                .padding(.top, 11)
+                .padding(.bottom, 2)
+            if entries.isEmpty {
+                Text("No entries yet. Tap a key above, or write a note. Each entry keeps the time, your position and battery.")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .beaconInk(palette, dim: true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 8)
+                Spacer(minLength: 0)
+            } else {
+                List {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                        let previous = index + 1 < entries.count ? entries[index + 1] : nil
+                        EntryRow(entry: entry, previous: previous)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
+                            .listRowSeparatorTint(BeaconColors.ink(palette).opacity(0.18))
+                            .contextMenu {
+                                Button {
+                                    DataStore.share(DiaryFormat.shareText(entry))
+                                } label: {
+                                    Label("Share Entry", systemImage: "square.and.arrow.up")
+                                }
+                                if let coordinates = DiaryFormat.coordinates(entry) {
+                                    Button {
+                                        UIPasteboard.general.string = coordinates
+                                    } label: {
+                                        Label("Copy Position", systemImage: "doc.on.doc")
+                                    }
+                                }
                             }
-                        }
                     }
-            }
-            .onDelete { offsets in
-                dataStore.delete(ids: Set(offsets.map { entries[$0].id }))
+                    .onDelete { offsets in
+                        dataStore.delete(ids: Set(offsets.map { entries[$0].id }))
+                    }
+                }
+                .listStyle(.plain)
+                .clearTextEditorBackground()
             }
         }
-        .listStyle(.plain)
-        .background(Color.clear)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(glass.fill(LinearGradient(colors: palette.flat ? [.black, .black]
+                                                                   : [Color(white: 0.11), Color(white: 0.03)],
+                                              startPoint: .top, endPoint: .bottom)))
+        .overlay(glass.strokeBorder(LinearGradient(colors: [Color.black.opacity(0.6), Color.white.opacity(0.18)],
+                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .clipShape(glass)
+        .padding(5)
+        .tactileWell(palette, radius: 16)
     }
 
     // MARK: - Saving
@@ -238,53 +333,60 @@ private struct EntryRow: View {
     let previous: DiaryEntry?
 
     var body: some View {
+        let palette = TactilePalette.idle(theme)
         HStack(alignment: .top, spacing: 10) {
             Circle()
-                .fill(priorityColor)
-                .frame(width: 10, height: 10)
-                .padding(.top, 6)
+                .fill(priorityColor(palette))
+                .frame(width: 8, height: 8)
+                .padding(.top, 5)
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(DiaryFormat.timestamp(entry.date))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
-                    Spacer()
-                    Text(DiaryFormat.urgencyLabel(entry.priority))
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(priorityColor)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(DiaryFormat.timestamp(entry.date).uppercased())
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .beaconInk(palette, dim: true)
+                    Spacer(minLength: 6)
+                    Text(DiaryFormat.urgencyLabel(entry.priority).uppercased())
+                        .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                        .foregroundColor(priorityColor(palette))
                 }
 
                 Text(entry.text)
-                    .font(.body)
-                    .foregroundColor(.white.opacity(0.92))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .beaconInk(palette)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if let coordinates = DiaryFormat.coordinates(entry) {
-                    detail("location.fill", coordinates + (DiaryFormat.staleNote(entry).map { ", \($0)" } ?? ""))
+                    detail("location.fill", coordinates + (DiaryFormat.staleNote(entry).map { ", \($0)" } ?? ""), palette)
                 }
                 if let battery = entry.batteryPercent {
-                    detail(batteryIcon(battery), "Battery \(battery)%")
+                    detail(batteryIcon(battery), "Battery \(battery)%", palette)
                 }
                 if let previous, let movement = DiaryFormat.movement(from: previous, to: entry) {
-                    detail("point.topleft.down.curvedto.point.bottomright.up", movement)
+                    detail("point.topleft.down.curvedto.point.bottomright.up", movement, palette)
                 }
             }
         }
-        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 
-    private func detail(_ icon: String, _ text: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(.caption)
-            .foregroundColor(theme.textSecondary)
+    private func detail(_ icon: String, _ text: String, _ palette: TactilePalette) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 10, weight: .bold))
+                .frame(width: 14)
+            Text(text)
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .beaconInk(palette, dim: true)
     }
 
-    private var priorityColor: Color {
+    private func priorityColor(_ palette: TactilePalette) -> Color {
         switch entry.priority {
-        case "High": return .red
-        case "Medium": return .orange
-        default: return theme.textSecondary
+        case "High": return Color(red: 1.0, green: 0.38, blue: 0.32)
+        case "Medium": return Color(red: 1.0, green: 0.6, blue: 0.2)
+        default: return BeaconColors.ink(palette).opacity(0.55)
         }
     }
 
