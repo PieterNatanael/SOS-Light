@@ -115,7 +115,8 @@ struct SettingsView: View {
 
     private var lookSection: some View {
         section("Look") {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            // Small swatches, four to a row, so the looks don't fill the page.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 14) {
                 ForEach(AppLook.allCases) { option in
                     lookCard(option)
                 }
@@ -134,26 +135,28 @@ struct SettingsView: View {
         return Button(action: {
             withAnimation(.easeInOut(duration: 0.25)) { look = option }
         }) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 6) {
                 LookPreview(look: option)
-                Text(option.name).font(.headline).foregroundColor(theme.textPrimary)
-                Text(option.subtitle)
-                    .font(.caption)
-                    .foregroundColor(theme.textSecondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 58, height: 58)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            .strokeBorder(theme.accent, lineWidth: 2.5)
+                            .padding(-5)
+                            .opacity(selected ? 1 : 0)
+                    )
+                    .padding(5)
+                Text(option.name)
+                    .font(.caption.weight(selected ? .bold : .semibold))
+                    .foregroundColor(selected ? theme.textPrimary : theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(theme.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.cardRadius)
-                    .stroke(selected ? theme.accent : theme.border, lineWidth: selected ? 2 : 1)
-            )
-            .cornerRadius(theme.cardRadius)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(option.name) look")
+        .accessibilityHint(option.subtitle)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -391,44 +394,33 @@ struct SettingsView: View {
 
 // Tiny drawing of the SOS screen in each look, for the picker: three caps
 // in a pocket (the middle one "on"), the big SOS button and two keys.
+/// A small swatch of a look: its body colour with a tiny SOS lamp and the
+/// look's "on" light, like the device itself.
 private struct LookPreview: View {
     let look: AppLook
 
     var body: some View {
         let t = Theme(look: look)
         let flat = !t.isModern
-        return VStack(spacing: 6) {
-            HStack(spacing: 4) {
-                ForEach(0..<3) { index in
-                    Circle()
-                        .fill(flat ? (index == 1 ? Color.white : Color.clear) : t.cap)
-                        .overlay(Circle().strokeBorder(flat ? Color.white.opacity(0.7)
-                                                       : (index == 1 ? t.ring : Color.clear),
-                                                       lineWidth: flat ? 1 : 1.5))
-                        .background(Circle().fill(flat ? Color.clear : t.cap.darker(0.45)).offset(y: 1.5))
-                        .frame(width: 10, height: 10)
-                }
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 5).fill(flat ? Color.clear : t.well))
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        return ZStack {
+            shape.fill(flat ? AnyShapeStyle(Color.black)
+                            : AnyShapeStyle(LinearGradient(colors: [t.background, t.background.darker(0.22)],
+                                                           startPoint: .top, endPoint: .bottom)))
+            // The lamp: dark bezel, silver ring, the look's lens colour.
             Circle()
-                .fill(t.shutter)
-                .background(Circle().fill(flat ? Color.clear : t.shutter.darker(0.42)).offset(y: 2.5))
-                .frame(width: 34, height: 34)
-            HStack(spacing: 4) {
-                ForEach(0..<2) { _ in
-                    RoundedRectangle(cornerRadius: flat ? 5 : 3)
-                        .fill(flat ? Color.clear : t.key)
-                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(flat ? Color.white : Color.clear, lineWidth: 1))
-                }
-            }
-            .frame(height: 12)
+                .fill(flat ? Color.clear : Color(white: 0.15))
+                .overlay(Circle().strokeBorder(flat ? Color.white : Color(white: 0.75), lineWidth: flat ? 1.5 : 2))
+                .overlay(Circle().fill(t.shutter).padding(flat ? 6 : 5))
+                .frame(width: 30, height: 30)
+                .shadow(color: .black.opacity(flat ? 0 : 0.35), radius: 2, y: 1.5)
+            // The "on" light, top right.
+            Circle()
+                .fill(flat ? Color.white : t.ring)
+                .frame(width: 7, height: 7)
+                .offset(x: 18, y: -18)
         }
-        .padding(10)
-        .frame(maxWidth: .infinity)
-        .background(t.background)
-        .cornerRadius(8)
+        .overlay(shape.strokeBorder(flat ? Color.white.opacity(0.6) : Color.white.opacity(0.12), lineWidth: 1))
         .accessibilityHidden(true)
     }
 }
