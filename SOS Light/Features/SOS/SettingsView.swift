@@ -22,7 +22,7 @@ struct SettingsView: View {
 
     @CurrentTheme private var theme
     @AppStorage(AppLook.storageKey) private var look: AppLook = AppLook.standard
-    @AppStorage(SOSViewModel.soundDefaultsKey) private var soundOn = false
+    @AppStorage(SOSViewModel.soundDefaultsKey) private var soundOn = SOSViewModel.soundOnByDefault
     @AppStorage(SOSViewModel.lowPowerDefaultsKey) private var lowPower = false
     @ObservedObject private var reminders = SignalReminderService.shared
     @ObservedObject private var contacts = EmergencyContactsStore.shared

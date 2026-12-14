@@ -22,9 +22,11 @@ final class SOSViewModel: ObservableObject {
     /// When the current broadcast began (nil while idle), for the elapsed time.
     @Published private(set) var startedAt: Date?
     @Published var screenColor: Color = .black
-    // Off by default on purpose: in some emergencies (hiding from a threat)
-    // a loud sound is dangerous. The choice is remembered across launches.
-    @Published var isSoundOn: Bool = UserDefaults.standard.bool(forKey: SOSViewModel.soundDefaultsKey) {
+    // On by default (since December 2026): a loud tone helps rescuers find
+    // you. It can be switched off on the SOS tab or in Settings, for times
+    // when a sound would be dangerous (hiding from a threat). The choice is
+    // remembered across launches.
+    @Published var isSoundOn: Bool = SOSViewModel.storedSoundOn {
         didSet {
             UserDefaults.standard.set(isSoundOn, forKey: Self.soundDefaultsKey)
             guard isSOSActive else { return }
@@ -37,6 +39,13 @@ final class SOSViewModel: ObservableObject {
     }
 
     static let soundDefaultsKey = "SOS.isSoundOn"
+    /// Sound is on until the person switches it off.
+    static let soundOnByDefault = true
+
+    /// The saved Sound choice, or the default if it was never changed.
+    static var storedSoundOn: Bool {
+        UserDefaults.standard.object(forKey: soundDefaultsKey) as? Bool ?? soundOnByDefault
+    }
 
     // Low Power SOS: torch + optional tone only. The screen stays black and is
     // dimmed to minimum (a full-brightness white flash is one of the biggest
@@ -98,7 +107,7 @@ final class SOSViewModel: ObservableObject {
     }
 
     private func syncFromDefaults() {
-        let sound = UserDefaults.standard.bool(forKey: Self.soundDefaultsKey)
+        let sound = Self.storedSoundOn
         if sound != isSoundOn { isSoundOn = sound }
         let lowPower = UserDefaults.standard.bool(forKey: Self.lowPowerDefaultsKey)
         if lowPower != isLowPowerMode { isLowPowerMode = lowPower }
