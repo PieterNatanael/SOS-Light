@@ -14,6 +14,7 @@ import Network
 // MARK: - Main Map View
 
 struct MapView: View {
+    @Environment(\.deviceIsWide) private var isWide
     @CurrentTheme private var theme
     // Shared singleton so the recorded trail survives this view being
     // unmounted (tab switches, the Location tab's Show Map/Back toggle).
@@ -65,11 +66,28 @@ struct MapView: View {
             let compact = geometry.size.height < 640
             // A rugged GPS handheld, the same device as the SOS tab: the map
             // is its screen, with an amber status display and keys below.
-            VStack(spacing: compact ? 10 : 12) {
-                header
-                mapWindow
-                statusScreen
-                controlsTray
+            Group {
+                if isWide {
+                    // Sideways: the map fills the left, readings and keys
+                    // stand on the right.
+                    HStack(spacing: 20) {
+                        mapWindow
+                        VStack(spacing: 12) {
+                            header
+                            statusScreen
+                            Spacer(minLength: 0)
+                            controlsTray
+                        }
+                        .frame(width: min(340, geometry.size.width * 0.38))
+                    }
+                } else {
+                    VStack(spacing: compact ? 10 : 12) {
+                        header
+                        mapWindow
+                        statusScreen
+                        controlsTray
+                    }
+                }
             }
             .padding(.horizontal, geometry.size.width < 330 ? 9 : 13)
             .padding(.vertical, compact ? 14 : 18)

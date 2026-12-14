@@ -51,24 +51,48 @@ struct ContentView: View {
     @State private var awaitingReminderNote = false
     private static let signalRoundSeconds: UInt64 = 60
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.deviceIsWide) private var isWide
 
     var body: some View {
         GeometryReader { geometry in
             // Short screens (iPhone SE, ~600pt usable) get tighter spacing and
             // a smaller SOS button; narrow ones (320pt) smaller caps.
-            let size = Sizes(compact: geometry.size.height < 600, narrow: geometry.size.width < 330,
-                             width: min(geometry.size.width, 440))
+            let size = isWide
+                ? Sizes(compact: geometry.size.height < 470, narrow: false,
+                        width: min(geometry.size.width / 2, 520), wide: true)
+                : Sizes(compact: geometry.size.height < 600, narrow: geometry.size.width < 330,
+                        width: min(geometry.size.width, 440))
             // The beacon, centred in whatever room the screen has. Never in a
             // ScrollView: the SOS button must be on screen at once.
-            VStack(spacing: size.gap) {
-                header(size)
-                lampRow(size)
-                BeaconGroove()
-                    .padding(.horizontal, 2)
-                    .opacity(viewModel.isSOSActive ? 0 : 1)
-                displayScreen(size)
-                modeTray(size)
-                keysTray(size)
+            Group {
+                if isWide {
+                    // Sideways: the lamp and torch on the left, the display
+                    // and keys on the right.
+                    HStack(alignment: .center, spacing: 26) {
+                        VStack(spacing: size.gap) {
+                            header(size)
+                            lampRow(size)
+                        }
+                        .frame(maxWidth: .infinity)
+                        VStack(spacing: size.gap) {
+                            displayScreen(size)
+                            modeTray(size)
+                            keysTray(size)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                } else {
+                VStack(spacing: size.gap) {
+                    header(size)
+                    lampRow(size)
+                    BeaconGroove()
+                        .padding(.horizontal, 2)
+                        .opacity(viewModel.isSOSActive ? 0 : 1)
+                    displayScreen(size)
+                    modeTray(size)
+                    keysTray(size)
+                }
+                }
             }
             .padding(.horizontal, size.bodyPadding)
             .padding(.vertical, size.compact ? 12 : 18)
@@ -197,6 +221,8 @@ struct ContentView: View {
         let narrow: Bool
         /// The screen's width, at most the beacon's 440.
         let width: CGFloat
+        /// Sideways device (iPhone Duo open): `width` is one column.
+        var wide = false
         /// Screen edge to beacon, and beacon edge to its controls.
         /// The device's body is drawn around the tabs, so `width` already
         /// stops at its edge.
@@ -214,7 +240,7 @@ struct ContentView: View {
         /// The lamp: what's left beside the torch column, within limits.
         var lamp: CGFloat {
             let room = width - 2 * (margin + bodyPadding) - side - 12
-            return max(130, min(room, compact ? 168 : 224))
+            return max(130, min(room, compact ? 168 : (wide ? 270 : 224)))
         }
         /// The plain SOS button (Classic, broadcasting) inside the lamp's rings.
         var dial: CGFloat { lamp * 0.72 }

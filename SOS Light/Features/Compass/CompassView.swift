@@ -3,6 +3,7 @@ import CoreLocation
 
 struct CompassView: View {
     @CurrentTheme private var theme
+    @Environment(\.deviceIsWide) private var isWide
     @StateObject private var locationManager = CompassLocationManager()
     @State private var isCopied = false
 
@@ -22,16 +23,40 @@ struct CompassView: View {
         ScrollView {
             // A rugged field compass, the same device as the SOS tab: a lens
             // dial, readings on amber displays, and keys in dark trays.
-            VStack(spacing: 14) {
-                header
-                dial
-                    .padding(.vertical, 4)
-                headingScreen
-                if locationManager.hasHeading {
-                    holdTray
+            Group {
+                if isWide {
+                    // Sideways: the dial on the left, readings and keys on
+                    // the right.
+                    HStack(alignment: .top, spacing: 26) {
+                        VStack(spacing: 14) {
+                            header
+                            dial
+                                .padding(.vertical, 4)
+                        }
+                        .frame(maxWidth: .infinity)
+                        VStack(spacing: 14) {
+                            headingScreen
+                            if locationManager.hasHeading {
+                                holdTray
+                            }
+                            locationScreen
+                            copyKey
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                } else {
+                    VStack(spacing: 14) {
+                        header
+                        dial
+                            .padding(.vertical, 4)
+                        headingScreen
+                        if locationManager.hasHeading {
+                            holdTray
+                        }
+                        locationScreen
+                        copyKey
+                    }
                 }
-                locationScreen
-                copyKey
             }
             .padding(.horizontal, 13)
             .padding(.vertical, 18)

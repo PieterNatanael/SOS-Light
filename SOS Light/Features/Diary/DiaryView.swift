@@ -2,6 +2,7 @@ import CoreLocation
 import SwiftUI
 
 struct DiaryView: View {
+    @Environment(\.deviceIsWide) private var isWide
     @CurrentTheme private var theme
     @ObservedObject var dataStore: DataStore
     @StateObject private var locator = OneShotLocationProvider()
@@ -27,26 +28,44 @@ struct DiaryView: View {
             let compact = geometry.size.height < 640
             // A rugged field recorder, the same device as the SOS tab: one-tap
             // keys, a note on dark glass, and the log on an amber display.
-            VStack(spacing: compact ? 9 : 12) {
-                header
-                // While typing, the keyboard needs the room: only the note,
-                // urgency and Save stay.
-                if !isEditorFocused {
-                    quickLogGrid
-                }
-                noteScreen(compact)
-                urgencyTray
-                saveKey
-                if locator.isDenied && !isEditorFocused {
-                    Text("Location is off for SOS Light, so entries are saved without your position.")
-                        .font(.caption)
-                        .foregroundColor(palette.label.opacity(0.8))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if !isEditorFocused {
-                    timeline
+            Group {
+                if isWide {
+                    // Sideways: keys and note on the left, the log on the
+                    // right at full height.
+                    HStack(alignment: .top, spacing: 22) {
+                        VStack(spacing: compact ? 9 : 12) {
+                            header
+                            if !isEditorFocused {
+                                quickLogGrid
+                            }
+                            noteScreen(compact)
+                            urgencyTray
+                            saveKey
+                            locationOffNote
+                            Spacer(minLength: 0)
+                        }
+                        .frame(maxWidth: .infinity)
+                        timeline
+                            .frame(maxWidth: .infinity)
+                    }
                 } else {
-                    Spacer(minLength: 0)
+                    VStack(spacing: compact ? 9 : 12) {
+                        header
+                        // While typing, the keyboard needs the room: only the
+                        // note, urgency and Save stay.
+                        if !isEditorFocused {
+                            quickLogGrid
+                        }
+                        noteScreen(compact)
+                        urgencyTray
+                        saveKey
+                        if !isEditorFocused {
+                            locationOffNote
+                            timeline
+                        } else {
+                            Spacer(minLength: 0)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, geometry.size.width < 330 ? 9 : 13)
@@ -80,6 +99,16 @@ struct DiaryView: View {
     }
 
     private var palette: TactilePalette { .idle(theme) }
+
+    @ViewBuilder
+    private var locationOffNote: some View {
+        if locator.isDenied {
+            Text("Location is off for SOS Light, so entries are saved without your position.")
+                .font(.caption)
+                .foregroundColor(palette.label.opacity(0.8))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 
     /// Behind the device: a shade darker than the look, as on the SOS tab.
     private var backdrop: Color {
@@ -234,7 +263,7 @@ struct DiaryView: View {
                 .padding(.top, 11)
                 .padding(.bottom, 2)
             if entries.isEmpty {
-                Text("No entries yet. Tap a key above, or write a note. Each entry keeps the time, your position and battery.")
+                Text("No entries yet. Tap a key, or write a note. Each entry keeps the time, your position and battery.")
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .beaconInk(palette, dim: true)
                     .fixedSize(horizontal: false, vertical: true)

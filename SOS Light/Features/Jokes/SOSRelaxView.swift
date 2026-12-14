@@ -6,6 +6,19 @@ import SwiftUI
 // In a likely emergency (SOS used recently, or battery low) there is no
 // daily limit and no subscribe prompt.
 struct SOSRelaxView: View {
+    @Environment(\.deviceIsWide) private var isWide
+
+    @ViewBuilder
+    private var sectionView: some View {
+        switch section {
+        case .breathe:
+            BreathingView()
+        case .laugh:
+            laughSection
+        case .wait:
+            waitingSection
+        }
+    }
     @CurrentTheme private var theme
     private enum Section: String, CaseIterable, Identifiable {
         case breathe = "Breathe"
@@ -41,23 +54,32 @@ struct SOSRelaxView: View {
         ScrollView {
             // The same rugged device as the SOS tab: a body in the look's
             // colour, keys in dark trays, words on an amber display.
-            VStack(spacing: 14) {
-                header
-                batteryNote
-                modeTray
-                BeaconGroove()
-                    .padding(.horizontal, 2)
-
-                switch section {
-                case .breathe:
-                    BreathingView()
-                case .laugh:
-                    laughSection
-                case .wait:
-                    waitingSection
+            Group {
+                if isWide {
+                    // Sideways: the mode keys on the left, the chosen
+                    // section on the right.
+                    HStack(alignment: .top, spacing: 26) {
+                        VStack(spacing: 14) {
+                            header
+                            batteryNote
+                            modeTray
+                            footer
+                        }
+                        .frame(maxWidth: .infinity)
+                        sectionView
+                            .frame(maxWidth: .infinity)
+                    }
+                } else {
+                    VStack(spacing: 14) {
+                        header
+                        batteryNote
+                        modeTray
+                        BeaconGroove()
+                            .padding(.horizontal, 2)
+                        sectionView
+                        footer
+                    }
                 }
-
-                footer
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 18)

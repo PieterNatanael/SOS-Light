@@ -30,6 +30,10 @@ struct MainAppView: View {
         // the tab keys sit along its bottom edge. Apple's tab bar is hidden;
         // TabView stays underneath so each tab keeps its state and its own
         // appear/disappear (the compass stops when you leave it).
+        // On a screen clearly wider than tall (iPhone Duo open, iPad on its
+        // side) the device turns sideways and each tab uses two columns.
+        GeometryReader { screen in
+        let wide = DeviceShape.isWide(screen.size)
         VStack(spacing: 0) {
             TabView(selection: $selectedTab) {
                 ContentView()
@@ -48,6 +52,7 @@ struct MainAppView: View {
                     .hidesSystemTabBar()
                     .tag(4)
             }
+            .environment(\.deviceIsWide, wide)
             // Scrolling pages stay on the device's face.
             // Round only the top corners: the face runs on into the keys.
             // No mask while SOS flashes, so the light reaches the screen's
@@ -73,10 +78,11 @@ struct MainAppView: View {
         }
         .background(BeaconBody(theme: theme).opacity(shell ? 1 : 0))
         .overlay(BeaconBody(theme: theme, screwsOnly: true).opacity(shell ? 1 : 0))
-        .frame(maxWidth: shell ? 440 : .infinity)
+        .frame(maxWidth: shell ? (wide ? 1000 : 440) : .infinity)
         .padding(.horizontal, shell ? 10 : 0)
         .padding(.vertical, shell ? 6 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
         .background(barBackdrop.edgesIgnoringSafeArea(.all))
         // The keyboard slides over the keys instead of pushing them up into
         // the page; the Log tab keeps its note and Save at the top.
@@ -98,6 +104,28 @@ struct MainAppView: View {
     private var barBackdrop: Color {
         if deck.broadcasting || !theme.isModern { return .black }
         return theme.background.darker(0.4)
+    }
+}
+
+// MARK: - Sideways device
+
+enum DeviceShape {
+    /// Wide enough for two columns: the open iPhone Duo, an iPad on its
+    /// side. Phones (portrait only) never are.
+    static func isWide(_ size: CGSize) -> Bool {
+        size.width >= 700 && size.width > size.height * 1.15
+    }
+}
+
+private struct DeviceIsWideKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The device is sideways: lay the tab out in two columns.
+    var deviceIsWide: Bool {
+        get { self[DeviceIsWideKey.self] }
+        set { self[DeviceIsWideKey.self] = newValue }
     }
 }
 
