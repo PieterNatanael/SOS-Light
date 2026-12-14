@@ -3,7 +3,8 @@
 //  SOS Light
 //
 //  App-wide look. "Classic" is the original high-contrast black & white.
-//  The other looks are "materials" (Clay, Graphite, Moss, Harbor): moulded,
+//  The other looks are "materials" (Clay, Graphite, Moss, Harbor, Steel,
+//  Coyote, Glacier): moulded,
 //  device-like colours for the tactile SOS controls, with matching cards,
 //  sentence-case labels and one accent. Clay is the default, and every look
 //  is free for everyone.
@@ -26,6 +27,9 @@ enum AppLook: String, CaseIterable, Identifiable {
     case classic
     case moss
     case harbor
+    case steel
+    case coyote
+    case glacier
 
     static let storageKey = "App.look"
     /// For everyone who never picked a look.
@@ -39,6 +43,9 @@ enum AppLook: String, CaseIterable, Identifiable {
         case .moss: return "Moss"
         case .harbor: return "Harbor"
         case .clay: return "Clay"
+        case .steel: return "Steel"
+        case .coyote: return "Coyote"
+        case .glacier: return "Glacier"
         }
     }
 
@@ -49,6 +56,9 @@ enum AppLook: String, CaseIterable, Identifiable {
         case .moss: return "Olive green with mustard"
         case .harbor: return "Deep navy with amber"
         case .clay: return "Terracotta with cream"
+        case .steel: return "Mid grey with safety orange"
+        case .coyote: return "Tactical tan with cream"
+        case .glacier: return "Petrol teal with ice"
         }
     }
 
@@ -107,6 +117,15 @@ struct Theme {
         case .clay: return Palette(
             background: 0x9C4A27, surface: 0x6F321A, elevated: 0xA9552F, secondary: 0xFFE2D0, accent: 0xFFE7BE, onAccent: 0x3A1C0F,
             well: 0x6F321A, cap: 0x8A3D1E, key: 0x3A1C0F, shutter: 0xF1D7A4, onShutter: 0x3A1C0F, ring: 0xFFE7BE)
+        case .steel: return Palette(
+            background: 0x4E5459, surface: 0x353A3E, elevated: 0x5E656B, secondary: 0xD3D7DB, accent: 0xFFC27A, onAccent: 0x3A2205,
+            well: 0x353A3E, cap: 0x41464B, key: 0x1E2124, shutter: 0xE9EAEB, onShutter: 0x2A2E31, ring: 0xFF8C2E)
+        case .coyote: return Palette(
+            background: 0x7A6141, surface: 0x56432C, elevated: 0x87704F, secondary: 0xEEE1CC, accent: 0xF6E7C1, onAccent: 0x3A2C16,
+            well: 0x56432C, cap: 0x6A5436, key: 0x2A2117, shutter: 0xEBDDB8, onShutter: 0x3A2C16, ring: 0xB5C96A)
+        case .glacier: return Palette(
+            background: 0x1E5257, surface: 0x133A3E, elevated: 0x29656B, secondary: 0xC4DCDD, accent: 0xBFF1EE, onAccent: 0x0E2B2E,
+            well: 0x133A3E, cap: 0x174548, key: 0x0C1F21, shutter: 0xE2F4F2, onShutter: 0x133A3E, ring: 0x7FE3DA)
         }
     }
 
