@@ -639,18 +639,30 @@ struct SettingsButton: View {
 // MARK: - App icon
 
 enum AppIconOption: String, CaseIterable, Identifiable {
+    // Every icon is the tuxedo cat; they differ in the colour behind it.
+    // The raw values are asset names. Midnight, Ocean and Forest keep the
+    // names of the old text icons, so a Supporter who chose one of those
+    // gets the matching cat after updating, with no prompt.
     case standard = "Default"
-    case original = "Original"
     case midnight = "Midnight"
     case ocean = "Ocean"
     case forest = "Forest"
     case twilight = "Twilight"
+    case steel = "Steel"
+    case coyote = "Coyote"
+    case glacier = "Glacier"
 
     var id: String { rawValue }
-    /// The main icon is the tuxedo cat; "Original" is the icon SOS Light
-    /// had before, kept free so nobody loses the icon they knew.
-    var name: String { self == .standard ? "Tuxedo" : rawValue }
-    var requiresSupporter: Bool { self != .standard && self != .original }
+    var name: String {
+        switch self {
+        case .standard: return "Clay"
+        case .midnight: return "Graphite"
+        case .ocean: return "Harbor"
+        case .forest: return "Moss"
+        default: return rawValue
+        }
+    }
+    var requiresSupporter: Bool { self != .standard }
 
     /// Name in the asset catalog (nil = the primary icon).
     var iconName: String? { self == .standard ? nil : "AppIcon-\(rawValue)" }
@@ -674,7 +686,7 @@ struct AppIconPickerView: View {
             theme.backgroundView
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Choose the icon on your Home Screen. Tuxedo and Original are free; the others are a Supporter extra.")
+                    Text("Choose the colour behind the cat on your Home Screen. Clay is free; the other colours are a Supporter extra.")
                         .font(.subheadline)
                         .foregroundColor(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
