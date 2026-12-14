@@ -640,14 +640,17 @@ struct SettingsButton: View {
 
 enum AppIconOption: String, CaseIterable, Identifiable {
     case standard = "Default"
+    case original = "Original"
     case midnight = "Midnight"
     case ocean = "Ocean"
     case forest = "Forest"
     case twilight = "Twilight"
 
     var id: String { rawValue }
-    var name: String { rawValue }
-    var requiresSupporter: Bool { self != .standard }
+    /// The main icon is the tuxedo cat; "Original" is the icon SOS Light
+    /// had before, kept free so nobody loses the icon they knew.
+    var name: String { self == .standard ? "Tuxedo" : rawValue }
+    var requiresSupporter: Bool { self != .standard && self != .original }
 
     /// Name in the asset catalog (nil = the primary icon).
     var iconName: String? { self == .standard ? nil : "AppIcon-\(rawValue)" }
@@ -671,7 +674,7 @@ struct AppIconPickerView: View {
             theme.backgroundView
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Choose the icon on your Home Screen. Alternative icons are a Supporter extra.")
+                    Text("Choose the icon on your Home Screen. Tuxedo and Original are free; the others are a Supporter extra.")
                         .font(.subheadline)
                         .foregroundColor(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
