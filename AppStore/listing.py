@@ -15,7 +15,7 @@ VERSION = "d57fb56b-c95a-45f2-9331-5bcd9caa4854"   # 1.33.8, prepare for submiss
 INFO = "34d4d498-c52b-4fef-8b04-a6d5ebb37393"      # app info being prepared
 PRIVACY = "https://gogoodmood.com/apps/en/sos-light/privacy/"
 TERMS = "https://gogoodmood.com/apps/en/sos-light/terms/"
-SUPPORT = "https://github.com/PieterNatanael/SOS-Light"
+SUPPORT = "https://gogoodmood.com/apps/en/sos-light/"
 LIMITS = dict(name=30, subtitle=30, keywords=100, promotionalText=170, description=4000, whatsNew=4000)
 VERSION_KEYS = ("description", "keywords", "promotionalText", "whatsNew")
 
@@ -531,8 +531,7 @@ if mode == "upload":
                          "attributes": {"locale": loc},
                          "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VERSION}}}}})
             have[loc] = r["data"]["id"]
-        if loc != "en-US":
-            attrs["supportUrl"] = SUPPORT   # a new language can arrive without one
+        attrs["supportUrl"] = SUPPORT   # every language, English included
         asc.call("PATCH", f"/v1/appStoreVersionLocalizations/{have[loc]}",
                  {"data": {"type": "appStoreVersionLocalizations", "id": have[loc], "attributes": attrs}})
         print(loc, "version text set")
@@ -544,5 +543,5 @@ elif mode == "verify":
         bad = [k for k in ("name", "subtitle") if d[k] is not None and info.get(loc, {}).get(k) != d[k]]
         bad += [k for k in VERSION_KEYS if d[k] is not None and ver.get(loc, {}).get(k) != d[k]]
         if info.get(loc, {}).get("privacyPolicyUrl") != PRIVACY: bad.append("privacyPolicyUrl")
-        if not ver.get(loc, {}).get("supportUrl"): bad.append("supportUrl")
+        if ver.get(loc, {}).get("supportUrl") != SUPPORT: bad.append("supportUrl")
         print(f"{loc:8}", "OK" if not bad else f"MISMATCH {bad}")
