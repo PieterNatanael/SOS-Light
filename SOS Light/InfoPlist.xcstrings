@@ -1,150 +1,162 @@
 {
-  "sourceLanguage": "en",
-  "version": "1.0",
-  "strings": {
-    "NSLocationAlwaysAndWhenInUseUsageDescription": {
-      "comment": "Location permission prompt",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started."
-          }
-        },
-        "es-MX": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si activas el seguimiento en segundo plano, SOS Light sigue registrando tu recorrido con la pantalla bloqueada para que el mapa te guíe de regreso al punto de partida."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si vous activez le suivi en arrière-plan, SOS Light continue d'enregistrer votre tracé écran verrouillé, pour que la carte puisse vous ramener à votre point de départ."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn du die Hintergrundaufzeichnung einschaltest, zeichnet SOS Light deine Spur auch bei gesperrtem Bildschirm weiter auf, damit dich die Karte zurück zum Ausgangspunkt führen kann."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se você ativar o rastreamento em segundo plano, o SOS Light continua registrando sua trilha com a tela bloqueada, para que o mapa possa guiar você de volta ao ponto de partida."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バックグラウンド記録をオンにすると、画面がロックされていてもSOS Lightが軌跡を記録し続け、地図で出発地点まで案内できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백그라운드 추적을 켜면 화면이 잠겨 있어도 SOS Light가 이동 경로를 계속 기록해, 지도가 출발 지점까지 안내할 수 있습니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "如果你开启后台记录，SOS Light 会在锁屏时继续记录你的轨迹，让地图能带你回到出发点。"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se attivi il tracciamento in background, SOS Light continua a registrare il percorso anche a schermo bloccato, così la mappa può riportarti al punto di partenza."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als je tracking op de achtergrond aanzet, blijft SOS Light je route opnemen terwijl het scherm vergrendeld is, zodat de kaart je terug kan leiden naar je vertrekpunt."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jika kamu menyalakan pelacakan di latar belakang, SOS Light terus merekam jejakmu saat layar terkunci, agar peta bisa memandumu kembali ke titik awal."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SOS Light"
           }
         }
       }
     },
-    "NSLocationWhenInUseUsageDescription": {
-      "comment": "Location permission prompt",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light uses your location to put your coordinates in the help message you send to your emergency contacts, to show where you are on the compass, to add your position to SOS Log entries, to record a trail that guides you back to where you started, to point you back to the place you saved in Where I'm Staying, and to search your maps app for places near you."
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Location permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du die Hintergrundaufzeichnung einschaltest, zeichnet SOS Light deine Spur auch bei gesperrtem Bildschirm weiter auf, damit dich die Karte zurück zum Ausgangspunkt führen kann."
           }
         },
-        "es-MX": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light usa tu ubicación para poner tus coordenadas en el mensaje de ayuda que envías a tus contactos de emergencia, mostrar dónde estás en la brújula, agregar tu posición a las entradas del Registro SOS, registrar un recorrido que te guíe de regreso al punto de partida, llevarte de vuelta al lugar que guardaste en Mi hospedaje y buscar lugares cercanos en tu app de mapas."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you turn on background tracking, SOS Light keeps recording your trail while the screen is locked so the map can guide you back to where you started."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light utilise votre position pour ajouter vos coordonnées au message d'aide envoyé à vos contacts d'urgence, afficher où vous êtes sur la boussole, ajouter votre position aux entrées du Journal SOS, enregistrer un tracé qui vous ramène à votre point de départ, vous guider vers le lieu enregistré dans Mon hébergement et chercher des lieux proches dans votre app de cartes."
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si activas el seguimiento en segundo plano, SOS Light sigue registrando tu recorrido con la pantalla bloqueada para que el mapa te guíe de regreso al punto de partida."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light nutzt deinen Standort, um deine Koordinaten in die Hilfenachricht an deine Notfallkontakte einzufügen, deine Position auf dem Kompass zu zeigen, sie zu Einträgen im SOS-Protokoll hinzuzufügen, eine Spur zurück zum Ausgangspunkt aufzuzeichnen, dich zurück zu dem in Meine Unterkunft gespeicherten Ort zu führen und in deiner Karten-App nach Orten in der Nähe zu suchen."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous activez le suivi en arrière-plan, SOS Light continue d'enregistrer votre tracé écran verrouillé, pour que la carte puisse vous ramener à votre point de départ."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O SOS Light usa sua localização para colocar suas coordenadas na mensagem de ajuda enviada aos seus contatos de emergência, mostrar onde você está na bússola, adicionar sua posição aos registros do Registro SOS, gravar uma trilha que leva você de volta ao ponto de partida, guiar você até o lugar salvo em Minha hospedagem e buscar lugares próximos no seu app de mapas."
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika kamu menyalakan pelacakan di latar belakang, SOS Light terus merekam jejakmu saat layar terkunci, agar peta bisa memandumu kembali ke titik awal."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Lightは位置情報を使って、緊急連絡先に送る救助メッセージに座標を入れ、コンパスに現在地を表示し、SOS記録の記録に位置を追加し、出発地点へ戻るための軌跡を記録し、滞在先に保存した場所へ案内し、地図アプリで近くの場所を検索します。"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se attivi il tracciamento in background, SOS Light continua a registrare il percorso anche a schermo bloccato, così la mappa può riportarti al punto di partenza."
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light는 위치 정보를 사용해 긴급 연락처에 보내는 도움 요청 메시지에 좌표를 넣고, 나침반에 현재 위치를 표시하고, SOS 기록 기록에 위치를 추가하고, 출발 지점으로 돌아가는 경로를 기록하고, 내 숙소에 저장한 장소로 안내하고, 지도 앱에서 주변 장소를 검색합니다."
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックグラウンド記録をオンにすると、画面がロックされていてもSOS Lightが軌跡を記録し続け、地図で出発地点まで案内できます。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light 使用你的位置来：在发给紧急联系人的求助信息中加入你的坐标，在指南针上显示你的位置，为 SOS 日志 记录添加位置，记录带你回到出发点的轨迹，引导你回到在 我的住处 中保存的地点，并在地图应用中搜索附近的地点。"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백그라운드 추적을 켜면 화면이 잠겨 있어도 SOS Light가 이동 경로를 계속 기록해, 지도가 출발 지점까지 안내할 수 있습니다."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light usa la tua posizione per inserire le coordinate nel messaggio di aiuto che invii ai contatti di emergenza, mostrare dove sei sulla bussola, aggiungere la posizione alle voci del Registro SOS, registrare un percorso che ti riporta al punto di partenza, guidarti al luogo salvato in Dove alloggio e cercare luoghi vicini nell'app delle mappe."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je tracking op de achtergrond aanzet, blijft SOS Light je route opnemen terwijl het scherm vergrendeld is, zodat de kaart je terug kan leiden naar je vertrekpunt."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light gebruikt je locatie om je coördinaten in het hulpbericht aan je noodcontacten te zetten, je positie op het kompas te tonen, je positie aan items in het SOS-logboek toe te voegen, een route op te nemen die je terugleidt naar je vertrekpunt, je terug te leiden naar de plek die je in Mijn verblijf hebt bewaard en in je kaarten-app naar plekken in de buurt te zoeken."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você ativar o rastreamento em segundo plano, o SOS Light continua registrando sua trilha com a tela bloqueada, para que o mapa possa guiar você de volta ao ponto de partida."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS Light memakai lokasimu untuk menambahkan koordinat ke pesan bantuan yang kamu kirim ke kontak darurat, menunjukkan posisimu di kompas, menambahkan posisi ke catatan Catatan SOS, merekam jejak yang memandumu kembali ke titik awal, memandumu kembali ke tempat yang kamu simpan di Tempat Menginap, dan mencari tempat terdekat di aplikasi peta."
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你开启后台记录，SOS Light 会在锁屏时继续记录你的轨迹，让地图能带你回到出发点。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Location permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light nutzt deinen Standort, um deine Koordinaten in die Hilfenachricht an deine Notfallkontakte einzufügen, deine Position auf dem Kompass zu zeigen, sie zu Einträgen im SOS-Protokoll hinzuzufügen, eine Spur zurück zum Ausgangspunkt aufzuzeichnen, dich zurück zu dem in Meine Unterkunft gespeicherten Ort zu führen und in deiner Karten-App nach Orten in der Nähe zu suchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light uses your location to put your coordinates in the help message you send to your emergency contacts, to show where you are on the compass, to add your position to SOS Log entries, to record a trail that guides you back to where you started, to point you back to the place you saved in Where I'm Staying, and to search your maps app for places near you."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light usa tu ubicación para poner tus coordenadas en el mensaje de ayuda que envías a tus contactos de emergencia, mostrar dónde estás en la brújula, agregar tu posición a las entradas del Registro SOS, registrar un recorrido que te guíe de regreso al punto de partida, llevarte de vuelta al lugar que guardaste en Mi hospedaje y buscar lugares cercanos en tu app de mapas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light utilise votre position pour ajouter vos coordonnées au message d'aide envoyé à vos contacts d'urgence, afficher où vous êtes sur la boussole, ajouter votre position aux entrées du Journal SOS, enregistrer un tracé qui vous ramène à votre point de départ, vous guider vers le lieu enregistré dans Mon hébergement et chercher des lieux proches dans votre app de cartes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light memakai lokasimu untuk menambahkan koordinat ke pesan bantuan yang kamu kirim ke kontak darurat, menunjukkan posisimu di kompas, menambahkan posisi ke catatan Catatan SOS, merekam jejak yang memandumu kembali ke titik awal, memandumu kembali ke tempat yang kamu simpan di Tempat Menginap, dan mencari tempat terdekat di aplikasi peta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light usa la tua posizione per inserire le coordinate nel messaggio di aiuto che invii ai contatti di emergenza, mostrare dove sei sulla bussola, aggiungere la posizione alle voci del Registro SOS, registrare un percorso che ti riporta al punto di partenza, guidarti al luogo salvato in Dove alloggio e cercare luoghi vicini nell'app delle mappe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Lightは位置情報を使って、緊急連絡先に送る救助メッセージに座標を入れ、コンパスに現在地を表示し、SOS記録の記録に位置を追加し、出発地点へ戻るための軌跡を記録し、滞在先に保存した場所へ案内し、地図アプリで近くの場所を検索します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light는 위치 정보를 사용해 긴급 연락처에 보내는 도움 요청 메시지에 좌표를 넣고, 나침반에 현재 위치를 표시하고, SOS 기록 기록에 위치를 추가하고, 출발 지점으로 돌아가는 경로를 기록하고, 내 숙소에 저장한 장소로 안내하고, 지도 앱에서 주변 장소를 검색합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light gebruikt je locatie om je coördinaten in het hulpbericht aan je noodcontacten te zetten, je positie op het kompas te tonen, je positie aan items in het SOS-logboek toe te voegen, een route op te nemen die je terugleidt naar je vertrekpunt, je terug te leiden naar de plek die je in Mijn verblijf hebt bewaard en in je kaarten-app naar plekken in de buurt te zoeken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O SOS Light usa sua localização para colocar suas coordenadas na mensagem de ajuda enviada aos seus contatos de emergência, mostrar onde você está na bússola, adicionar sua posição aos registros do Registro SOS, gravar uma trilha que leva você de volta ao ponto de partida, guiar você até o lugar salvo em Minha hospedagem e buscar lugares próximos no seu app de mapas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS Light 使用你的位置来：在发给紧急联系人的求助信息中加入你的坐标，在指南针上显示你的位置，为 SOS 日志 记录添加位置，记录带你回到出发点的轨迹，引导你回到在 我的住处 中保存的地点，并在地图应用中搜索附近的地点。"
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

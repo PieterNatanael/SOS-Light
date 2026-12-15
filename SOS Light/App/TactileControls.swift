@@ -1283,8 +1283,8 @@ struct BeaconBreathDial<Content: View>: View {
 
 /// SOS Light's mascot: the tuxedo cat from the app icon, in its SOS collar.
 /// It appears only on calm screens (Relax, an empty Log, Support), never on
-/// the SOS tab or a screen used in an emergency, and not in Classic, which
-/// stays strictly black and white. It is decoration, so VoiceOver skips it.
+/// the SOS tab or a screen used in an emergency. It shows in every look.
+/// It is decoration, so VoiceOver skips it.
 struct CatMascot: View {
     enum Pose: String {
         case stoic = "CatStoic"

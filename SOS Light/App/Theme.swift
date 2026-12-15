@@ -82,9 +82,11 @@ enum AppLook: String, CaseIterable, Identifiable {
 struct Theme {
     let look: AppLook
 
-    /// Every look except Classic shares the modern styling (tactile
+    /// Every look, Classic included, shares the device styling (tactile
     /// controls, filled cards, sentence case); they differ only in colour.
-    var isModern: Bool { look != .classic }
+    /// Classic is the high-contrast one: a black body with white keys.
+    /// (The SOS flash still switches the controls to flat black and white.)
+    var isModern: Bool { true }
 
     // MARK: Colours
 
@@ -104,7 +106,9 @@ struct Theme {
 
     private var palette: Palette? {
         switch look {
-        case .classic: return nil
+        case .classic: return Palette(
+            background: 0x161616, surface: 0x050505, elevated: 0x2A2A2A, secondary: 0xD6D6D6, accent: 0xFFFFFF, onAccent: 0x000000,
+            well: 0x050505, cap: 0x202020, key: 0x000000, shutter: 0xFFFFFF, onShutter: 0x000000, ring: 0xFFFFFF)
         case .graphite: return Palette(
             background: 0x2B2D2F, surface: 0x1B1C1E, elevated: 0x393C3F, secondary: 0xB9BCC0, accent: 0xB8E23C, onAccent: 0x1F2A05,
             well: 0x1B1C1E, cap: 0x25272A, key: 0x111213, shutter: 0xECECEC, onShutter: 0x1B1C1E, ring: 0xB8E23C)
