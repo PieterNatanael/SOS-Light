@@ -83,7 +83,10 @@ struct MainAppView: View {
         }
         .background(BeaconBody(theme: theme).opacity(shell ? 1 : 0))
         .overlay(BeaconBody(theme: theme, screwsOnly: true).opacity(shell ? 1 : 0))
-        .frame(maxWidth: shell ? (wide ? 1000 : (zoom > 1 ? 500 : 440)) : .infinity)
+        // On iPad the device keeps phone-like proportions and floats in the
+        // middle, with the backdrop showing all round, like a gadget.
+        .frame(maxWidth: shell ? (wide ? (zoom > 1 ? 900 : 1000) : (zoom > 1 ? 460 : 440)) : .infinity,
+               maxHeight: shell && zoom > 1 ? (wide ? 700 : 880) : .infinity)
         .padding(.horizontal, shell ? 10 : 0)
         .padding(.vertical, shell ? 6 : 0)
         .frame(width: canvas.width, height: canvas.height)
@@ -118,13 +121,15 @@ struct MainAppView: View {
 
 enum DeviceShape {
     /// How much to scale the device up: 1 on phones and the iPhone Duo,
-    /// more on an iPad so the device fills its screen like it fills a phone.
+    /// a little more on an iPad. Kept to 1.2 at most: iPad points are
+    /// already physically larger than iPhone points, so the keys end up
+    /// about 1.3-1.4x their iPhone size, a gadget rather than a kiosk.
     static func zoom(for size: CGSize) -> CGFloat {
         guard min(size.width, size.height) >= 700 else { return 1 }
-        // Aim for a phone-like canvas height: portrait about 900 pt, on its
-        // side about 680 pt (the open iPhone Duo's height).
-        let target: CGFloat = size.height > size.width ? 900 : 680
-        return max(1, min(size.height / target, 1.8))
+        // Leave room around the device: portrait needs about 1050 pt of
+        // height for a 1.0 scale, on its side about 780 pt.
+        let room: CGFloat = size.height > size.width ? 1050 : 780
+        return max(1, min(size.height / room, 1.2))
     }
 
     /// Wide enough for two columns: the open iPhone Duo, an iPad on its
