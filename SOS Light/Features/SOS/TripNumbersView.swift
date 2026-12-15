@@ -36,11 +36,11 @@ struct TripNumber: Codable, Identifiable, Equatable {
 
         var title: String {
             switch self {
-            case .embassy: return "Embassy or consulate"
-            case .insurance: return "Travel insurance"
-            case .bank: return "Bank, for a lost card"
-            case .local: return "Local contact"
-            case .other: return "Other number"
+            case .embassy: return String(localized: "Embassy or consulate")
+            case .insurance: return String(localized: "Travel insurance")
+            case .bank: return String(localized: "Bank, for a lost card")
+            case .local: return String(localized: "Local contact")
+            case .other: return String(localized: "Other number")
             }
         }
 
@@ -57,62 +57,62 @@ struct TripNumber: Codable, Identifiable, Equatable {
         /// Why it is worth saving, shown before one has been added.
         var hint: String {
             switch self {
-            case .embassy: return "The phone number and address of your country's embassy where you're going."
-            case .insurance: return "The insurer's 24-hour emergency line and your policy number."
-            case .bank: return "The line to call from abroad to block a lost or stolen card."
-            case .local: return "Your host, guide or driver, or a friend who lives there."
-            case .other: return "An airline, tour operator, car hire desk or anyone else."
+            case .embassy: return String(localized: "The phone number and address of your country's embassy where you're going.")
+            case .insurance: return String(localized: "The insurer's 24-hour emergency line and your policy number.")
+            case .bank: return String(localized: "The line to call from abroad to block a lost or stolen card.")
+            case .local: return String(localized: "Your host, guide or driver, or a friend who lives there.")
+            case .other: return String(localized: "An airline, tour operator, car hire desk or anyone else.")
             }
         }
 
         var namePrompt: String {
             switch self {
-            case .embassy: return "Embassy or consulate"
-            case .insurance: return "Insurer's name"
-            case .bank: return "Bank or card name"
-            case .local, .other: return "Name"
+            case .embassy: return String(localized: "Embassy or consulate")
+            case .insurance: return String(localized: "Insurer's name")
+            case .bank: return String(localized: "Bank or card name")
+            case .local, .other: return String(localized: "Name")
             }
         }
 
         var phonePrompt: String {
             switch self {
-            case .insurance: return "24-hour emergency line"
-            case .bank: return "Lost-card line"
-            case .embassy, .local, .other: return "Phone number"
+            case .insurance: return String(localized: "24-hour emergency line")
+            case .bank: return String(localized: "Lost-card line")
+            case .embassy, .local, .other: return String(localized: "Phone number")
             }
         }
 
         var phoneFooter: String {
             switch self {
             case .insurance, .bank:
-                return "Use the line for calls from abroad if there is one. Include the country code, such as +44."
+                return String(localized: "Use the line for calls from abroad if there is one. Include the country code, such as +44.")
             case .embassy, .local, .other:
-                return "Include the country code, such as +44, so the call works from any country."
+                return String(localized: "Include the country code, such as +44, so the call works from any country.")
             }
         }
 
         var noteHeader: String {
             switch self {
-            case .embassy: return "Address"
-            case .insurance: return "Policy number"
-            case .bank, .local, .other: return "Note (optional)"
+            case .embassy: return String(localized: "Address")
+            case .insurance: return String(localized: "Policy number")
+            case .bank, .local, .other: return String(localized: "Note (optional)")
             }
         }
 
         var notePrompt: String {
             switch self {
-            case .embassy: return "Street address"
-            case .insurance: return "Policy number"
-            case .bank: return "Which card it is for"
-            case .local: return "Who they are"
-            case .other: return "Anything to remember"
+            case .embassy: return String(localized: "Street address")
+            case .insurance: return String(localized: "Policy number")
+            case .bank: return String(localized: "Which card it is for")
+            case .local: return String(localized: "Who they are")
+            case .other: return String(localized: "Anything to remember")
             }
         }
 
         var noteFooter: String {
             switch self {
-            case .bank: return "Don't save card numbers, PINs or passwords here."
-            case .embassy, .insurance, .local, .other: return "Saved only on this iPhone."
+            case .bank: return String(localized: "Don't save card numbers, PINs or passwords here.")
+            case .embassy, .insurance, .local, .other: return String(localized: "Saved only on this iPhone.")
             }
         }
 
@@ -120,7 +120,7 @@ struct TripNumber: Codable, Identifiable, Equatable {
         /// not explain itself.
         var notePrefix: String? {
             switch self {
-            case .insurance: return "Policy number"
+            case .insurance: return String(localized: "Policy number")
             case .embassy, .bank, .local, .other: return nil
             }
         }
@@ -128,9 +128,9 @@ struct TripNumber: Codable, Identifiable, Equatable {
         /// What the copy button copies, for VoiceOver.
         var noteName: String {
             switch self {
-            case .embassy: return "address"
-            case .insurance: return "policy number"
-            case .bank, .local, .other: return "note"
+            case .embassy: return String(localized: "address")
+            case .insurance: return String(localized: "policy number")
+            case .bank, .local, .other: return String(localized: "note")
             }
         }
     }
@@ -214,7 +214,7 @@ final class TripNumbersStore: ObservableObject {
 }
 
 enum TripNumbers {
-    static let title = "Trip Numbers"
+    static let title = String(localized: "Trip Numbers")
     static let icon = "phone.circle.fill"
 
     /// The kinds suggested until one of each is saved.
@@ -375,7 +375,7 @@ struct TripNumbersView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel(copied ? "Copied" : "Copy \(number.kind.noteName)")
+            .accessibilityLabel(copied ? String(localized: "Copied") : String(localized: "Copy \(number.kind.noteName)"))
         }
         .padding(.top, 2)
     }
@@ -384,7 +384,7 @@ struct TripNumbersView: View {
 
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(theme.label(store.numbers.isEmpty ? "Worth saving" : "Still worth saving"))
+            Text(theme.label(store.numbers.isEmpty ? String(localized: "Worth saving") : String(localized: "Still worth saving")))
                 .font(theme.isModern ? .title3.bold() : .caption.bold())
                 .tracking(theme.isModern ? 0 : 1)
                 .foregroundColor(theme.isModern ? theme.textPrimary : theme.textSecondary)
@@ -435,9 +435,9 @@ struct TripNumbersView: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 12) {
-            tip("globe", "Save each number with its country code, such as +44. Banks and insurers often have a separate line for calls from abroad: save that one.")
-            tip("doc.text", "Keep a paper copy too. If your phone is the thing that is lost or stolen, you'll need these numbers without it.")
-            tip("lock.fill", "Phone numbers and reference numbers only. Don't save card numbers, PINs or passwords here.")
+            tip("globe", String(localized: "Save each number with its country code, such as +44. Banks and insurers often have a separate line for calls from abroad: save that one."))
+            tip("doc.text", String(localized: "Keep a paper copy too. If your phone is the thing that is lost or stolen, you'll need these numbers without it."))
+            tip("lock.fill", String(localized: "Phone numbers and reference numbers only. Don't save card numbers, PINs or passwords here."))
         }
         .themedCard(theme, padding: 14)
     }
@@ -525,7 +525,7 @@ private struct TripNumberEditor: View {
                 .themedRows(theme)
             }
             .themedList(theme)
-            .navigationTitle(isNew ? "Add Number" : "Edit Number")
+            .navigationTitle(isNew ? String(localized: "Add Number") : String(localized: "Edit Number"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

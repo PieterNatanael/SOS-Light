@@ -1,0 +1,10 @@
+"Start ${applicationName}" = "Starte ${applicationName}";
+"Start SOS with ${applicationName}" = "Starte SOS mit ${applicationName}";
+"${applicationName} SOS" = "${applicationName} SOS";
+"Help me with ${applicationName}" = "Hilf mir mit ${applicationName}";
+"Send my location with ${applicationName}" = "Sende meinen Standort mit ${applicationName}";
+"${applicationName} send my location" = "${applicationName} sende meinen Standort";
+"Sound alarm with ${applicationName}" = "Löse den Alarm mit ${applicationName} aus";
+"${applicationName} alarm" = "${applicationName} Alarm";
+"Stop ${applicationName}" = "Stoppe ${applicationName}";
+"Stop SOS with ${applicationName}" = "Stoppe SOS mit ${applicationName}";

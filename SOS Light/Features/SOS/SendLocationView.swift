@@ -34,7 +34,7 @@ struct SendLocationView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(theme.label("Send my location"))
+                    Text(theme.label(String(localized: "Send my location")))
                         .font(theme.titleFont(28))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
@@ -44,7 +44,7 @@ struct SendLocationView: View {
                     VStack(spacing: 10) {
                         Button(action: sendText) {
                             Label(
-                                contactsStore.contacts.isEmpty ? "Send Text Message" : "Text My Emergency Contacts",
+                                contactsStore.contacts.isEmpty ? String(localized: "Send Text Message") : String(localized: "Text My Emergency Contacts"),
                                 systemImage: "message.fill"
                             )
                         }
@@ -117,8 +117,8 @@ struct SendLocationView: View {
                 }
                 .foregroundColor(.white)
                 Text(location.horizontalAccuracy >= 0
-                     ? "Accuracy: about \(Int(location.horizontalAccuracy.rounded())) m"
-                     : "Accuracy unknown")
+                     ? String(localized: "Accuracy: about \(Int(location.horizontalAccuracy.rounded())) m")
+                     : String(localized: "Accuracy unknown"))
                     .font(.footnote)
                     .foregroundColor(theme.textSecondary)
             } else {
@@ -131,7 +131,7 @@ struct SendLocationView: View {
 
             if !locationProvider.isDenied {
                 Button(action: { locationProvider.refresh() }) {
-                    Label(locationProvider.isLocating ? "Updating…" : "Update Location", systemImage: "arrow.clockwise")
+                    Label(locationProvider.isLocating ? String(localized: "Updating…") : String(localized: "Update Location"), systemImage: "arrow.clockwise")
                         .font(.footnote.bold())
                         .foregroundColor(theme.textSecondary)
                 }
@@ -143,7 +143,7 @@ struct SendLocationView: View {
 
     private var messagePreview: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(theme.label("Message preview"))
+            Text(theme.label(String(localized: "Message preview")))
                 .font(.caption.bold())
                 .tracking(1)
                 .foregroundColor(theme.textSecondary)
@@ -157,7 +157,7 @@ struct SendLocationView: View {
 
     private var contactsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(theme.label("Emergency contacts"))
+            Text(theme.label(String(localized: "Emergency contacts")))
                 .font(.caption.bold())
                 .tracking(1)
                 .foregroundColor(theme.textSecondary)
@@ -255,9 +255,9 @@ final class SendLocationPresenter: NSObject, ObservableObject, MFMessageComposeV
         controller.dismiss(animated: true)
         switch result {
         case .sent:
-            statusMessage = "Message sent."
+            statusMessage = String(localized: "Message sent.")
         case .failed:
-            statusMessage = "Message failed to send. Try again, or move to get a better signal."
+            statusMessage = String(localized: "Message failed to send. Try again, or move to get a better signal.")
         default:
             statusMessage = nil
         }

@@ -12,14 +12,14 @@ struct CompassMarkView: View {
 
     private var directionText: String {
         switch degree {
-        case 0: return "N"
-        case 45: return "NE"
-        case 90: return "E"
-        case 135: return "SE"
-        case 180: return "S"
-        case 225: return "SW"
-        case 270: return "W"
-        case 315: return "NW"
+        case 0: return String(localized: "N", comment: "Compass direction abbreviation")
+        case 45: return String(localized: "NE", comment: "Compass direction abbreviation")
+        case 90: return String(localized: "E", comment: "Compass direction abbreviation")
+        case 135: return String(localized: "SE", comment: "Compass direction abbreviation")
+        case 180: return String(localized: "S", comment: "Compass direction abbreviation")
+        case 225: return String(localized: "SW", comment: "Compass direction abbreviation")
+        case 270: return String(localized: "W", comment: "Compass direction abbreviation")
+        case 315: return String(localized: "NW", comment: "Compass direction abbreviation")
         default: return ""
         }
     }

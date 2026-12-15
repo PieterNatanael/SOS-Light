@@ -55,9 +55,9 @@ final class DirectionLocationHandler: NSObject, ObservableObject, CLLocationMana
 
         let distance = userLoc.distance(from: CLLocation(latitude: target.latitude, longitude: target.longitude))
         if distance < 1000 {
-            distanceText = String(format: "%.0f meters", distance)
+            distanceText = String(format: String(localized: "%.0f meters"), distance)
         } else {
-            distanceText = String(format: "%.2f km", distance / 1000)
+            distanceText = String(format: String(localized: "%.2f km"), distance / 1000)
         }
     }
 

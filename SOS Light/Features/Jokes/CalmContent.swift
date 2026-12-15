@@ -539,30 +539,30 @@ enum CalmContent {
     // Practical, true guidance for waiting to be found. Never promises that
     // help is coming — the app can't know that.
     static let waitingSteps: [(icon: String, title: String, detail: String)] = [
-        ("figure.stand", "Stay where you are",
-         "If you've already called or texted for help, stay put. A person who isn't moving is much easier to find."),
-        ("light.max", "Signal, then listen",
-         "Every 10–15 minutes, run SOS for a minute or give three loud whistles or shouts. Then stay quiet and listen for a reply. Tap Remind on the SOS screen and SOS Light will tell you when."),
-        ("ear", "Keep your ears free",
-         "Don't play music. Rescuers often call out and listen for an answer."),
-        ("battery.25", "Save battery",
-         "Use Low Power SOS, turn brightness down, and lock your screen between signals."),
-        ("thermometer.snowflake", "Stay warm and dry",
-         "Get out of wind and rain, sit on something rather than bare ground, and cover your head."),
-        ("eye", "Be easy to see",
-         "Spread bright clothing in an open spot. At night, light is your best signal."),
-        ("drop", "Sip water if you have it",
-         "Small sips help you stay clear-headed.")
+        ("figure.stand", String(localized: "Stay where you are"),
+         String(localized: "If you've already called or texted for help, stay put. A person who isn't moving is much easier to find.")),
+        ("light.max", String(localized: "Signal, then listen"),
+         String(localized: "Every 10–15 minutes, run SOS for a minute or give three loud whistles or shouts. Then stay quiet and listen for a reply. Tap Remind on the SOS screen and SOS Light will tell you when.")),
+        ("ear", String(localized: "Keep your ears free"),
+         String(localized: "Don't play music. Rescuers often call out and listen for an answer.")),
+        ("battery.25", String(localized: "Save battery"),
+         String(localized: "Use Low Power SOS, turn brightness down, and lock your screen between signals.")),
+        ("thermometer.snowflake", String(localized: "Stay warm and dry"),
+         String(localized: "Get out of wind and rain, sit on something rather than bare ground, and cover your head.")),
+        ("eye", String(localized: "Be easy to see"),
+         String(localized: "Spread bright clothing in an open spot. At night, light is your best signal.")),
+        ("drop", String(localized: "Sip water if you have it"),
+         String(localized: "Small sips help you stay clear-headed."))
     ]
 
     // 5-4-3-2-1 grounding: a common technique for calming panic by focusing
     // on the senses.
     static let groundingSteps: [String] = [
-        "Name 5 things you can see.",
-        "Name 4 things you can touch.",
-        "Name 3 things you can hear.",
-        "Name 2 things you can smell.",
-        "Name 1 slow breath you can take right now."
+        String(localized: "Name 5 things you can see."),
+        String(localized: "Name 4 things you can touch."),
+        String(localized: "Name 3 things you can hear."),
+        String(localized: "Name 2 things you can smell."),
+        String(localized: "Name 1 slow breath you can take right now.")
     ]
 }
 

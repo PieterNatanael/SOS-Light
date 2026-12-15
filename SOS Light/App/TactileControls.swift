@@ -348,7 +348,7 @@ struct TactileToggleStyle: ToggleStyle {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityValue(configuration.isOn ? String(localized: "On") : String(localized: "Off"))
         .accessibilityAction { configuration.isOn.toggle() }
     }
 }
@@ -482,9 +482,9 @@ struct TactileDateField: View {
             Text(title)
             Spacer(minLength: 8)
             key(Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)),
-                hint: "Choose the day") { editing = .date }
+                hint: String(localized: "Choose the day")) { editing = .date }
             key(Text(date, format: .dateTime.hour().minute()),
-                hint: "Choose the time") { editing = .hourAndMinute }
+                hint: String(localized: "Choose the time")) { editing = .hourAndMinute }
         }
         .sheet(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             TactileDateSheet(title: title, date: $date, minimum: minimum,

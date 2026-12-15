@@ -128,7 +128,7 @@ private extension MapView {
     var header: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                BeaconStamp(text: "SOS·Map", size: 15, palette: palette)
+                BeaconStamp(text: String(localized: "SOS·Map"), size: 15, palette: palette)
                     .accessibilityLabel("Map")
                     .accessibilityAddTraits(.isHeader)
                 // Network light: lit while online; maps you viewed before
@@ -139,10 +139,10 @@ private extension MapView {
                                                    : (palette.flat ? Color.white : Color(red: 0.45, green: 0.85, blue: 0.4)))
                         .overlay(Circle().strokeBorder(palette.label.opacity(mapManager.isOffline ? 0.7 : 0), lineWidth: 1.5))
                         .frame(width: 8, height: 8)
-                    BeaconStamp(text: mapManager.isOffline ? "Offline" : "Online", size: 10, palette: palette)
+                    BeaconStamp(text: mapManager.isOffline ? String(localized: "Offline") : String(localized: "Online"), size: 10, palette: palette)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(mapManager.isOffline ? "Offline, no internet" : "Online")
+                .accessibilityLabel(mapManager.isOffline ? String(localized: "Offline, no internet") : String(localized: "Online"))
             }
             Spacer(minLength: 4)
             if mapManager.isOffline {
@@ -150,7 +150,7 @@ private extension MapView {
                     isOn: showTrailOnly) {
                     showTrailOnly.toggle()
                 }
-                .accessibilityLabel(showTrailOnly ? "Show map" : "Trail only")
+                .accessibilityLabel(showTrailOnly ? String(localized: "Show map") : String(localized: "Trail only"))
             }
             if !isShowingTrailCanvas {
                 cap("location.fill", isOn: showingUserLocation) {
@@ -212,12 +212,12 @@ private extension MapView {
             VStack(spacing: 8) {
                 if mapManager.isOffline && !showTrailOnly {
                     MapNoticeCard(
-                        text: "No internet. Showing map areas you viewed earlier — blank areas weren't loaded. Your trail and the return arrow still work.",
+                        text: String(localized: "No internet. Showing map areas you viewed earlier — blank areas weren't loaded. Your trail and the return arrow still work."),
                         onDismiss: nil
                     )
                 } else if !mapManager.isOffline && !hasDismissedOfflineTip {
                     MapNoticeCard(
-                        text: "Tip: before heading out, browse your route here while you have signal. Areas you view are more likely to stay visible if you lose internet.",
+                        text: String(localized: "Tip: before heading out, browse your route here while you have signal. Areas you view are more likely to stay visible if you lose internet."),
                         onDismiss: { hasDismissedOfflineTip = true }
                     )
                 }
@@ -251,12 +251,12 @@ private extension MapView {
         let text: String
         if recording {
             text = mapManager.isBackgroundTrackingActive
-                ? "Tracking continues in the background. Lock your screen to save battery."
-                : "Leaving the app pauses tracking. Switching tabs is fine."
+                ? String(localized: "Tracking continues in the background. Lock your screen to save battery.")
+                : String(localized: "Leaving the app pauses tracking. Switching tabs is fine.")
         } else if hasTrail {
-            text = "The arrow on the map points back to your saved location."
+            text = String(localized: "The arrow on the map points back to your saved location.")
         } else {
-            text = "▼ Press Start trail to save this spot. The arrow on the map leads you back, even offline."
+            text = String(localized: "▼ Press Start trail to save this spot. The arrow on the map leads you back, even offline.")
         }
         return BeaconScreen(palette: palette) {
             VStack(alignment: .leading, spacing: 7) {
@@ -268,8 +268,8 @@ private extension MapView {
                 Text(text)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .beaconInk(palette, dim: !recording)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -278,19 +278,19 @@ private extension MapView {
 
     private func statusTitle(now: Date) -> String {
         if mapManager.isRecordingTrail {
-            var parts = ["Recording"]
+            var parts = [String(localized: "Recording")]
             if let start = mapManager.trailStartedAt {
                 parts.append(Self.elapsedText(from: start, to: now))
             }
             parts.append(Self.distanceText(mapManager.walkedMeters))
             return parts.joined(separator: " · ")
         }
-        return mapManager.trailCoordinates.isEmpty ? "Ready" : "Trail saved"
+        return mapManager.trailCoordinates.isEmpty ? String(localized: "Ready") : String(localized: "Trail saved")
     }
 
     static func elapsedText(from start: Date, to now: Date) -> String {
         let minutes = max(0, Int(now.timeIntervalSince(start) / 60))
-        return minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min"
+        return minutes < 60 ? String(localized: "\(minutes) min") : String(localized: "\(minutes / 60) h \(minutes % 60) min")
     }
 
     static func distanceText(_ meters: CLLocationDistance) -> String {
@@ -317,13 +317,14 @@ private extension MapView {
                     Image(systemName: recording ? "stop.fill" : "figure.walk")
                         .font(.system(size: 17, weight: .bold))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(recording ? "Stop trail" : "Start trail")
+                        Text(recording ? String(localized: "Stop trail") : String(localized: "Start trail"))
                             .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        Text(recording ? "Keeps the trail you walked"
-                             : (mapManager.trailCoordinates.isEmpty ? "Saves this spot · records your way back"
-                                                                    : "Starts a new trail from here"))
+                        Text(recording ? String(localized: "Keeps the trail you walked")
+                             : (mapManager.trailCoordinates.isEmpty ? String(localized: "Saves this spot · records your way back")
+                                                                    : String(localized: "Starts a new trail from here")))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .opacity(0.85)
+                            .lineLimit(2)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -334,9 +335,9 @@ private extension MapView {
                                         tint: recording ? Color(red: 0.78, green: 0.16, blue: 0.13)
                                                         : Color(red: 0.13, green: 0.55, blue: 0.27)))
             .frame(height: 58 + (palette.flat ? 0 : BeaconKeyStyle.depth))
-            .accessibilityLabel(recording ? "Stop trail" : "Start trail")
-            .accessibilityHint(recording ? "Stops recording. Your saved spot and trail stay on the map."
-                                         : "Saves where you are now and records your way back.")
+            .accessibilityLabel(recording ? String(localized: "Stop trail") : String(localized: "Start trail"))
+            .accessibilityHint(recording ? String(localized: "Stops recording. Your saved spot and trail stay on the map.")
+                                         : String(localized: "Saves where you are now and records your way back."))
             .frame(maxWidth: .infinity)
             .layoutPriority(1)
 
@@ -454,7 +455,7 @@ private struct TrackingSettingsSheet: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(theme.label("Tracking"))
+                    Text(theme.label(String(localized: "Tracking")))
                         .font(theme.titleFont(30))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
@@ -527,10 +528,10 @@ private struct TrackingSettingsSheet: View {
         case .authorizedAlways:
             return nil
         case .denied, .restricted:
-            return "Location access is turned off for SOS Light, so nothing can be tracked. Turn it on in Settings and choose \"Always\" to record in the background."
+            return String(localized: "Location access is turned off for SOS Light, so nothing can be tracked. Turn it on in Settings and choose \"Always\" to record in the background.")
         default:
             guard mapManager.needsSettingsForBackground else { return nil }
-            return "iOS only offers the \"Always\" prompt once. Background tracking stays off until you set Location to \"Always\" in Settings. Until then, tracking pauses whenever you leave the app."
+            return String(localized: "iOS only offers the \"Always\" prompt once. Background tracking stays off until you set Location to \"Always\" in Settings. Until then, tracking pauses whenever you leave the app.")
         }
     }
 
@@ -572,7 +573,7 @@ private struct ReturnArrowBadge: View {
             isEnlarged.toggle()
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Way back\(distanceText.isEmpty ? "" : ", \(distanceText)")")
+        .accessibilityLabel(distanceText.isEmpty ? String(localized: "Way back") : String(localized: "Way back, \(distanceText)"))
         .accessibilityHint("Tap to make it bigger")
     }
 }
@@ -1092,8 +1093,8 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Still Tracking Your Location"
-            content.body = "SOS Light has been recording your path for a while. Open the app to check your trail or stop tracking."
+            content.title = String(localized: "Still Tracking Your Location")
+            content.body = String(localized: "SOS Light has been recording your path for a while. Open the app to check your trail or stop tracking.")
             content.sound = .default
 
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3600, repeats: true)

@@ -71,7 +71,7 @@ struct HelpCardLanguage: Identifiable {
 }
 
 enum HelpCards {
-    static let title = "Help Cards"
+    static let title = String(localized: "Help Cards")
     static let icon = "character.bubble.fill"
     static let storageKey = "HelpCards.language"
 
@@ -119,24 +119,24 @@ enum HelpCards {
     }
 
     static let groups: [HelpPhraseGroup] = [
-        HelpPhraseGroup(title: "Emergency", phrases: [
+        HelpPhraseGroup(title: String(localized: "Emergency"), phrases: [
             HelpPhrase(id: "help", icon: "hand.raised.fill", text: \.help),
             HelpPhrase(id: "police", icon: "shield.fill", text: \.police),
             HelpPhrase(id: "ambulance", icon: "cross.case.fill", text: \.ambulance),
             HelpPhrase(id: "hospital", icon: "building.2.fill", text: \.hospital)
         ]),
-        HelpPhraseGroup(title: "Finding my way", phrases: [
+        HelpPhraseGroup(title: String(localized: "Finding my way"), phrases: [
             HelpPhrase(id: "lost", icon: "mappin.and.ellipse", text: \.lost, showsStay: true),
             HelpPhrase(id: "wherePolice", icon: "shield.fill", text: \.wherePolice),
             HelpPhrase(id: "wherePharmacy", icon: "pills.fill", text: \.wherePharmacy)
         ]),
-        HelpPhraseGroup(title: "Something happened", phrases: [
+        HelpPhraseGroup(title: String(localized: "Something happened"), phrases: [
             HelpPhrase(id: "stolen", icon: "bag.fill", text: \.stolen),
             HelpPhrase(id: "passport", icon: "person.text.rectangle.fill", text: \.passport),
             HelpPhrase(id: "usePhone", icon: "phone.fill", text: \.usePhone),
             HelpPhrase(id: "charge", icon: "bolt.fill", text: \.charge)
         ]),
-        HelpPhraseGroup(title: "Talking", phrases: [
+        HelpPhraseGroup(title: String(localized: "Talking"), phrases: [
             HelpPhrase(id: "english", icon: "character.bubble.fill", text: \.english)
         ])
     ]
@@ -579,7 +579,7 @@ struct HelpCardsView: View {
     /// Shown instead of the cards until a language is known.
     private var chooser: some View {
         VStack(alignment: .leading, spacing: 10) {
-            heading("Choose a language")
+            heading(String(localized: "Choose a language"))
             Text("Pick the language spoken where you are going. You can change it at any time.")
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
@@ -897,7 +897,7 @@ struct HelpCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button(action: { showStay = true }) {
-                Label(hasPlace ? "Open Where I'm Staying" : "Add Where I'm Staying",
+                Label(hasPlace ? String(localized: "Open Where I'm Staying") : String(localized: "Add Where I'm Staying"),
                       systemImage: hasPlace ? "bed.double.fill" : "pencil")
                     .font(.headline)
                     .lineLimit(1)

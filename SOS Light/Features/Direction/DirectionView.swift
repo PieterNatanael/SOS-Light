@@ -12,7 +12,7 @@ struct DirectionView: View {
 
             VStack(spacing: 18) {
                 if !showMap {
-                    Text(theme.label("Direction"))
+                    Text(theme.label(String(localized: "Direction")))
                         .font(theme.titleFont(34))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
@@ -40,7 +40,7 @@ struct DirectionView: View {
                                 locationHandler.saveCurrentLocation()
                             }
                         }) {
-                            Text(isLocationLocked ? "Location Locked" : "Save My Location")
+                            Text(isLocationLocked ? String(localized: "Location Locked") : String(localized: "Save My Location"))
                         }
                         .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                         .disabled(isLocationLocked)
@@ -48,7 +48,7 @@ struct DirectionView: View {
                         Button(action: {
                             isLocationLocked.toggle()
                         }) {
-                            Text(isLocationLocked ? "Unlock Location" : "Lock Location")
+                            Text(isLocationLocked ? String(localized: "Unlock Location") : String(localized: "Lock Location"))
                         }
                         .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
 

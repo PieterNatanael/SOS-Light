@@ -186,7 +186,7 @@ final class OverlayWindow {
 final class LoudAlarm: ObservableObject {
     static let shared = LoudAlarm()
 
-    static let title = "Loud Alarm"
+    static let title = String(localized: "Loud Alarm")
     static let icon = "megaphone.fill"
     /// Below this the screen asks for more volume.
     static let quietVolume: Float = 0.6
@@ -263,9 +263,9 @@ final class LoudAlarm: ObservableObject {
         var name: String?
         if let other {
             switch other.portType {
-            case .headphones: name = "headphones"
-            case .carAudio: name = "the car"
-            default: name = other.portName.isEmpty ? "another speaker" : other.portName
+            case .headphones: name = String(localized: "headphones")
+            case .carAudio: name = String(localized: "the car")
+            default: name = other.portName.isEmpty ? String(localized: "another speaker") : other.portName
             }
         }
         if name != otherOutput { otherOutput = name }
@@ -299,15 +299,15 @@ struct LoudAlarmView: View {
                     .frame(height: 76)
                     .accessibilityHidden(true)
 
-                Text(theme.label(alarm.isSounding ? "Alarm on" : "Alarm off"))
+                Text(theme.label(alarm.isSounding ? String(localized: "Alarm on") : String(localized: "Alarm off")))
                     .font(theme.titleFont(34))
                     .tracking(theme.isModern ? 0 : 2)
                     .foregroundColor(.white)
                     .accessibilityAddTraits(.isHeader)
 
                 Text(alarm.isSounding
-                     ? "Hold the phone up with the speaker uncovered. The alarm stops if you lock the phone or leave SOS Light."
-                     : "The siren has stopped.")
+                     ? String(localized: "Hold the phone up with the speaker uncovered. The alarm stops if you lock the phone or leave SOS Light.")
+                     : String(localized: "The siren has stopped."))
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .foregroundColor(.white.opacity(0.75))
@@ -321,7 +321,7 @@ struct LoudAlarmView: View {
 
                 if alarm.isSounding {
                     Button(action: { alarm.stopSound() }) {
-                        Label(theme.label("Stop alarm"), systemImage: "stop.fill")
+                        Label(theme.label(String(localized: "Stop alarm")), systemImage: "stop.fill")
                             .font(theme.buttonFont(26))
                             .frame(maxWidth: .infinity)
                             .frame(height: 108)
@@ -329,13 +329,13 @@ struct LoudAlarmView: View {
                             .foregroundColor(.black)
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
-                    outlined("Stop & Call for Help", icon: "phone.fill") {
+                    outlined(String(localized: "Stop & Call for Help"), icon: "phone.fill") {
                         alarm.stopSound()
                         showCall = true
                     }
                 } else {
                     Button(action: { alarm.startSound() }) {
-                        Label(theme.label("Sound alarm again"), systemImage: "speaker.wave.3.fill")
+                        Label(theme.label(String(localized: "Sound alarm again")), systemImage: "speaker.wave.3.fill")
                             .font(theme.buttonFont(20))
                             .frame(maxWidth: .infinity)
                             .frame(height: 76)
@@ -343,7 +343,7 @@ struct LoudAlarmView: View {
                             .foregroundColor(.black)
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
-                    outlined("Call for Help", icon: "phone.fill") { showCall = true }
+                    outlined(String(localized: "Call for Help"), icon: "phone.fill") { showCall = true }
                     Button(action: { alarm.close() }) {
                         Text("Close")
                             .font(.headline)
@@ -367,10 +367,10 @@ struct LoudAlarmView: View {
     private var warnings: some View {
         if let output = alarm.otherOutput {
             warning("headphones",
-                    "The sound is going to \(output), not the phone's speaker. Disconnect it so people nearby can hear.")
+                    String(localized: "The sound is going to \(output), not the phone's speaker. Disconnect it so people nearby can hear."))
         }
         if alarm.volume < LoudAlarm.quietVolume {
-            warning("speaker.wave.1.fill", "Volume is low. Press the volume-up button until it is at the top.")
+            warning("speaker.wave.1.fill", String(localized: "Volume is low. Press the volume-up button until it is at the top."))
         }
     }
 

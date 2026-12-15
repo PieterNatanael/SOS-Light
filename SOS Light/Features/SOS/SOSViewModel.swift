@@ -271,7 +271,7 @@ final class BatteryMonitor: ObservableObject {
     }
 
     var percentText: String? {
-        level >= 0 ? "\(Int((level * 100).rounded()))%" : nil
+        level >= 0 ? String(localized: "\(Int((level * 100).rounded()))%") : nil
     }
 
     // Worth suggesting Low Power SOS: battery under 20% and not charging,

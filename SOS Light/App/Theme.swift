@@ -51,14 +51,14 @@ enum AppLook: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .graphite: return "Dark grey with a lime accent"
-        case .classic: return "High-contrast black and white"
-        case .moss: return "Olive green with mustard"
-        case .harbor: return "Deep navy with amber"
-        case .clay: return "Terracotta with cream"
-        case .steel: return "Mid grey with safety orange"
-        case .coyote: return "Tactical tan with cream"
-        case .glacier: return "Petrol teal with ice"
+        case .graphite: return String(localized: "Dark grey with a lime accent")
+        case .classic: return String(localized: "High-contrast black and white")
+        case .moss: return String(localized: "Olive green with mustard")
+        case .harbor: return String(localized: "Deep navy with amber")
+        case .clay: return String(localized: "Terracotta with cream")
+        case .steel: return String(localized: "Mid grey with safety orange")
+        case .coyote: return String(localized: "Tactical tan with cream")
+        case .glacier: return String(localized: "Petrol teal with ice")
         }
     }
 

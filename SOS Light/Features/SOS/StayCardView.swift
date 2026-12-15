@@ -154,7 +154,7 @@ struct StayCardView: View {
 
     private var editButton: some View {
         Button(action: { editing = true }) {
-            Label(info.hasNoText ? "Add Where I'm Staying" : "Edit", systemImage: "pencil")
+            Label(info.hasNoText ? String(localized: "Add Where I'm Staying") : String(localized: "Edit"), systemImage: "pencil")
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding()
@@ -171,7 +171,7 @@ struct StayCardView: View {
     // Black on white, the easiest to read under street lights or in sun.
     private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("PLEASE HELP ME GET TO")
+            Text(verbatim: "PLEASE HELP ME GET TO")   // shown to drivers abroad: stays English
                 .font(.caption.bold())
                 .tracking(1)
                 .opacity(0.6)
@@ -203,14 +203,14 @@ struct StayCardView: View {
     private var actions: some View {
         // First: the one way back that needs no internet.
         if info.pin != nil {
-            outlineButton("Point Me Back", systemImage: "location.north.fill") { showArrow = true }
+            outlineButton(String(localized: "Point Me Back"), systemImage: "location.north.fill") { showArrow = true }
         }
         if !destination.isEmpty {
-            outlineButton("Directions in Maps", systemImage: "arrow.triangle.turn.up.right.diamond.fill", action: openDirections)
-            outlineButton(copied ? "Copied" : "Copy Address", systemImage: copied ? "checkmark" : "doc.on.doc", action: copyAddress)
+            outlineButton(String(localized: "Directions in Maps"), systemImage: "arrow.triangle.turn.up.right.diamond.fill", action: openDirections)
+            outlineButton(copied ? String(localized: "Copied") : String(localized: "Copy Address"), systemImage: copied ? "checkmark" : "doc.on.doc", action: copyAddress)
         }
         if !dialable.isEmpty {
-            outlineButton("Call \(phone)", systemImage: "phone.fill") {
+            outlineButton(String(localized: "Call \(phone)"), systemImage: "phone.fill") {
                 EmergencyNumbers.call(dialable)
             }
         }
@@ -248,7 +248,7 @@ struct StayCardView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                outlineButton("Save This Spot", systemImage: "mappin.and.ellipse") { savingSpot = true }
+                outlineButton(String(localized: "Save This Spot"), systemImage: "mappin.and.ellipse") { savingSpot = true }
                 Text("At the place now? Save its spot, and Point Me Back can show an arrow and the distance to it later, with no internet.")
                     .font(.footnote)
                     .foregroundColor(.white.opacity(0.7))

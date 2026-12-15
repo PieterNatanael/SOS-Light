@@ -1,7 +1,7 @@
 """App Store listing for SOS Light, version 1.33.8: English plus ten languages.
 
 Written 2026-12-15. The description is kept short on purpose: it names benefits, not how
-each feature works. The app's screens are English only, so each translation says so.
+each feature works. The app's screens are translated; the Survival Guide and jokes stay English, and each translation says so.
 "Supporter" and "Yearly Supporter" stay English, as in the app. Links stay the English pages.
 
 python3 -I listing.py check    -> Apple's length limits
@@ -68,7 +68,7 @@ promotionalText="Todas las funciones de seguridad son gratis, para siempre. Pide
 whatsNew="""SOS Light tiene un aspecto completamente nuevo: un pequeño dispositivo resistente con botones que se sienten.
 • Conoce al gato esmoquin, nuestro nuevo ícono y compañero tranquilo
 • Tres nuevos estilos gratis: Steel, Coyote y Glacier
-• Una forma más clara de iniciar tu recorrido en la pestaña Location
+• Una forma más clara de iniciar tu recorrido en la pestaña Ubicación
 • El sonido de SOS ahora viene activado, y puedes apagarlo cuando quieras
 • Diseños más amplios en iPad y iPhone Duo
 • Los chistes y acertijos largos ahora se desplazan, para que no te pierdas el final""",
@@ -92,7 +92,7 @@ Respiración guiada, pasos sencillos a seguir y un poco de humor para calmar la 
 PRIVADA POR DISEÑO
 Sin cuenta. Sin anuncios. Sin rastreo. Todo se queda en tu dispositivo, y tu ubicación solo se comparte cuando tú decides.
 
-La app está en inglés.
+La app está en español. La guía de supervivencia y los chistes siguen en inglés.
 
 APOYA SOS LIGHT (OPCIONAL)
 SOS Light es gratis. Si te ayuda, puedes apoyarla con una propina única o con la suscripción Yearly Supporter. Los Supporters reciben extras de agradecimiento, como íconos alternativos para la app, más patrones de respiración y chistes y acertijos ilimitados. Apoyar nunca cambia ninguna función de seguridad.
@@ -111,7 +111,7 @@ promotionalText="Toutes les fonctions de sécurité sont gratuites, pour toujour
 whatsNew="""SOS Light change complètement de look : un petit appareil robuste, avec des touches qu'on sent sous les doigts.
 • Voici le chat en smoking, notre nouvelle icône et compagnon tout en calme
 • Trois nouveaux looks gratuits : Steel, Coyote et Glacier
-• Un démarrage plus clair du tracé dans l'onglet Location
+• Un démarrage plus clair du tracé dans l'onglet Position
 • Le son SOS est maintenant activé par défaut, et vous pouvez toujours le couper
 • Des mises en page plus spacieuses sur iPad et iPhone Duo
 • Les longues blagues et devinettes défilent désormais, pour ne jamais rater la chute""",
@@ -135,7 +135,7 @@ Une respiration guidée, des étapes simples et un peu d'humour pour apaiser l'e
 CONFIDENTIEL PAR CONCEPTION
 Pas de compte. Pas de publicité. Pas de pistage. Tout reste sur votre appareil, et votre position n'est partagée que lorsque vous le décidez.
 
-L'app est en anglais.
+L'app est en français. Le guide de survie et les blagues restent en anglais.
 
 SOUTENIR SOS LIGHT (FACULTATIF)
 SOS Light est gratuit. S'il vous aide, vous pouvez le soutenir par un pourboire unique ou par l'abonnement Yearly Supporter. Les Supporters reçoivent des extras en remerciement, comme des icônes d'app alternatives, d'autres exercices de respiration et des blagues et devinettes illimitées. Le soutien ne change jamais aucune fonction de sécurité.
@@ -154,7 +154,7 @@ promotionalText="Alle Sicherheitsfunktionen sind kostenlos, für immer. SOS mit 
 whatsNew="""SOS Light hat einen ganz neuen Look: ein robustes kleines Gerät mit Tasten, die man spürt.
 • Das ist die Smoking-Katze, unser neues App-Icon und ruhiger Begleiter
 • Drei neue kostenlose Looks: Steel, Coyote und Glacier
-• Die Spur im Tab Location lässt sich jetzt klarer starten
+• Die Spur im Tab Standort lässt sich jetzt klarer starten
 • Der SOS-Ton ist jetzt standardmäßig an, und du kannst ihn jederzeit ausschalten
 • Mehr Platz auf dem iPad und dem iPhone Duo
 • Lange Witze und Rätsel lassen sich jetzt scrollen, damit du keine Pointe verpasst""",
@@ -178,7 +178,7 @@ Geführtes Atmen, einfache nächste Schritte und ein bisschen Humor für einen k
 PRIVAT VON GRUND AUF
 Kein Konto. Keine Werbung. Kein Tracking. Alles bleibt auf deinem Gerät, und dein Standort wird nur geteilt, wenn du es willst.
 
-Die App ist auf Englisch.
+Die App ist auf Deutsch. Der Survival-Guide und die Witze sind noch auf Englisch.
 
 SOS LIGHT UNTERSTÜTZEN (OPTIONAL)
 SOS Light ist kostenlos. Wenn es dir hilft, kannst du es mit einem einmaligen Trinkgeld oder dem Abo Yearly Supporter unterstützen. Supporter bekommen kleine Extras als Dankeschön, zum Beispiel alternative App-Icons, weitere Atemmuster und unbegrenzt Witze und Rätsel. Unterstützung ändert nie eine Sicherheitsfunktion.
@@ -197,7 +197,7 @@ promotionalText="Todos os recursos de segurança são grátis, para sempre. Peç
 whatsNew="""O SOS Light ganhou um visual totalmente novo: um pequeno aparelho resistente, com teclas que dá para sentir.
 • Conheça o gato de smoking, nosso novo ícone e companheiro tranquilo
 • Três novos visuais grátis: Steel, Coyote e Glacier
-• Um jeito mais claro de iniciar sua trilha na aba Location
+• Um jeito mais claro de iniciar sua trilha na aba Localização
 • O som do SOS agora vem ligado, e você pode desligá-lo quando quiser
 • Layouts mais espaçosos no iPad e no iPhone Duo
 • Piadas e charadas longas agora rolam na tela, para você nunca perder o final""",
@@ -221,7 +221,7 @@ Respiração guiada, próximos passos simples e um pouco de humor para acalmar a
 PRIVADO DESDE A CONCEPÇÃO
 Sem conta. Sem anúncios. Sem rastreamento. Tudo fica no seu aparelho, e sua localização só é compartilhada quando você decide.
 
-O app está em inglês.
+O app está em português. O guia de sobrevivência e as piadas continuam em inglês.
 
 APOIE O SOS LIGHT (OPCIONAL)
 O SOS Light é grátis. Se ele ajuda você, você pode apoiá-lo com uma gorjeta única ou com a assinatura Yearly Supporter. Supporters recebem extras de agradecimento, como ícones alternativos do app, mais padrões de respiração e piadas e charadas ilimitadas. Apoiar nunca muda nenhum recurso de segurança.
@@ -240,7 +240,7 @@ promotionalText="安全機能はすべてずっと無料。ワンタップでSOS
 whatsNew="""SOS Lightのデザインが一新されました。手ざわりを感じるボタンを備えた、頑丈な小さなデバイスです。
 • 新しいアプリアイコン、落ち着いたタキシード猫が仲間入り
 • 無料の新しいルック3種：Steel、Coyote、Glacier
-• Locationタブで軌跡の記録をもっとわかりやすく開始
+• 位置タブで軌跡の記録をもっとわかりやすく開始
 • SOSの音が最初からオンに（いつでもオフにできます）
 • iPadとiPhone Duoでゆったり表示
 • 長いジョークやなぞなぞはスクロールでき、オチを見逃しません""",
@@ -264,7 +264,7 @@ description="""SOS Lightは、ハイキング、キャンプ、旅行、そし�
 プライバシーを第一に
 アカウント不要。広告なし。トラッキングなし。データはすべてデバイスに保存され、位置情報はあなたが選んだときだけ共有されます。
 
-アプリの表示は英語です。
+アプリは日本語に対応しています。サバイバルガイドとジョークは英語のままです。
 
 SOS Lightを応援する（任意）
 SOS Lightは無料で使えます。役に立ったら、1回限りのチップか、Yearly Supporterサブスクリプションで応援できます。Supporterには、別のアプリアイコン、追加の呼吸パターン、ジョークとなぞなぞの無制限など、お礼の特典があります。応援しても安全機能は一切変わりません。
@@ -283,7 +283,7 @@ promotionalText="모든 안전 기능은 영원히 무료. 한 번의 탭으로 
 whatsNew="""SOS Light가 완전히 새로워졌습니다. 손끝으로 느껴지는 버튼을 갖춘 튼튼한 작은 기기입니다.
 • 새 앱 아이콘이자 차분한 친구, 턱시도 고양이를 만나보세요
 • 새로운 무료 룩 3가지: Steel, Coyote, Glacier
-• Location 탭에서 이동 경로 기록을 더 쉽게 시작
+• 위치 탭에서 이동 경로 기록을 더 쉽게 시작
 • 이제 SOS 소리가 기본으로 켜져 있으며, 언제든 끌 수 있습니다
 • iPad와 iPhone Duo에서 더 넓어진 화면
 • 긴 농담과 수수께끼는 이제 스크롤되어 마지막까지 볼 수 있습니다""",
@@ -307,7 +307,7 @@ description="""SOS Light는 하이킹, 캠핑, 여행, 그리고 일상을 위�
 처음부터 개인정보 보호
 계정 없음. 광고 없음. 추적 없음. 모든 데이터는 기기에만 저장되며, 위치는 직접 선택할 때만 공유됩니다.
 
-앱 화면은 영어로 되어 있습니다.
+앱은 한국어를 지원합니다. 생존 가이드와 농담은 영어로 제공됩니다.
 
 SOS Light 후원하기(선택)
 SOS Light는 무료입니다. 도움이 되었다면 일회성 팁이나 Yearly Supporter 구독으로 후원할 수 있습니다. Supporter에게는 감사의 의미로 다른 앱 아이콘, 추가 호흡 패턴, 무제한 농담과 수수께끼 같은 혜택이 제공됩니다. 후원해도 안전 기능은 전혀 달라지지 않습니다.
@@ -326,7 +326,7 @@ promotionalText="所有安全功能永久免费。一键发出 SOS，离线也�
 whatsNew="""SOS Light 全新改版：一台坚固的小设备，按键手感真实。
 • 认识燕尾服猫咪：我们的新应用图标，也是沉稳的小伙伴
 • 三款全新免费外观：Steel、Coyote 和 Glacier
-• 在 Location 标签中更清楚地开始记录轨迹
+• 在“位置”标签中更清楚地开始记录轨迹
 • SOS 声音现已默认开启，你随时可以关闭
 • 在 iPad 和 iPhone Duo 上布局更宽敞
 • 较长的笑话和谜语现在可以滚动，不会错过笑点""",
@@ -350,7 +350,7 @@ description="""SOS Light 是你徒步、露营、旅行和日常生活中的安�
 注重隐私
 无需账户。没有广告。没有追踪。所有内容都保存在你的设备上，只有你选择发送时才会分享位置。
 
-本应用界面为英文。
+本应用支持简体中文。求生指南和笑话仍为英文。
 
 支持 SOS Light（可选）
 SOS Light 可免费使用。如果它对你有帮助，你可以通过一次性打赏或 Yearly Supporter 订阅来支持它。Supporter 可获得感谢小礼物，例如其他应用图标、更多呼吸练习，以及无限量的笑话和谜语。是否支持都不会改变任何安全功能。
@@ -369,7 +369,7 @@ promotionalText="Tutte le funzioni di sicurezza sono gratuite, per sempre. SOS c
 whatsNew="""SOS Light ha un look tutto nuovo: un piccolo dispositivo robusto, con tasti che si sentono sotto le dita.
 • Ecco il gatto in smoking, la nostra nuova icona e compagno tranquillo
 • Tre nuovi look gratuiti: Steel, Coyote e Glacier
-• Un modo più chiaro per avviare il percorso nella scheda Location
+• Un modo più chiaro per avviare il percorso nella scheda Posizione
 • Il suono SOS ora è attivo di default, e puoi sempre spegnerlo
 • Layout più ampi su iPad e iPhone Duo
 • Barzellette e indovinelli lunghi ora scorrono, così non perdi mai la battuta finale""",
@@ -393,7 +393,7 @@ Respirazione guidata, semplici passi successivi e un po' di umorismo per tranqui
 PRIVACY FIN DALLA PROGETTAZIONE
 Nessun account. Nessuna pubblicità. Nessun tracciamento. Tutto resta sul tuo dispositivo, e la tua posizione viene condivisa solo quando lo decidi tu.
 
-L'app è in inglese.
+L'app è in italiano. La guida di sopravvivenza e le battute restano in inglese.
 
 SOSTIENI SOS LIGHT (FACOLTATIVO)
 SOS Light è gratuita. Se ti è utile, puoi sostenerla con una mancia una tantum o con l'abbonamento Yearly Supporter. I Supporter ricevono extra di ringraziamento, come icone alternative dell'app, altri esercizi di respirazione e barzellette e indovinelli illimitati. Sostenere l'app non cambia mai nessuna funzione di sicurezza.
@@ -412,7 +412,7 @@ promotionalText="Alle veiligheidsfuncties zijn gratis, voor altijd. SOS met éé
 whatsNew="""SOS Light heeft een compleet nieuwe look: een stevig klein apparaat met knoppen die je voelt.
 • Maak kennis met de smokingkat, ons nieuwe app-icoon en rustige maatje
 • Drie nieuwe gratis looks: Steel, Coyote en Glacier
-• Je route start je nu duidelijker op het tabblad Location
+• Je route start je nu duidelijker op het tabblad Locatie
 • Het SOS-geluid staat nu standaard aan, en je kunt het altijd uitzetten
 • Ruimere indeling op iPad en iPhone Duo
 • Lange grappen en raadsels scrollen nu, zodat je nooit de clou mist""",
@@ -436,7 +436,7 @@ Begeleide ademhaling, eenvoudige volgende stappen en een beetje humor om je hoof
 PRIVACY VANAF HET BEGIN
 Geen account. Geen advertenties. Geen tracking. Alles blijft op je apparaat, en je locatie wordt alleen gedeeld als jij dat kiest.
 
-De app is in het Engels.
+De app is in het Nederlands. De overlevingsgids en de grappen blijven in het Engels.
 
 STEUN SOS LIGHT (OPTIONEEL)
 SOS Light is gratis. Als de app je helpt, kun je hem steunen met een eenmalige fooi of met het abonnement Yearly Supporter. Supporters krijgen extraatjes als bedankje, zoals andere app-iconen, extra ademhalingspatronen en onbeperkt grappen en raadsels. Steunen verandert nooit iets aan de veiligheidsfuncties.
@@ -455,7 +455,7 @@ promotionalText="Semua fitur keselamatan gratis, selamanya. SOS dengan satu ketu
 whatsNew="""SOS Light punya tampilan baru: perangkat kecil yang tangguh, dengan tombol yang terasa saat ditekan.
 • Kenalan dengan kucing tuksedo, ikon aplikasi baru sekaligus teman yang tenang
 • Tiga tampilan gratis baru: Steel, Coyote, dan Glacier
-• Cara yang lebih jelas untuk mulai merekam jejak di tab Location
+• Cara yang lebih jelas untuk mulai merekam jejak di tab Lokasi
 • Suara SOS kini aktif secara bawaan, dan kamu tetap bisa mematikannya
 • Tata letak lebih lega di iPad dan iPhone Duo
 • Lelucon dan teka-teki panjang kini bisa digulir, jadi kamu tak ketinggalan bagian lucunya""",
@@ -479,7 +479,7 @@ Panduan pernapasan, langkah selanjutnya yang sederhana, dan sedikit humor untuk 
 PRIVASI SEJAK AWAL
 Tanpa akun. Tanpa iklan. Tanpa pelacakan. Semuanya tetap di perangkatmu, dan lokasimu hanya dibagikan saat kamu memilih.
 
-Aplikasi ini berbahasa Inggris.
+Aplikasi ini berbahasa Indonesia. Panduan bertahan hidup dan leluconnya tetap berbahasa Inggris.
 
 DUKUNG SOS LIGHT (OPSIONAL)
 SOS Light gratis digunakan. Jika aplikasi ini membantumu, kamu bisa mendukungnya dengan tip sekali bayar atau langganan Yearly Supporter. Supporter mendapat bonus sebagai ucapan terima kasih, seperti ikon aplikasi alternatif, pola pernapasan tambahan, serta lelucon dan teka-teki tanpa batas. Dukungan tidak pernah mengubah fitur keselamatan apa pun.

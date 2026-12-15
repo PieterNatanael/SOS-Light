@@ -70,9 +70,11 @@ enum DiaryFormat {
         guard let fixDate = entry.locationDate else { return nil }
         let minutes = Int(entry.date.timeIntervalSince(fixDate) / 60)
         guard minutes >= 2 else { return nil }
-        if minutes < 60 { return "position from \(minutes) min earlier" }
+        if minutes < 60 { return String(localized: "position from \(minutes) min earlier") }
         let hours = minutes / 60
-        return "position from \(hours) hour\(hours == 1 ? "" : "s") earlier"
+        return hours == 1
+            ? String(localized: "position from 1 hour earlier")
+            : String(localized: "position from \(hours) hours earlier")
     }
 
     /// How far and which way the person moved since the previous entry,
@@ -85,19 +87,19 @@ enum DiaryFormat {
         let noise = max(30, (previous.accuracy ?? 0) + (entry.accuracy ?? 0))
         if meters < noise {
             return seconds < 60
-                ? "Same place as the entry before"
-                : "Same place as the entry before, \(duration(seconds)) later"
+                ? String(localized: "Same place as the entry before")
+                : String(localized: "Same place as the entry before, \(duration(seconds)) later")
         }
-        let when = seconds < 60 ? "in under a minute" : "in \(duration(seconds))"
-        return "Moved \(distance(meters)) \(direction(from: a.coordinate, to: b.coordinate)) \(when)"
+        let when = seconds < 60 ? String(localized: "in under a minute") : String(localized: "in \(duration(seconds))")
+        return String(localized: "Moved \(distance(meters)) \(direction(from: a.coordinate, to: b.coordinate)) \(when)")
     }
 
     /// What each stored priority is called on screen. The stored values stay
     /// "Low", "Medium" and "High" so older entries keep working.
     static let urgencyLevels: [(value: String, label: String)] = [
-        ("Low", "Just a note"),
-        ("Medium", "Need help soon"),
-        ("High", "Emergency")
+        ("Low", String(localized: "Just a note")),
+        ("Medium", String(localized: "Need help soon")),
+        ("High", String(localized: "Emergency"))
     ]
 
     static func urgencyLabel(_ priority: String) -> String {
@@ -107,19 +109,19 @@ enum DiaryFormat {
     static func shareText(_ entry: DiaryEntry) -> String {
         var lines = ["\(timestamp(entry.date)) · \(urgencyLabel(entry.priority))", entry.text]
         if let coordinates = coordinates(entry) {
-            var line = "Position: \(coordinates)"
+            var line = String(localized: "Position: \(coordinates)")
             if let note = staleNote(entry) { line += ", \(note)" }
             lines.append(line)
         }
-        if let link = mapLink(entry) { lines.append("Map: \(link)") }
-        if let battery = entry.batteryPercent { lines.append("Battery: \(battery)%") }
+        if let link = mapLink(entry) { lines.append(String(localized: "Map: \(link)")) }
+        if let battery = entry.batteryPercent { lines.append(String(localized: "Battery: \(battery)%")) }
         return lines.joined(separator: "\n")
     }
 
     static func exportText(_ entries: [DiaryEntry]) -> String {
         let oldestFirst = entries.sorted { $0.date < $1.date }
         let blocks = oldestFirst.map(shareText)
-        return (["SOS Light log (oldest first)"] + blocks + ["Sent from SOS Light"])
+        return ([String(localized: "SOS Light log (oldest first)")] + blocks + [String(localized: "Sent from SOS Light")])
             .joined(separator: "\n\n")
     }
 
@@ -141,9 +143,9 @@ enum DiaryFormat {
 
     private static func duration(_ seconds: TimeInterval) -> String {
         let minutes = max(0, Int((seconds / 60).rounded()))
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 60 { return String(localized: "\(minutes) min") }
         let hours = minutes / 60, rest = minutes % 60
-        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+        return rest == 0 ? String(localized: "\(hours) h") : String(localized: "\(hours) h \(rest) min")
     }
 
     private static func direction(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> String {

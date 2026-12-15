@@ -28,29 +28,38 @@ struct BreathingView: View {
         var id: String { rawValue }
         var requiresSupporter: Bool { self != .box }
 
+        /// The word on the key; the rawValue stays the id.
+        var name: String {
+            switch self {
+            case .box: return String(localized: "Box")
+            case .relax: return "4-7-8"
+            case .calm: return String(localized: "Calm")
+            }
+        }
+
         var title: String {
             switch self {
-            case .box: return "Box breathing"
-            case .relax: return "4-7-8 breathing"
-            case .calm: return "Calm breathing"
+            case .box: return String(localized: "Box breathing")
+            case .relax: return String(localized: "4-7-8 breathing")
+            case .calm: return String(localized: "Calm breathing")
             }
         }
 
         var phases: [Phase] {
             switch self {
             case .box:
-                return [Phase(label: "Breathe in", seconds: 4, scale: 1.0),
-                        Phase(label: "Hold", seconds: 4, scale: 1.0),
-                        Phase(label: "Breathe out", seconds: 4, scale: 0.55),
-                        Phase(label: "Hold", seconds: 4, scale: 0.55)]
+                return [Phase(label: String(localized: "Breathe in"), seconds: 4, scale: 1.0),
+                        Phase(label: String(localized: "Hold"), seconds: 4, scale: 1.0),
+                        Phase(label: String(localized: "Breathe out"), seconds: 4, scale: 0.55),
+                        Phase(label: String(localized: "Hold"), seconds: 4, scale: 0.55)]
             case .relax:
-                return [Phase(label: "Breathe in", seconds: 4, scale: 1.0),
-                        Phase(label: "Hold", seconds: 7, scale: 1.0),
-                        Phase(label: "Breathe out", seconds: 8, scale: 0.55)]
+                return [Phase(label: String(localized: "Breathe in"), seconds: 4, scale: 1.0),
+                        Phase(label: String(localized: "Hold"), seconds: 7, scale: 1.0),
+                        Phase(label: String(localized: "Breathe out"), seconds: 8, scale: 0.55)]
             case .calm:
                 // Slow, longer out-breath (about 6 breaths a minute).
-                return [Phase(label: "Breathe in", seconds: 4, scale: 1.0),
-                        Phase(label: "Breathe out", seconds: 6, scale: 0.55)]
+                return [Phase(label: String(localized: "Breathe in"), seconds: 4, scale: 1.0),
+                        Phase(label: String(localized: "Breathe out"), seconds: 6, scale: 0.55)]
             }
         }
     }
@@ -100,7 +109,7 @@ struct BreathingView: View {
                 patternPicker
                 HStack(spacing: 6) {
                     ForEach(Self.sessionOptions, id: \.self) { minutes in
-                        BeaconTrayKey(title: "\(minutes) min", palette: palette, height: 38,
+                        BeaconTrayKey(title: String(localized: "\(minutes) min"), palette: palette, height: 38,
                                       latched: sessionMinutes == minutes) {
                             UISelectionFeedbackGenerator().selectionChanged()
                             sessionMinutes = minutes
@@ -113,13 +122,13 @@ struct BreathingView: View {
             } else {
                 BeaconScreen(palette: palette) {
                     BeaconScreenHeader(title: pattern.title,
-                                       trailing: "\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left",
+                                       trailing: String(localized: "\(sessionSecondsLeft / 60):\(String(format: "%02d", sessionSecondsLeft % 60)) left"),
                                        rule: false, palette: palette)
                 }
             }
 
             BeaconTrayKey(systemImage: isRunning ? "stop.fill" : "play.fill",
-                          title: isRunning ? "Stop" : "Start breathing",
+                          title: isRunning ? String(localized: "Stop") : String(localized: "Start breathing"),
                           palette: palette, height: 52, latched: isRunning) {
                 if isRunning { stop(completed: false) } else { start() }
             }
@@ -146,7 +155,7 @@ struct BreathingView: View {
 
     private var centerTitle: String {
         if isRunning { return phases[phaseIndex].label }
-        return finished ? "Well done" : pattern.title
+        return finished ? String(localized: "Well done") : pattern.title
     }
 
     private var patternPicker: some View {
@@ -154,11 +163,11 @@ struct BreathingView: View {
         return HStack(spacing: 6) {
             ForEach(Pattern.allCases) { option in
                 let locked = option.requiresSupporter && !store.isSupporter
-                BeaconTrayKey(systemImage: locked ? "lock.fill" : nil, title: option.rawValue,
+                BeaconTrayKey(systemImage: locked ? "lock.fill" : nil, title: option.name,
                               palette: palette, height: 42, latched: pattern == option) {
                     if locked { showSupport = true } else { pattern = option; finished = false }
                 }
-                .accessibilityLabel("\(option.title)\(locked ? ", Supporter extra" : "")")
+                .accessibilityLabel(locked ? String(localized: "\(option.title), Supporter extra") : option.title)
             }
         }
         .beaconTray(palette)
@@ -201,7 +210,7 @@ struct BreathingView: View {
             circleScale = phase.scale
         }
         // A firmer tap for in/out, a light one for holds.
-        let style: UIImpactFeedbackGenerator.FeedbackStyle = phase.label == "Hold" ? .light : .medium
+        let style: UIImpactFeedbackGenerator.FeedbackStyle = phase.label == String(localized: "Hold") ? .light : .medium
         UIImpactFeedbackGenerator(style: style).impactOccurred()
     }
 

@@ -15,12 +15,12 @@ struct DiaryView: View {
     /// One-tap entries for when typing is hard: cold hands, low battery, stress.
     /// `short` is the word on the key; `text` is what's saved.
     private static let quickLogs: [(icon: String, short: String, text: String, priority: String)] = [
-        ("mappin.and.ellipse", "Stopped", "Stopped here", "Low"),
-        ("figure.walk", "Moving on", "Moving on", "Low"),
-        ("light.max", "Signalled", "Signalled for help", "Medium"),
-        ("binoculars", "Rescuers", "Saw or heard rescuers", "High"),
-        ("drop.fill", "Water", "Found water", "Low"),
-        ("bandage.fill", "Hurt", "Someone is hurt", "High")
+        ("mappin.and.ellipse", String(localized: "Stopped"), String(localized: "Stopped here"), "Low"),
+        ("figure.walk", String(localized: "Moving on"), String(localized: "Moving on"), "Low"),
+        ("light.max", String(localized: "Signalled"), String(localized: "Signalled for help"), "Medium"),
+        ("binoculars", String(localized: "Rescuers"), String(localized: "Saw or heard rescuers"), "High"),
+        ("drop.fill", String(localized: "Water"), String(localized: "Found water"), "Low"),
+        ("bandage.fill", String(localized: "Hurt"), String(localized: "Someone is hurt"), "High")
     ]
 
     var body: some View {
@@ -120,7 +120,7 @@ struct DiaryView: View {
     private var header: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                BeaconStamp(text: "SOS·Log", size: 15, palette: palette)
+                BeaconStamp(text: String(localized: "SOS·Log"), size: 15, palette: palette)
                     .accessibilityLabel("SOS Log")
                     .accessibilityAddTraits(.isHeader)
                 BeaconStamp(text: entryCountText, size: 10, palette: palette)
@@ -146,7 +146,7 @@ struct DiaryView: View {
 
     private var entryCountText: String {
         let count = dataStore.entries.count
-        return count == 1 ? "1 entry" : "\(count) entries"
+        return count == 1 ? String(localized: "1 entry") : String(localized: "\(count) entries")
     }
 
     /// Something to save: the Save button is dimmed until there is.
@@ -240,7 +240,7 @@ struct DiaryView: View {
     }
 
     private var saveKey: some View {
-        BeaconTrayKey(systemImage: "square.and.pencil", title: "Save entry", palette: palette,
+        BeaconTrayKey(systemImage: "square.and.pencil", title: String(localized: "Save entry"), palette: palette,
                       height: 46, enabled: hasText && !isSaving) {
             isEditorFocused = false
             let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -257,7 +257,7 @@ struct DiaryView: View {
         let entries = dataStore.newestFirst
         let glass = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
-            BeaconScreenHeader(title: "Log", trailing: entries.isEmpty ? nil : "Newest first",
+            BeaconScreenHeader(title: String(localized: "Log"), trailing: entries.isEmpty ? nil : String(localized: "Newest first"),
                                lit: !entries.isEmpty, palette: palette)
                 .padding(.horizontal, 14)
                 .padding(.top, 11)
@@ -330,7 +330,7 @@ struct DiaryView: View {
             return location.timestamp > requestedAt.addingTimeInterval(-5)
         }
         if !hasFreshFix(), !locator.isDenied {
-            withAnimation { confirmation = "Finding your position…" }
+            withAnimation { confirmation = String(localized: "Finding your position…") }
         }
         Task { @MainActor in
             var waited = 0
@@ -348,7 +348,7 @@ struct DiaryView: View {
             dataStore.add(entry)
             isSaving = false
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            showConfirmation(entry.latitude == nil ? "Saved, without position" : "Saved with your position")
+            showConfirmation(entry.latitude == nil ? String(localized: "Saved, without position") : String(localized: "Saved with your position"))
         }
     }
 
@@ -393,7 +393,7 @@ private struct EntryRow: View {
                     detail("location.fill", coordinates + (DiaryFormat.staleNote(entry).map { ", \($0)" } ?? ""), palette)
                 }
                 if let battery = entry.batteryPercent {
-                    detail(batteryIcon(battery), "Battery \(battery)%", palette)
+                    detail(batteryIcon(battery), String(localized: "Battery \(battery)%"), palette)
                 }
                 if let previous, let movement = DiaryFormat.movement(from: previous, to: entry) {
                     detail("point.topleft.down.curvedto.point.bottomright.up", movement, palette)

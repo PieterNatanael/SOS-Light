@@ -69,31 +69,32 @@ final class OneShotLocationProvider: NSObject, ObservableObject, CLLocationManag
 
 enum LocationMessageBuilder {
     static func message(location: CLLocation?, now: Date = Date(), batteryLevel: Float) -> String {
-        var lines = ["SOS - I need help."]
+        var lines = [String(localized: "SOS - I need help.")]
 
         if let location {
             let lat = String(format: "%.6f", location.coordinate.latitude)
             let lon = String(format: "%.6f", location.coordinate.longitude)
-            lines.append("My location: \(lat), \(lon)")
+            lines.append(String(localized: "My location: \(lat), \(lon)"))
             if location.horizontalAccuracy >= 0 {
-                lines.append("Accuracy: about \(Int(location.horizontalAccuracy.rounded())) m")
+                lines.append(String(localized: "Accuracy: about \(Int(location.horizontalAccuracy.rounded())) m"))
             }
             // Google Maps links open on both iPhone and Android, in the app or a browser.
-            lines.append("Map: https://maps.google.com/?q=\(lat),\(lon)")
+            let mapURL = "https://maps.google.com/?q=\(lat),\(lon)"
+            lines.append(String(localized: "Map: \(mapURL)"))
 
             let age = now.timeIntervalSince(location.timestamp)
             if age > 120 {
-                lines.append("(Location is from \(relativeAge(age)) ago)")
+                lines.append(String(localized: "(Location is from \(relativeAge(age)) ago)"))
             }
         } else {
-            lines.append("My location is not available right now.")
+            lines.append(String(localized: "My location is not available right now."))
         }
 
-        lines.append("Time: \(timestamp(now))")
+        lines.append(String(localized: "Time: \(timestamp(now))"))
         if batteryLevel >= 0 {
-            lines.append("Battery: \(Int((batteryLevel * 100).rounded()))%")
+            lines.append(String(localized: "Battery: \(Int((batteryLevel * 100).rounded()))%"))
         }
-        lines.append("Sent from SOS Light")
+        lines.append(String(localized: "Sent from SOS Light"))
         return lines.joined(separator: "\n")
     }
 
@@ -112,8 +113,8 @@ enum LocationMessageBuilder {
 
     private static func relativeAge(_ seconds: TimeInterval) -> String {
         let minutes = Int(seconds / 60)
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 60 { return String(localized: "\(minutes) min") }
         let hours = minutes / 60
-        return hours == 1 ? "1 hour" : "\(hours) hours"
+        return hours == 1 ? String(localized: "1 hour") : String(localized: "\(hours) hours")
     }
 }

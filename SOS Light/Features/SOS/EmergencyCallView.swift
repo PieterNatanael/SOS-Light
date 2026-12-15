@@ -32,7 +32,7 @@ enum EmergencyNumbers {
     // number, for example) or the whole country was (Senegal, Zambia, Samoa
     // and others). First entry = the number on the SOS screen's Call button.
     private static let table: [String: [EmergencyService]] = {
-        func s(_ label: String, _ number: String) -> EmergencyService { EmergencyService(label: label, number: number) }
+        func s(_ label: String.LocalizationValue, _ number: String) -> EmergencyService { EmergencyService(label: String(localized: label), number: number) }
         let unified112 = [s("Emergency", "112")]
         let unified911 = [s("Emergency", "911")]
         let unified999 = [s("Emergency", "999")]
@@ -161,8 +161,8 @@ enum EmergencyNumbers {
     }()
 
     static let fallback = [
-        EmergencyService(label: "Emergency (most countries)", number: "112"),
-        EmergencyService(label: "Emergency (Americas)", number: "911")
+        EmergencyService(label: String(localized: "Emergency (most countries)"), number: "112"),
+        EmergencyService(label: String(localized: "Emergency (Americas)"), number: "911")
     ]
 
     static var supportedRegions: [String] {
@@ -224,7 +224,7 @@ struct EmergencyCallView: View {
     }
 
     private var countryLabel: String {
-        guard let region else { return "Other country" }
+        guard let region else { return String(localized: "Other country") }
         return EmergencyNumbers.countryName(region)
     }
 
@@ -239,7 +239,7 @@ struct EmergencyCallView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(theme.label("Call for help"))
+                    Text(theme.label(String(localized: "Call for help")))
                         .font(theme.titleFont(28))
                         .tracking(theme.titleTracking)
                         .foregroundColor(.white)
@@ -276,14 +276,14 @@ struct EmergencyCallView: View {
 
                     tipCard(
                         icon: "iphone.radiowaves.left.and.right",
-                        title: "Fastest on any iPhone",
-                        text: "Press and hold the side button and either volume button, then drag Emergency SOS. iPhone calls the right local number wherever you are. iPhone 14 and later can also text emergency services by satellite with no signal."
+                        title: String(localized: "Fastest on any iPhone"),
+                        text: String(localized: "Press and hold the side button and either volume button, then drag Emergency SOS. iPhone calls the right local number wherever you are. iPhone 14 and later can also text emergency services by satellite with no signal.")
                     )
 
                     tipCard(
                         icon: "text.bubble",
-                        title: "When they answer",
-                        text: "Say where you are first, then what happened and how many people need help. Stay on the line and follow their instructions."
+                        title: String(localized: "When they answer"),
+                        text: String(localized: "Say where you are first, then what happened and how many people need help. Stay on the line and follow their instructions.")
                     )
 
                     Button(action: { showTellRescuers = true }) {
@@ -382,7 +382,7 @@ struct CountryPickerView: View {
                             selection = region
                         }
                     }
-                    row(title: "Other country", detail: "112 · 911", selected: selection == nil || !EmergencyNumbers.supportedRegions.contains(selection ?? "")) {
+                    row(title: String(localized: "Other country"), detail: "112 · 911", selected: selection == nil || !EmergencyNumbers.supportedRegions.contains(selection ?? "")) {
                         selection = nil
                     }
                 }

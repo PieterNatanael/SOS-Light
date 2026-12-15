@@ -148,9 +148,9 @@ struct TellRescuersView: View {
         let lng = location.coordinate.longitude
 
         VStack(alignment: .leading, spacing: 14) {
-            coordinateBlock(title: "LATITUDE", decimal: CoordinateFormatter.decimal(lat),
+            coordinateBlock(title: String(localized: "LATITUDE"), decimal: CoordinateFormatter.decimal(lat),
                             dms: CoordinateFormatter.dms(lat, isLatitude: true))
-            coordinateBlock(title: "LONGITUDE", decimal: CoordinateFormatter.decimal(lng),
+            coordinateBlock(title: String(localized: "LONGITUDE"), decimal: CoordinateFormatter.decimal(lng),
                             dms: CoordinateFormatter.dms(lng, isLatitude: false))
 
             VStack(alignment: .leading, spacing: 4) {
@@ -172,21 +172,21 @@ struct TellRescuersView: View {
 
         VStack(alignment: .leading, spacing: 6) {
             if location.horizontalAccuracy >= 0 {
-                infoRow("scope", "Accurate to about \(Int(location.horizontalAccuracy.rounded())) m")
+                infoRow("scope", String(localized: "Accurate to about \(Int(location.horizontalAccuracy.rounded())) m"))
             }
             if location.verticalAccuracy > 0 {
-                infoRow("mountain.2", "Altitude about \(Int(location.altitude.rounded())) m")
+                infoRow("mountain.2", String(localized: "Altitude about \(Int(location.altitude.rounded())) m"))
             }
             infoRow("clock", ageText(location.timestamp))
         }
 
         HStack(spacing: 10) {
-            pillButton(locationProvider.isLocating ? "Updating…" : "Update", icon: "arrow.clockwise") {
+            pillButton(locationProvider.isLocating ? String(localized: "Updating…") : String(localized: "Update"), icon: "arrow.clockwise") {
                 locationProvider.refresh()
             }
             .disabled(locationProvider.isLocating)
 
-            pillButton(copied ? "Copied" : "Copy", icon: copied ? "checkmark" : "doc.on.doc") {
+            pillButton(copied ? String(localized: "Copied") : String(localized: "Copy"), icon: copied ? "checkmark" : "doc.on.doc") {
                 copy(location)
             }
         }
@@ -274,10 +274,10 @@ struct TellRescuersView: View {
 
     private func ageText(_ timestamp: Date) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(timestamp)))
-        if seconds < 60 { return "Updated just now" }
+        if seconds < 60 { return String(localized: "Updated just now") }
         let minutes = seconds / 60
-        if minutes < 60 { return "Updated \(minutes) min ago — tap Update" }
-        return "Updated over an hour ago — tap Update"
+        if minutes < 60 { return String(localized: "Updated \(minutes) min ago — tap Update") }
+        return String(localized: "Updated over an hour ago — tap Update")
     }
 
     private func copy(_ location: CLLocation) {

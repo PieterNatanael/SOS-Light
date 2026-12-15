@@ -146,8 +146,8 @@ struct ContentView: View {
             guard awaitingReminderNote else { return }
             awaitingReminderNote = false
             showOnScreen(on
-                ? "Reminders on. Every \(SignalReminderService.intervalMinutes) min for 3 hours it's time to signal. Lock your phone in between."
-                : "Reminders off.")
+                ? String(localized: "Reminders on. Every \(SignalReminderService.intervalMinutes) min for 3 hours it's time to signal. Lock your phone in between.")
+                : String(localized: "Reminders off."))
         }
         .onChange(of: actionRouter.pendingAction) { _ in
             handlePendingAction()
@@ -271,11 +271,11 @@ struct ContentView: View {
                     explainPage = explainPage == nil ? 0 : nil
                 }
             }
-            .accessibilityLabel(explainPage == nil ? "Explain the buttons" : "Stop explaining")
+            .accessibilityLabel(explainPage == nil ? String(localized: "Explain the buttons") : String(localized: "Stop explaining"))
             .accessibilityHint("The screen shows what each button does")
             .sheet(isPresented: $showHelp) {
                 NavigationView {
-                    HelpPageView(title: "How SOS Light works", items: HelpContent.sos)
+                    HelpPageView(title: String(localized: "How SOS Light works"), items: HelpContent.sos)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { showHelp = false }
@@ -392,30 +392,30 @@ struct ContentView: View {
 
     /// What each button on this screen does, one per page.
     private static let explanations: [(symbol: String, text: String)] = [
-        ("light.max", "SOS flashes SOS in Morse code with the torch and screen. Tap it again to stop."),
-        ("speaker.wave.3.fill", "Sound adds a loud tone to the light. It plays even in silent mode."),
-        ("battery.25", "Low power: torch only, a dim screen and longer pauses, so the signal lasts longer."),
-        ("bell.fill", "Reminders tell you every \(SignalReminderService.intervalMinutes) min, for 3 hours, that it's time to signal."),
-        ("flashlight.on.fill", "The switch turns the torch on as a plain, steady light."),
-        ("location.fill", "Send location texts your position and battery to your emergency contacts."),
-        ("phone.fill", "The phone key shows your local emergency numbers to call."),
-        ("figure.hiking", "Trip plan tells someone where you're going and when you'll be back."),
-        ("book.fill", "The book opens the offline survival guide."),
-        ("gearshape.fill", "Settings: your country, contacts, looks and more tools."),
+        ("light.max", String(localized: "SOS flashes SOS in Morse code with the torch and screen. Tap it again to stop.")),
+        ("speaker.wave.3.fill", String(localized: "Sound adds a loud tone to the light. It plays even in silent mode.")),
+        ("battery.25", String(localized: "Low power: torch only, a dim screen and longer pauses, so the signal lasts longer.")),
+        ("bell.fill", String(localized: "Reminders tell you every \(SignalReminderService.intervalMinutes) min, for 3 hours, that it's time to signal.")),
+        ("flashlight.on.fill", String(localized: "The switch turns the torch on as a plain, steady light.")),
+        ("location.fill", String(localized: "Send location texts your position and battery to your emergency contacts.")),
+        ("phone.fill", String(localized: "The phone key shows your local emergency numbers to call.")),
+        ("figure.hiking", String(localized: "Trip plan tells someone where you're going and when you'll be back.")),
+        ("book.fill", String(localized: "The book opens the offline survival guide.")),
+        ("gearshape.fill", String(localized: "Settings: your country, contacts, looks and more tools.")),
     ]
 
     private func explanation(_ page: Int) -> ScreenMessage {
         let count = Self.explanations.count
         if page >= count {
-            return ScreenMessage(text: "Everything SOS Light does, in more detail", symbol: "questionmark.circle",
+            return ScreenMessage(text: String(localized: "Everything SOS Light does, in more detail"), symbol: "questionmark.circle",
                                  action: { showHelp = true },
-                                 footer: "Tap ? to close")
+                                 footer: String(localized: "Tap ? to close"))
         }
         let item = Self.explanations[page]
         return ScreenMessage(text: item.text, symbol: item.symbol,
                              action: { explainPage = page + 1 },
-                             hint: "Shows the next button",
-                             footer: "\(page + 1) of \(count) · tap for next")
+                             hint: String(localized: "Shows the next button"),
+                             footer: String(localized: "\(page + 1) of \(count) · tap for next"))
     }
 
     /// The one thing the screen says now, most pressing first.
@@ -430,32 +430,32 @@ struct ContentView: View {
             return ScreenMessage(text: lowBatteryPrompt, symbol: "battery.25", urgent: true,
                                  action: {
                                      viewModel.isLowPowerMode = true
-                                     showOnScreen("Low power on. Torch only, dim screen and longer pauses, so the battery lasts.")
+                                     showOnScreen(String(localized: "Low power on. Torch only, dim screen and longer pauses, so the battery lasts."))
                                  },
-                                 hint: "Turns on Low Power SOS")
+                                 hint: String(localized: "Turns on Low Power SOS"))
         }
         if let trip = trips.plan, trips.isOverdue {
-            let title = trip.isQuick ? "Check-in overdue" : "Trip overdue"
-            return ScreenMessage(text: theme.label(title) + ". Tap to check in.",
+            let title = trip.isQuick ? String(localized: "Check-in overdue") : String(localized: "Trip overdue")
+            return ScreenMessage(text: String(localized: "\(theme.label(title)). Tap to check in."),
                                  symbol: "exclamationmark.triangle.fill", urgent: true,
                                  action: { showTripPlan = true })
         }
         if isSignalRound {
-            return ScreenMessage(text: "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply.")
+            return ScreenMessage(text: String(localized: "Signal round: SOS stops by itself after 1 minute. Then stay quiet and listen for a reply."))
         }
         if roundJustEnded && !viewModel.isSOSActive {
-            return ScreenMessage(text: "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; next reminder in \(SignalReminderService.intervalMinutes) min.")
+            return ScreenMessage(text: String(localized: "Round done. Stay quiet and listen for a reply. Lock your phone to save battery; next reminder in \(SignalReminderService.intervalMinutes) min."))
         }
         if viewModel.isSOSActive {
-            return ScreenMessage(text: "Flashing SOS: ··· ––– ···. Tap Stop when help can see you.")
+            return ScreenMessage(text: String(localized: "Flashing SOS: ··· ––– ···. Tap Stop when help can see you."))
         }
         if let trip = trips.plan {
             let text = trip.isQuick
-                ? "Check-in running. Message them by \(TripPlanStore.format(trip.returnBy))."
-                : "On a trip. Back by \(TripPlanStore.format(trip.returnBy))."
+                ? String(localized: "Check-in running. Message them by \(TripPlanStore.format(trip.returnBy)).")
+                : String(localized: "On a trip. Back by \(TripPlanStore.format(trip.returnBy)).")
             return ScreenMessage(text: text, symbol: "clock", action: { showTripPlan = true })
         }
-        return ScreenMessage(text: "Ready. Press SOS to flash for help.", dim: true)
+        return ScreenMessage(text: String(localized: "Ready. Press SOS to flash for help."), dim: true)
     }
 
     /// Shows what a button just did for a few seconds.
@@ -499,7 +499,7 @@ struct ContentView: View {
         HStack(alignment: .center, spacing: 12) {
             sosButton(size)
             VStack(spacing: size.compact ? 6 : 10) {
-                BeaconStamp(text: "Torch", size: 11, palette: palette)
+                BeaconStamp(text: String(localized: "Torch"), size: 11, palette: palette)
                     .accessibilityHidden(true)
                 torchSwitch(size)
                 BeaconGrille(lit: viewModel.isSoundOn, palette: palette, width: size.side * 0.62)
@@ -515,15 +515,15 @@ struct ContentView: View {
             BeaconToggle(isOn: viewModel.isTorchOn, symbol: "flashlight.on.fill", palette: palette,
                          width: size.switchWidth, height: size.switchHeight) {
                 viewModel.setTorch(on: !viewModel.isTorchOn)
-                showOnScreen(viewModel.isTorchOn ? "Torch on. A steady light." : "Torch off.")
+                showOnScreen(viewModel.isTorchOn ? String(localized: "Torch on. A steady light.") : String(localized: "Torch off."))
             }
             .opacity(torchAvailable ? 1 : 0.4)
             .disabled(!torchAvailable)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Torch")
-        .accessibilityValue(viewModel.isTorchOn ? "On" : "Off")
-        .accessibilityHint(torchAvailable ? "Turns the torch on as a steady light" : torchLabel)
+        .accessibilityValue(viewModel.isTorchOn ? String(localized: "On") : String(localized: "Off"))
+        .accessibilityHint(torchAvailable ? String(localized: "Turns the torch on as a steady light") : torchLabel)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction {
             if torchAvailable { viewModel.setTorch(on: !viewModel.isTorchOn) }
@@ -533,9 +533,9 @@ struct ContentView: View {
     private var torchAvailable: Bool { viewModel.hasTorch && !viewModel.isSOSActive }
 
     private var torchLabel: String {
-        if !viewModel.hasTorch { return "No torch" }
-        if viewModel.isSOSActive { return "Torch in use by SOS" }
-        return viewModel.isTorchOn ? "Torch on" : "Torch off"
+        if !viewModel.hasTorch { return String(localized: "No torch") }
+        if viewModel.isSOSActive { return String(localized: "Torch in use by SOS") }
+        return viewModel.isTorchOn ? String(localized: "Torch on") : String(localized: "Torch off")
     }
 
     // MARK: SOS button
@@ -565,7 +565,7 @@ struct ContentView: View {
                 roundJustEnded = false
                 viewModel.toggleSOS()
             }) {
-                Text(theme.label(viewModel.isSOSActive ? "Stop" : "SOS"))
+                Text(theme.label(viewModel.isSOSActive ? String(localized: "Stop") : "SOS"))
                     .font(.system(size: viewModel.isSOSActive ? size.dial * 0.2 : diameter * (lampDrawn ? 0.19 : 0.26),
                                   weight: .heavy, design: .rounded))
                     .tracking(2)
@@ -573,7 +573,7 @@ struct ContentView: View {
             .buttonStyle(BeaconLampStyle(palette: palette, dimmed: isDimmedButton, diameter: diameter))
             .frame(width: diameter, height: diameter)
             .padding(.bottom, lampDrawn ? 0 : palette.depth)
-            .accessibilityLabel(viewModel.isSOSActive ? "Stop SOS" : "Start SOS")
+            .accessibilityLabel(viewModel.isSOSActive ? String(localized: "Stop SOS") : String(localized: "Start SOS"))
             .accessibilityHint("Flashes SOS in Morse code with the torch and screen")
         }
         .frame(width: size.lamp, height: size.lamp)
@@ -596,11 +596,11 @@ struct ContentView: View {
                         height: size.key, latched: viewModel.isSoundOn) {
                     viewModel.isSoundOn.toggle()
                     showOnScreen(viewModel.isSoundOn
-                                 ? "Loud tone on. It plays with the light, even in silent mode."
-                                 : "Loud tone off. Light only.")
+                                 ? String(localized: "Loud tone on. It plays with the light, even in silent mode.")
+                                 : String(localized: "Loud tone off. Light only."))
                 }
             }
-            .accessibilityLabel("Sound \(viewModel.isSoundOn ? "on" : "off")")
+            .accessibilityLabel("Sound \(viewModel.isSoundOn ? String(localized: "on") : String(localized: "off"))")
             .accessibilityHint("Plays a loud tone with the light signal, even in silent mode")
 
             control {
@@ -608,11 +608,11 @@ struct ContentView: View {
                         height: size.key, latched: viewModel.isLowPowerMode) {
                     viewModel.isLowPowerMode.toggle()
                     showOnScreen(viewModel.isLowPowerMode
-                                 ? "Low power on. Torch only, dim screen and longer pauses, so the battery lasts."
-                                 : "Low power off. Torch and screen flash together.")
+                                 ? String(localized: "Low power on. Torch only, dim screen and longer pauses, so the battery lasts.")
+                                 : String(localized: "Low power off. Torch and screen flash together."))
                 }
             }
-            .accessibilityLabel("Low power \(viewModel.isLowPowerMode ? "on" : "off")")
+            .accessibilityLabel("Low power \(viewModel.isLowPowerMode ? String(localized: "on") : String(localized: "off"))")
             .accessibilityHint("Torch only with a dim screen and longer pauses, so the signal lasts longer")
 
             control {
@@ -622,7 +622,7 @@ struct ContentView: View {
                     reminders.setOn(!reminders.isOn)
                 }
             }
-            .accessibilityLabel("Remind \(reminders.isOn ? "on" : "off")")
+            .accessibilityLabel("Remind \(reminders.isOn ? String(localized: "on") : String(localized: "off"))")
             .accessibilityHint("Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between")
         }
         .beaconTray(palette)
@@ -657,7 +657,7 @@ struct ContentView: View {
                         height: size.key, latched: overdue && palette.flat,
                         tint: overdue ? Self.callRed : nil) { showTripPlan = true }
             }
-            .accessibilityLabel(overdue ? "Trip overdue, check in" : "Trip plan")
+            .accessibilityLabel(overdue ? String(localized: "Trip overdue, check in") : String(localized: "Trip plan"))
             .sheet(isPresented: $showTripPlan) {
                 TripPlanView(isPresented: $showTripPlan)
             }
@@ -757,10 +757,10 @@ struct ContentView: View {
     }
 
     private func statusLine(elapsed: TimeInterval?) -> String {
-        var state = viewModel.isSOSActive ? "Broadcasting" : "Standby"
+        var state = viewModel.isSOSActive ? String(localized: "Broadcasting") : String(localized: "Standby")
         if let elapsed { state += " " + Self.clock(elapsed) }
         guard let percent = battery.percentText else { return theme.label(state) }
-        return theme.label("\(state) · Battery \(percent)")
+        return theme.label(String(localized: "\(state) · Battery \(percent)"))
     }
 
     // 0:42, 12:05, 1:02:33
@@ -772,9 +772,9 @@ struct ContentView: View {
 
     private var lowBatteryPrompt: String {
         if let percent = battery.percentText, !battery.isSystemLowPowerMode {
-            return "Battery \(percent). Tap for Low Power SOS"
+            return String(localized: "Battery \(percent). Tap for Low Power SOS")
         }
-        return "Battery saver is on. Tap for Low Power SOS"
+        return String(localized: "Battery saver is on. Tap for Low Power SOS")
     }
 
     // Only act once the app is actually in the foreground: a shortcut or a

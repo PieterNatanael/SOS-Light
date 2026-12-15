@@ -46,91 +46,91 @@ struct TravelCheckGroup: Identifiable {
 }
 
 enum TravelChecklist {
-    static let title = "Before You Travel"
+    static let title = String(localized: "Before You Travel")
     static let icon = "checklist"
 
     static let groups: [TravelCheckGroup] = [
-        TravelCheckGroup(title: "In SOS Light", items: [
+        TravelCheckGroup(title: String(localized: "In SOS Light"), items: [
             TravelCheckItem(
                 id: "stay",
-                title: "Save where you're staying",
-                text: "Your hotel's name and address, written the way locals write it, to show a taxi driver if you get lost.",
+                title: String(localized: "Save where you're staying"),
+                text: String(localized: "Your hotel's name and address, written the way locals write it, to show a taxi driver if you get lost."),
                 tool: .stay
             ),
             TravelCheckItem(
                 id: numbersID,
-                title: "Set the country you're visiting",
-                text: "Call for Help then shows that country's emergency numbers.",
+                title: String(localized: "Set the country you're visiting"),
+                text: String(localized: "Call for Help then shows that country's emergency numbers."),
                 tool: .numbers
             ),
             TravelCheckItem(
                 id: "contacts",
-                title: "Add emergency contacts",
-                text: "The people Send My Location texts. Numbers saved with a country code, such as +44, work from any country.",
+                title: String(localized: "Add emergency contacts"),
+                text: String(localized: "The people Send My Location texts. Numbers saved with a country code, such as +44, work from any country."),
                 tool: .contacts
             ),
             TravelCheckItem(
                 id: "medical",
-                title: "Fill in your medical info",
-                text: "Allergies, medicines, conditions and the languages you speak, on a card helpers can read.",
+                title: String(localized: "Fill in your medical info"),
+                text: String(localized: "Allergies, medicines, conditions and the languages you speak, on a card helpers can read."),
                 tool: .medical
             )
         ]),
-        TravelCheckGroup(title: "On your phone", items: [
+        TravelCheckGroup(title: String(localized: "On your phone"), items: [
             TravelCheckItem(
                 id: "map",
-                title: "Download an offline map",
-                text: "In your maps app, save the area around where you're staying. GPS works without mobile data; the map needs downloading first."
+                title: String(localized: "Download an offline map"),
+                text: String(localized: "In your maps app, save the area around where you're staying. GPS works without mobile data; the map needs downloading first.")
             ),
             TravelCheckItem(
                 id: "roaming",
-                title: "Sort out roaming or a local SIM",
-                text: "Check what calls, texts and data cost abroad, or arrange a local SIM or eSIM before you go."
+                title: String(localized: "Sort out roaming or a local SIM"),
+                text: String(localized: "Check what calls, texts and data cost abroad, or arrange a local SIM or eSIM before you go.")
             ),
             TravelCheckItem(
                 id: "findmy",
-                title: "Turn on Find My iPhone",
-                text: "In Settings, under your name. If the phone is lost or stolen, you can lock or locate it from iCloud.com/find."
+                title: String(localized: "Turn on Find My iPhone"),
+                text: String(localized: "In Settings, under your name. If the phone is lost or stolen, you can lock or locate it from iCloud.com/find.")
             ),
             TravelCheckItem(
                 id: "power",
-                title: "Pack a power bank and cable",
-                text: "Your phone is your map, your torch and your way to call for help. Keep it charged."
+                title: String(localized: "Pack a power bank and cable"),
+                text: String(localized: "Your phone is your map, your torch and your way to call for help. Keep it charged.")
             )
         ]),
-        TravelCheckGroup(title: "Documents and money", items: [
+        TravelCheckGroup(title: String(localized: "Documents and money"), items: [
             TravelCheckItem(
                 id: "copies",
-                title: "Copy your passport",
-                text: "Keep a photo or photocopy of the photo page, apart from the passport itself."
+                title: String(localized: "Copy your passport"),
+                text: String(localized: "Keep a photo or photocopy of the photo page, apart from the passport itself.")
             ),
             TravelCheckItem(
                 id: "bank",
-                title: "Save the number to block your cards",
-                text: "Your bank's line for a lost or stolen card, to call from abroad. Keep it apart from the cards themselves.",
+                title: String(localized: "Save the number to block your cards"),
+                text: String(localized: "Your bank's line for a lost or stolen card, to call from abroad. Keep it apart from the cards themselves."),
                 tool: .tripNumber(.bank)
             ),
             TravelCheckItem(
                 id: "embassy",
-                title: "Find your embassy's contact details",
-                text: "Note the address and phone number of your country's embassy or consulate where you're going.",
+                title: String(localized: "Find your embassy's contact details"),
+                text: String(localized: "Note the address and phone number of your country's embassy or consulate where you're going."),
                 tool: .tripNumber(.embassy)
             ),
             TravelCheckItem(
                 id: "insurance",
-                title: "Save your travel insurance details",
-                text: "Your policy number and the insurer's 24-hour emergency phone number.",
+                title: String(localized: "Save your travel insurance details"),
+                text: String(localized: "Your policy number and the insurer's 24-hour emergency phone number."),
                 tool: .tripNumber(.insurance)
             ),
             TravelCheckItem(
                 id: "cash",
-                title: "Split your money",
-                text: "Keep a spare card and a little local cash somewhere other than your wallet."
+                title: String(localized: "Split your money"),
+                text: String(localized: "Keep a spare card and a little local cash somewhere other than your wallet.")
             ),
             TravelCheckItem(
                 id: "itinerary",
-                title: "Leave your itinerary with someone",
-                text: "Flights, where you're staying and how often you'll be in touch. For a day out, send a Trip Plan from the SOS screen."
+                title: String(localized: "Leave your itinerary with someone"),
+                text: String(localized: "Flights, where you're staying and how often you'll be in touch. For a day out, send a Trip Plan from the SOS screen.")
             )
         ])
     ]
@@ -203,7 +203,7 @@ final class TravelChecklistStore: ObservableObject {
 
     var doneCount: Int { TravelChecklist.items.filter(isDone).count }
     var total: Int { TravelChecklist.items.count }
-    var progressText: String { "\(doneCount) of \(total)" }
+    var progressText: String { String(localized: "\(doneCount) of \(total)") }
 
     func toggle(_ item: TravelCheckItem) {
         guard isManual(item) else { return }
@@ -325,7 +325,7 @@ struct TravelChecklistView: View {
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(done == total ? "All \(total) done. Have a safe trip." : "\(done) of \(total) done")
+            Text(done == total ? String(localized: "All \(total) done. Have a safe trip.") : String(localized: "\(done) of \(total) done"))
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
             ProgressView(value: Double(done), total: Double(total))
@@ -364,7 +364,7 @@ struct TravelChecklistView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(done ? "Done" : "Not done")
+            .accessibilityValue(done ? String(localized: "Done") : String(localized: "Not done"))
 
             if let tool = item.tool {
                 Button(action: { open(tool) }) {
@@ -409,16 +409,16 @@ struct TravelChecklistView: View {
     private func toolLabel(_ tool: TravelCheckItem.Tool) -> String {
         switch tool {
         case .stay:
-            return "Where I'm Staying"
+            return String(localized: "Where I'm Staying")
         case .numbers:
-            return "Country: " + (region.map(EmergencyNumbers.countryName) ?? "Other country")
+            return String(localized: "Country: \(region.map(EmergencyNumbers.countryName) ?? String(localized: "Other country"))")
         case .contacts:
             let count = contacts.contacts.count
-            return count == 0 ? "Add Emergency Contacts" : "Emergency Contacts (\(count))"
+            return count == 0 ? String(localized: "Add Emergency Contacts") : String(localized: "Emergency Contacts (\(count))")
         case .medical:
-            return "Medical Info"
+            return String(localized: "Medical Info")
         case .tripNumber(let kind):
-            return TripNumbersStore.shared.hasNumber(kind) ? "Saved in Trip Numbers" : "Add to Trip Numbers"
+            return TripNumbersStore.shared.hasNumber(kind) ? String(localized: "Saved in Trip Numbers") : String(localized: "Add to Trip Numbers")
         }
     }
 

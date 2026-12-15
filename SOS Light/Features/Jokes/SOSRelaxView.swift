@@ -25,12 +25,29 @@ struct SOSRelaxView: View {
         case laugh = "Laugh"
         case wait = "While You Wait"
         var id: String { rawValue }
+
+        /// What's shown and read out; the rawValue stays the id.
+        var label: String {
+            switch self {
+            case .breathe: return String(localized: "Breathe")
+            case .laugh: return String(localized: "Laugh")
+            case .wait: return String(localized: "While You Wait")
+            }
+        }
     }
 
     private enum LaughKind: String, CaseIterable, Identifiable {
         case jokes = "Jokes"
         case riddles = "Riddles"
         var id: String { rawValue }
+
+        /// What's shown on the key; the rawValue stays the id.
+        var label: String {
+            switch self {
+            case .jokes: return String(localized: "Jokes")
+            case .riddles: return String(localized: "Riddles")
+            }
+        }
     }
 
     @State private var section: Section = .laugh
@@ -122,7 +139,7 @@ struct SOSRelaxView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            BeaconStamp(text: "SOS·Relax", size: 17, palette: palette)
+            BeaconStamp(text: String(localized: "SOS·Relax"), size: 17, palette: palette)
                 .accessibilityLabel("SOS Relax")
                 .accessibilityAddTraits(.isHeader)
             Text("Calm while you wait · works offline")
@@ -150,9 +167,9 @@ struct SOSRelaxView: View {
 
     private var modeTray: some View {
         HStack(spacing: 6) {
-            modeKey(.breathe, icon: "wind", title: "Breathe")
-            modeKey(.laugh, icon: "face.smiling", title: "Laugh")
-            modeKey(.wait, icon: "hourglass", title: "Wait")
+            modeKey(.breathe, icon: "wind", title: String(localized: "Breathe"))
+            modeKey(.laugh, icon: "face.smiling", title: String(localized: "Laugh"))
+            modeKey(.wait, icon: "hourglass", title: String(localized: "Wait"))
         }
         .beaconTray(palette)
     }
@@ -164,7 +181,7 @@ struct SOSRelaxView: View {
             UISelectionFeedbackGenerator().selectionChanged()
             withAnimation(.easeInOut(duration: 0.2)) { section = option }
         }
-        .accessibilityLabel(option.rawValue)
+        .accessibilityLabel(option.label)
     }
 
     // MARK: Laugh
@@ -179,8 +196,8 @@ struct SOSRelaxView: View {
 
             BeaconScreen(palette: palette, minHeight: 176) {
                 VStack(alignment: .leading, spacing: 10) {
-                    BeaconScreenHeader(title: laughKind == .riddles ? "Riddle" : "Joke",
-                                       trailing: remainingFreeToday.map { "\($0) free today" },
+                    BeaconScreenHeader(title: laughKind == .riddles ? String(localized: "Riddle") : String(localized: "Joke"),
+                                       trailing: remainingFreeToday.map { String(localized: "\($0) free today") },
                                        lit: current != nil, palette: palette)
                     // Long jokes scroll inside the display (drag the text or
                     // the rail) instead of stretching it or being cut off.
@@ -205,8 +222,8 @@ struct SOSRelaxView: View {
                             .transition(.opacity)
                         } else {
                             Text(laughKind == .riddles
-                                 ? "Press the key below for a riddle to think about."
-                                 : "Press the key below for a light-hearted joke.")
+                                 ? String(localized: "Press the key below for a riddle to think about.")
+                                 : String(localized: "Press the key below for a light-hearted joke."))
                                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                                 .beaconInk(palette, dim: true)
                         }
@@ -221,14 +238,24 @@ struct SOSRelaxView: View {
             }
             .accessibilityElement(children: .combine)
 
+            // The jokes stay in English: the wordplay doesn't survive translation.
+            if Bundle.main.preferredLocalizations.first?.hasPrefix("en") == false {
+                Text("Jokes and riddles are in English, because the wordplay doesn't translate.")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundColor(palette.label.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 2)
+            }
+
             HStack(spacing: 6) {
                 BeaconTrayKey(systemImage: "eye.fill",
-                              title: laughKind == .riddles ? "Answer" : "Punchline",
+                              title: laughKind == .riddles ? String(localized: "Answer") : String(localized: "Punchline"),
                               palette: palette, enabled: current != nil && !showAnswer) {
                     showAnswer = true
                 }
                 BeaconTrayKey(systemImage: "sparkles",
-                              title: laughKind == .riddles ? "New riddle" : "New joke",
+                              title: laughKind == .riddles ? String(localized: "New riddle") : String(localized: "New joke"),
                               palette: palette) {
                     nextItem()
                 }
@@ -243,7 +270,7 @@ struct SOSRelaxView: View {
     }
 
     private func kindKey(_ kind: LaughKind, icon: String) -> some View {
-        BeaconTrayKey(systemImage: icon, title: kind.rawValue, palette: palette, height: 42,
+        BeaconTrayKey(systemImage: icon, title: kind.label, palette: palette, height: 42,
                       latched: laughKind == kind) {
             guard laughKind != kind else { return }
             UISelectionFeedbackGenerator().selectionChanged()
@@ -296,7 +323,7 @@ struct SOSRelaxView: View {
 
             BeaconScreen(palette: palette) {
                 VStack(alignment: .leading, spacing: 10) {
-                    BeaconScreenHeader(title: "Feeling panicky? 5-4-3-2-1",
+                    BeaconScreenHeader(title: String(localized: "Feeling panicky? 5-4-3-2-1"),
                                        trailing: "\(groundingStep + 1)/\(CalmContent.groundingSteps.count)",
                                        palette: palette)
                     Text(CalmContent.groundingSteps[groundingStep])
@@ -313,12 +340,12 @@ struct SOSRelaxView: View {
             HStack(spacing: 6) {
                 BeaconTrayKey(systemImage: groundingStep < CalmContent.groundingSteps.count - 1
                                   ? "arrow.right" : "arrow.counterclockwise",
-                              title: groundingStep < CalmContent.groundingSteps.count - 1 ? "Next" : "Start again",
+                              title: groundingStep < CalmContent.groundingSteps.count - 1 ? String(localized: "Next") : String(localized: "Start again"),
                               palette: palette) {
                     groundingStep = (groundingStep + 1) % CalmContent.groundingSteps.count
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
-                BeaconTrayKey(systemImage: "book.fill", title: "Guide", palette: palette) {
+                BeaconTrayKey(systemImage: "book.fill", title: String(localized: "Guide"), palette: palette) {
                     showGuide = true
                 }
                 .accessibilityLabel("Open Survival Guide")
@@ -343,7 +370,7 @@ struct SOSRelaxView: View {
 
         // No sales pitch for someone who may be waiting for rescue.
         if !isEmergency {
-            BeaconTrayKey(systemImage: "heart.fill", title: "Love SOS Light?", palette: palette, height: 40) {
+            BeaconTrayKey(systemImage: "heart.fill", title: String(localized: "Love SOS Light?"), palette: palette, height: 40) {
                 showingSheet = true
             }
             .frame(maxWidth: 220)

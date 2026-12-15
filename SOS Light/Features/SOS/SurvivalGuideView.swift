@@ -706,8 +706,8 @@ struct SurvivalGuideView: View {
 
     private var tripNumbersSummary: String {
         let count = tripNumbers.numbers.count
-        let saved = count == 0 ? "None saved yet." : "\(count) saved."
-        return "Your embassy, insurer, bank and a local contact, with tap to call. " + saved
+        let saved = count == 0 ? String(localized: "None saved yet.") : String(localized: "\(count) saved.")
+        return String(localized: "Your embassy, insurer, bank and a local contact, with tap to call. \(saved)")
     }
 
     /// Search results stay grouped; sections with no match are left out.
@@ -726,20 +726,27 @@ struct SurvivalGuideView: View {
             List {
                 Group {
                     Section {
-                        Text("Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
+                        Text(verbatim: "Works offline. Call emergency services first if you can; this guide is general information, not a substitute for training.")
                             .font(.footnote)
                             .foregroundColor(theme.textSecondary)
+                        // The guide's safety text isn't translated until a
+                        // native speaker has checked it; say so in the app's language.
+                        if !(Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("en") {
+                            Text("The Survival Guide is in English for now, so every safety step stays exactly as checked.")
+                                .font(.footnote)
+                                .foregroundColor(theme.textSecondary)
+                        }
                     }
                     // Always visible, including while searching, so anyone looking
                     // for first aid is pointed to a trained operator.
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("Someone is hurt?", systemImage: "cross.case.fill")
+                            Label { Text(verbatim: "Someone is hurt?") } icon: { Image(systemName: "cross.case.fill") }
                                 .font(.headline)
-                            Text("Call emergency services. The operator can coach you through first aid step by step, on speaker.")
+                            Text(verbatim: "Call emergency services. The operator can coach you through first aid step by step, on speaker.")
                                 .font(.subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("No signal? Keep the person still, warm and lying down, and signal for help.")
+                            Text(verbatim: "No signal? Keep the person still, warm and lying down, and signal for help.")
                                 .font(.subheadline)
                                 .foregroundColor(theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -915,13 +922,13 @@ struct GuideTopicView: View {
         var tools: [ToolButton] = []
         // These two act at once: the siren starts, the call counts down.
         if topic.actions.contains(.alarm) {
-            tools.append(ToolButton(id: "alarm", title: "Sound Alarm", icon: LoudAlarm.icon) { LoudAlarm.shared.start() })
+            tools.append(ToolButton(id: "alarm", title: String(localized: "Sound Alarm"), icon: LoudAlarm.icon) { LoudAlarm.shared.start() })
         }
         if topic.actions.contains(.fakeCall) {
             tools.append(ToolButton(id: "fakeCall", title: FakeCallStore.title, icon: FakeCallStore.icon) { FakeCallStore.shared.schedule() })
         }
         if topic.actions.contains(.stay) {
-            tools.append(ToolButton(id: "stay", title: "Where I'm Staying", icon: "bed.double.fill") { showStay = true })
+            tools.append(ToolButton(id: "stay", title: String(localized: "Where I'm Staying"), icon: "bed.double.fill") { showStay = true })
         }
         if offersHelpCards {
             tools.append(ToolButton(id: "helpCards", title: HelpCards.title, icon: HelpCards.icon) { showHelpCards = true })
@@ -944,10 +951,10 @@ struct GuideTopicView: View {
             if topic.actions.contains(.sendLocation) || topic.actions.contains(.call) {
                 HStack(spacing: 10) {
                     if topic.actions.contains(.sendLocation) {
-                        actionButton("Send My Location", systemImage: "location.fill") { showSendLocation = true }
+                        actionButton(String(localized: "Send My Location"), systemImage: "location.fill") { showSendLocation = true }
                     }
                     if topic.actions.contains(.call) {
-                        actionButton("Call for Help", systemImage: "phone.fill") { showCall = true }
+                        actionButton(String(localized: "Call for Help"), systemImage: "phone.fill") { showCall = true }
                     }
                 }
             }
@@ -1015,7 +1022,7 @@ struct GuideTopicView: View {
                     // that must not be missed.
                     if !topic.urgent.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("GET HELP NOW IF", systemImage: "exclamationmark.triangle.fill")
+                            Label { Text(verbatim: "GET HELP NOW IF") } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                                 .font(.footnote.bold())
                             ForEach(topic.urgent, id: \.self) { line in
                                 Text(line)
@@ -1050,7 +1057,7 @@ struct GuideTopicView: View {
                     }
 
                     // Shown on every topic, so it's seen even when arriving via search.
-                    Label("General information, not medical or legal advice. In an emergency, call emergency services first.", systemImage: "info.circle")
+                    Label { Text(verbatim: "General information, not medical or legal advice. In an emergency, call emergency services first.") } icon: { Image(systemName: "info.circle") }
                         .font(.footnote)
                         .foregroundColor(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

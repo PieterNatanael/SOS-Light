@@ -168,7 +168,7 @@ struct DeviceTabBar: View {
     @Binding var selection: Int
     var palette: TactilePalette
 
-    private static let titles = ["SOS", "Compass", "Log", "Location", "Relax"]
+    private static let titles = ["SOS", String(localized: "Compass"), String(localized: "Log"), String(localized: "Location"), String(localized: "Relax")]
 
     var body: some View {
         HStack(spacing: 5) {
@@ -189,7 +189,7 @@ struct DeviceTabBar: View {
                 .frame(height: 36 + (palette.flat ? 0 : BeaconKeyStyle.depth))
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(chosen ? .isSelected : [])
-                .accessibilityHint(chosen ? "" : "Opens the \(Self.titles[index]) tab")
+                .accessibilityHint(chosen ? "" : String(localized: "Opens the \(Self.titles[index]) tab"))
             }
         }
         .beaconTray(palette)

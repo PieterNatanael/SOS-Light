@@ -49,7 +49,7 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
         center.delegate = self
         let signal = UNNotificationAction(
             identifier: Self.signalActionID,
-            title: "Signal Now",
+            title: String(localized: "Signal Now"),
             options: [.foreground]
         )
         let category = UNNotificationCategory(
@@ -128,11 +128,11 @@ final class SignalReminderService: NSObject, ObservableObject, UNUserNotificatio
             content.categoryIdentifier = Self.categoryID
             content.sound = DebugAudio.isMuted ? nil : .default
             if index == Self.reminderCount {
-                content.title = "Last signal reminder"
-                content.body = "Tap to signal now. If you're still waiting, turn reminders on again in SOS Light."
+                content.title = String(localized: "Last signal reminder")
+                content.body = String(localized: "Tap to signal now. If you're still waiting, turn reminders on again in SOS Light.")
             } else {
-                content.title = "Time to signal"
-                content.body = "Tap for a 1-minute SOS round, then stay quiet and listen for a reply."
+                content.title = String(localized: "Time to signal")
+                content.body = String(localized: "Tap for a 1-minute SOS round, then stay quiet and listen for a reply.")
             }
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval * Double(index), repeats: false)
             let request = UNNotificationRequest(identifier: "\(Self.idPrefix)\(index)", content: content, trigger: trigger)

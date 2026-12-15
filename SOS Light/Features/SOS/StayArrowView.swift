@@ -27,7 +27,7 @@ extension StayPin {
 
     /// "about 10 m", for the notes under the buttons.
     var accuracyText: String {
-        "about \(StayArrow.distanceText(max(accuracy, 5)))"
+        String(localized: "about \(StayArrow.distanceText(max(accuracy, 5)))")
     }
 
     var savedText: String {
@@ -169,16 +169,16 @@ struct StayArrowView: View {
     private var turnText: String? {
         guard let bearing, let heading = tracker.heading else { return nil }
         let turn = HeadingMath.turn(from: heading, to: bearing)
-        if abs(turn) < 20 { return "Straight ahead" }
-        if abs(turn) > 150 { return "Behind you" }
-        return turn > 0 ? "To your right" : "To your left"
+        if abs(turn) < 20 { return String(localized: "Straight ahead") }
+        if abs(turn) > 150 { return String(localized: "Behind you") }
+        return turn > 0 ? String(localized: "To your right") : String(localized: "To your left")
     }
 
     private var directionText: String? {
         guard let bearing else { return nil }
         let compass = HeadingMath.cardinalWords(bearing)
-        if let turnText { return "\(turnText), to the \(compass)" }
-        return "To the \(compass)"
+        if let turnText { return String(localized: "\(turnText), to the \(compass)") }
+        return String(localized: "To the \(compass)")
     }
 
     var body: some View {
@@ -265,11 +265,11 @@ struct StayArrowView: View {
             .accessibilityHidden(true)
 
             VStack(spacing: 4) {
-                Text(isClose ? "About here" : StayArrow.distanceText(distance))
+                Text(isClose ? String(localized: "About here") : StayArrow.distanceText(distance))
                     .font(.system(size: 52, weight: .black, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(isClose ? "You are about \(StayArrow.distanceText(max(distance, 5))) from the saved spot. Look around for it." : directionText)
+                Text(isClose ? String(localized: "You are about \(StayArrow.distanceText(max(distance, 5))) from the saved spot. Look around for it.") : directionText)
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -293,16 +293,16 @@ struct StayArrowView: View {
         // no longer matters there.
         if !isClose {
             if !tracker.hasCompass {
-                notes.append("This device has no compass, so the arrow can't follow the way you face. Up is north.")
+                notes.append(String(localized: "This device has no compass, so the arrow can't follow the way you face. Up is north."))
             } else if tracker.isHeadingUnreliable {
-                notes.append("The compass may be off. Move away from metal and wave your iPhone in a figure-8.")
+                notes.append(String(localized: "The compass may be off. Move away from metal and wave your iPhone in a figure-8."))
             }
         }
         if let accuracy = tracker.location?.horizontalAccuracy, accuracy > StayArrow.roughAccuracy {
-            notes.append("GPS is rough here, within about \(StayArrow.distanceText(accuracy)). It improves outdoors, away from tall buildings.")
+            notes.append(String(localized: "GPS is rough here, within about \(StayArrow.distanceText(accuracy)). It improves outdoors, away from tall buildings."))
         }
         if distance > StayArrow.farDistance {
-            notes.append("That is a long way. If you have moved somewhere new, save the new spot in Where I'm Staying.")
+            notes.append(String(localized: "That is a long way. If you have moved somewhere new, save the new spot in Where I'm Staying."))
         }
         return notes
     }
@@ -394,7 +394,7 @@ struct StaySpotSaver: View {
                     }
 
                     Section(footer: Text("Saved only on this iPhone. It is used for the Point Me Back arrow and nothing else.")) {
-                        Button(store.info.pin == nil ? "Save This Spot" : "Replace with This Spot", action: save)
+                        Button(store.info.pin == nil ? String(localized: "Save This Spot") : String(localized: "Replace with This Spot"), action: save)
                             .disabled(tracker.location == nil)
                     }
 
@@ -413,7 +413,7 @@ struct StaySpotSaver: View {
                 .themedRows(theme)
             }
             .themedList(theme)
-            .navigationTitle(store.info.pin == nil ? "Save This Spot" : "Update Spot")
+            .navigationTitle(store.info.pin == nil ? String(localized: "Save This Spot") : String(localized: "Update Spot"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -441,8 +441,8 @@ struct StaySpotSaver: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Position found", systemImage: "location.fill")
                 Text(rough
-                     ? "Rough: within about \(StayArrow.distanceText(location.horizontalAccuracy)). Step outside for a better fix."
-                     : "Accurate to about \(StayArrow.distanceText(max(location.horizontalAccuracy, 5))).")
+                     ? String(localized: "Rough: within about \(StayArrow.distanceText(location.horizontalAccuracy)). Step outside for a better fix.")
+                     : String(localized: "Accurate to about \(StayArrow.distanceText(max(location.horizontalAccuracy, 5)))."))
                     .font(.footnote)
                     .foregroundColor(theme.textSecondary)
             }

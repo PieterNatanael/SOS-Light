@@ -35,7 +35,7 @@ struct ResponderInfo: Codable, Equatable {
         guard let year = Int(birthYear.trimmingCharacters(in: .whitespaces)),
               let current = Calendar.current.dateComponents([.year], from: Date()).year,
               year > 1900, year <= current else { return nil }
-        return "Born \(year) (about \(current - year))"
+        return String(localized: "Born \(year) (about \(current - year))")
     }
 }
 
@@ -102,7 +102,7 @@ struct ResponderCardView: View {
                     }
 
                     Button(action: { editing = true }) {
-                        Label(info.isEmpty ? "Add My Info" : "Edit", systemImage: "pencil")
+                        Label(info.isEmpty ? String(localized: "Add My Info") : String(localized: "Edit"), systemImage: "pencil")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -144,12 +144,12 @@ struct ResponderCardView: View {
             if let age = info.ageText {
                 Text(age).font(.title3.bold()).opacity(0.85)
             }
-            field("BLOOD TYPE", info.bloodType, large: true)
-            field("ALLERGIES", info.allergies, large: true)
-            field("MEDICATIONS", info.medications)
-            field("MEDICAL CONDITIONS", info.conditions)
-            field("LANGUAGES", info.languages)
-            field("NOTES", info.notes)
+            field(String(localized: "BLOOD TYPE"), info.bloodType, large: true)
+            field(String(localized: "ALLERGIES"), info.allergies, large: true)
+            field(String(localized: "MEDICATIONS"), info.medications)
+            field(String(localized: "MEDICAL CONDITIONS"), info.conditions)
+            field(String(localized: "LANGUAGES"), info.languages)
+            field(String(localized: "NOTES"), info.notes)
 
             if !contacts.contacts.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -238,7 +238,7 @@ private struct ResponderInfoEditor: View {
                             .keyboardType(.numberPad)
                         Picker("Blood type", selection: $info.bloodType) {
                             ForEach(Self.bloodTypes, id: \.self) { type in
-                                Text(type.isEmpty ? "Don't know" : type).tag(type)
+                                Text(type.isEmpty ? String(localized: "Don't know") : type).tag(type)
                             }
                         }
                     }

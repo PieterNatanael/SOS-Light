@@ -1,0 +1,10 @@
+"Start ${applicationName}" = "启动${applicationName}";
+"Start SOS with ${applicationName}" = "用${applicationName}发出 SOS";
+"${applicationName} SOS" = "${applicationName} SOS";
+"Help me with ${applicationName}" = "用${applicationName}帮帮我";
+"Send my location with ${applicationName}" = "用${applicationName}发送我的位置";
+"${applicationName} send my location" = "${applicationName}发送我的位置";
+"Sound alarm with ${applicationName}" = "用${applicationName}拉响警报";
+"${applicationName} alarm" = "${applicationName}警报";
+"Stop ${applicationName}" = "停止${applicationName}";
+"Stop SOS with ${applicationName}" = "用${applicationName}停止 SOS";

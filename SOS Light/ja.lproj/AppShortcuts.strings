@@ -1,0 +1,10 @@
+"Start ${applicationName}" = "${applicationName}を開始";
+"Start SOS with ${applicationName}" = "${applicationName}でSOSを開始";
+"${applicationName} SOS" = "${applicationName} SOS";
+"Help me with ${applicationName}" = "${applicationName}で助けて";
+"Send my location with ${applicationName}" = "${applicationName}で現在地を送信";
+"${applicationName} send my location" = "${applicationName}で位置を送って";
+"Sound alarm with ${applicationName}" = "${applicationName}でアラームを鳴らす";
+"${applicationName} alarm" = "${applicationName}アラーム";
+"Stop ${applicationName}" = "${applicationName}を停止";
+"Stop SOS with ${applicationName}" = "${applicationName}でSOSを停止";

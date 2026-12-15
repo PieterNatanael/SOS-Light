@@ -25,12 +25,12 @@ import UserNotifications
 final class FakeCallStore: ObservableObject {
     static let shared = FakeCallStore()
 
-    static let title = "Fake Call"
+    static let title = String(localized: "Fake Call")
     static let icon = "phone.arrow.down.left"
     static let categoryID = "FAKE_CALL"
     static let answerActionID = "FAKE_CALL_ANSWER"
     static let declineActionID = "FAKE_CALL_DECLINE"
-    static let defaultCaller = "Home"
+    static let defaultCaller = String(localized: "Home")
     /// Seconds before the phone rings.
     static let delays = [10, 30, 60, 300]
     /// An unanswered call gives up after this long.
@@ -84,7 +84,7 @@ final class FakeCallStore: ObservableObject {
     }
 
     static func delayLabel(_ seconds: Int) -> String {
-        seconds < 60 ? "\(seconds) sec" : "\(seconds / 60) min"
+        seconds < 60 ? String(localized: "\(seconds) sec") : String(localized: "\(seconds / 60) min")
     }
 
     // MARK: Steps of a call
@@ -221,8 +221,8 @@ final class FakeCallStore: ObservableObject {
     // MARK: Notification
 
     static func category() -> UNNotificationCategory {
-        let answer = UNNotificationAction(identifier: answerActionID, title: "Answer", options: [.foreground])
-        let decline = UNNotificationAction(identifier: declineActionID, title: "Decline", options: [])
+        let answer = UNNotificationAction(identifier: answerActionID, title: String(localized: "Answer"), options: [.foreground])
+        let decline = UNNotificationAction(identifier: declineActionID, title: String(localized: "Decline"), options: [])
         return UNNotificationCategory(identifier: categoryID, actions: [answer, decline], intentIdentifiers: [], options: [])
     }
 
@@ -241,7 +241,7 @@ final class FakeCallStore: ObservableObject {
                 guard wait > 0.5 else { return }
                 let content = UNMutableNotificationContent()
                 content.title = self.displayName
-                content.body = "Incoming call"
+                content.body = String(localized: "Incoming call")
                 content.categoryIdentifier = Self.categoryID
                 if !DebugAudio.isMuted {
                     content.sound = UNNotificationSound(named: UNNotificationSoundName("FakeCallRing.caf"))
@@ -308,8 +308,8 @@ struct FakeCallView: View {
                 .accessibilityLabel("\(Int(secondsLeft.rounded(.up))) seconds")
 
             Text(store.notificationsAllowed == false
-                 ? "Notifications are off for SOS Light, so the call can only ring while this screen is open. Keep the phone unlocked."
-                 : "Lock your phone or keep it in your hand. When it rings, answer and talk as if someone is there.")
+                 ? String(localized: "Notifications are off for SOS Light, so the call can only ring while this screen is open. Keep the phone unlocked.")
+                 : String(localized: "Lock your phone or keep it in your hand. When it rings, answer and talk as if someone is there."))
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -339,7 +339,7 @@ struct FakeCallView: View {
         VStack(spacing: 14) {
             Spacer(minLength: 0)
 
-            caller(status: "Incoming call")
+            caller(status: String(localized: "Incoming call"))
 
             Spacer(minLength: 0)
 

@@ -11,10 +11,10 @@ struct SOSRelaxSubscriptionView: View {
     @ObservedObject private var store = SubscriptionManager.shared
 
     private static let perks: [(icon: String, text: String)] = [
-        ("app.badge.fill", "Alternative app icons"),
-        ("wind", "Extra breathing patterns: 4-7-8 and Calm"),
-        ("face.smiling.fill", "Unlimited jokes and riddles"),
-        ("heart.fill", "A Supporter badge, and our thanks")
+        ("app.badge.fill", String(localized: "Alternative app icons")),
+        ("wind", String(localized: "Extra breathing patterns: 4-7-8 and Calm")),
+        ("face.smiling.fill", String(localized: "Unlimited jokes and riddles")),
+        ("heart.fill", String(localized: "A Supporter badge, and our thanks"))
     ]
 
     var body: some View {
@@ -24,7 +24,7 @@ struct SOSRelaxSubscriptionView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
-                        Text(theme.label("Support SOS Light"))
+                        Text(theme.label(String(localized: "Support SOS Light")))
                             .font(theme.titleFont(28))
                             .tracking(theme.titleTracking)
                             .foregroundColor(.white)
@@ -121,7 +121,7 @@ struct SOSRelaxSubscriptionView: View {
 
     private var tipJar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Leave a tip")
+            sectionTitle(String(localized: "Leave a tip"))
             Text("A one-time thank-you. Any tip makes you a Supporter on this Apple ID.")
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
@@ -191,7 +191,7 @@ struct SOSRelaxSubscriptionView: View {
 
     private var yearlyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Or support every year")
+            sectionTitle(String(localized: "Or support every year"))
             if let yearly = store.yearly {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
@@ -207,7 +207,7 @@ struct SOSRelaxSubscriptionView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Button(action: { Task { await store.purchase(yearly) } }) {
-                        Text(store.isSubscribed ? "You're subscribed" : "Become a Yearly Supporter")
+                        Text(store.isSubscribed ? String(localized: "You're subscribed") : String(localized: "Become a Yearly Supporter"))
                     }
                     .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                     .disabled(store.isSubscribed || store.isLoading)
@@ -226,7 +226,7 @@ struct SOSRelaxSubscriptionView: View {
 
     private var perksCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Supporter extras")
+            sectionTitle(String(localized: "Supporter extras"))
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Self.perks, id: \.text) { perk in
                     HStack(spacing: 12) {

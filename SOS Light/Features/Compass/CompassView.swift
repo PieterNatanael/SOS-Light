@@ -83,11 +83,11 @@ struct CompassView: View {
     private var header: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                BeaconStamp(text: "SOS·Compass", size: 15, palette: palette)
+                BeaconStamp(text: String(localized: "SOS·Compass", comment: "Stamp on the device; SOS is the brand"), size: 15, palette: palette)
                     .accessibilityLabel("Compass")
                     .accessibilityAddTraits(.isHeader)
-                BeaconStamp(text: !locationManager.hasHeading ? "No sensor"
-                                  : (locationManager.isTrueNorth ? "True north" : "Magnetic north"),
+                BeaconStamp(text: !locationManager.hasHeading ? String(localized: "No sensor")
+                                  : (locationManager.isTrueNorth ? String(localized: "True north") : String(localized: "Magnetic north")),
                             size: 10, palette: palette)
                     .opacity(0.8)
             }
@@ -169,13 +169,13 @@ struct CompassView: View {
         return BeaconScreen(palette: palette) {
             VStack(alignment: .leading, spacing: 8) {
                 if !locationManager.hasHeading {
-                    BeaconScreenHeader(title: "No compass on this device", lit: false, palette: palette)
+                    BeaconScreenHeader(title: String(localized: "No compass on this device"), lit: false, palette: palette)
                     Text("Your coordinates below still work.")
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .beaconInk(palette, dim: true)
                 } else {
-                    BeaconScreenHeader(title: "Facing",
-                                       trailing: locationManager.isTrueNorth ? "True N" : "Magnetic N",
+                    BeaconScreenHeader(title: String(localized: "Facing"),
+                                       trailing: locationManager.isTrueNorth ? String(localized: "True N") : String(localized: "Magnetic N"),
                                        palette: palette)
                     Text("\(Int(heading) % 360)° \(HeadingMath.cardinal(heading))")
                         .font(.system(size: 34, weight: .bold, design: .monospaced))
@@ -212,13 +212,13 @@ struct CompassView: View {
     }
 
     private var headingAccessibility: String {
-        guard locationManager.hasHeading else { return "No compass on this device. Your coordinates below still work." }
+        guard locationManager.hasHeading else { return String(localized: "No compass on this device. Your coordinates below still work.") }
         let heading = HeadingMath.normalized(locationManager.heading.rounded())
-        var text = "Heading \(Int(heading) % 360) degrees, \(HeadingMath.cardinalWords(heading))"
+        var text = String(localized: "Heading \(Int(heading) % 360) degrees, \(HeadingMath.cardinalWords(heading))")
         if isHolding {
             text += ". " + guidanceText(HeadingMath.turn(from: locationManager.heading, to: heldBearing))
         }
-        if locationManager.isHeadingUnreliable { text += ". Compass may be off." }
+        if locationManager.isHeadingUnreliable { text += ". " + String(localized: "Compass may be off.") }
         return text
     }
 
@@ -228,15 +228,15 @@ struct CompassView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 if isHolding {
-                    BeaconTrayKey(systemImage: "arrow.uturn.backward", title: "Go back", palette: palette) {
+                    BeaconTrayKey(systemImage: "arrow.uturn.backward", title: String(localized: "Go back"), palette: palette) {
                         heldBearing = HeadingMath.normalized(heldBearing + 180)
                     }
                     .accessibilityHint("Turns the held direction around, to walk back the way you came")
-                    BeaconTrayKey(systemImage: "xmark", title: "Stop", palette: palette) {
+                    BeaconTrayKey(systemImage: "xmark", title: String(localized: "Stop"), palette: palette) {
                         heldBearing = -1
                     }
                 } else {
-                    BeaconTrayKey(systemImage: "scope", title: "Hold this direction", palette: palette) {
+                    BeaconTrayKey(systemImage: "scope", title: String(localized: "Hold this direction"), palette: palette) {
                         heldBearing = HeadingMath.normalized(locationManager.heading.rounded())
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     }
@@ -259,7 +259,7 @@ struct CompassView: View {
         BeaconScreen(palette: palette) {
             VStack(alignment: .leading, spacing: 8) {
                 if let coords = locationManager.coordinates {
-                    BeaconScreenHeader(title: "Position",
+                    BeaconScreenHeader(title: String(localized: "Position"),
                                        trailing: "±\(lengthString(locationManager.accuracy))",
                                        palette: palette)
                     Text(coordinatesString(coords))
@@ -269,7 +269,7 @@ struct CompassView: View {
                         .minimumScaleFactor(0.6)
                         .textSelection(.enabled)
                     Text(locationManager.placeNameNeedsInternet
-                         ? "Place name needs internet. Your coordinates still work."
+                         ? String(localized: "Place name needs internet. Your coordinates still work.")
                          : locationManager.placeName)
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .beaconInk(palette, dim: true)
@@ -280,7 +280,7 @@ struct CompassView: View {
                             .beaconInk(palette, dim: true)
                     }
                 } else {
-                    BeaconScreenHeader(title: "Position", lit: false, palette: palette)
+                    BeaconScreenHeader(title: String(localized: "Position"), lit: false, palette: palette)
                     HStack(spacing: 10) {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: BeaconColors.ink(palette)))
@@ -296,7 +296,7 @@ struct CompassView: View {
 
     private var copyKey: some View {
         BeaconTrayKey(systemImage: isCopied ? "checkmark" : "doc.on.doc",
-                      title: isCopied ? "Copied!" : "Copy location details",
+                      title: isCopied ? String(localized: "Copied!") : String(localized: "Copy location details"),
                       palette: palette, latched: isCopied,
                       enabled: locationManager.coordinates != nil) {
             copyLocationInformation()
@@ -305,10 +305,10 @@ struct CompassView: View {
     }
 
     private func guidanceText(_ turn: Double) -> String {
-        if isOnCourse { return "On course" }
+        if isOnCourse { return String(localized: "On course") }
         let amount = Int(abs(turn).rounded())
-        if amount >= 150 { return "Turn around" }
-        return turn > 0 ? "Turn right \(amount)°" : "Turn left \(amount)°"
+        if amount >= 150 { return String(localized: "Turn around") }
+        return turn > 0 ? String(localized: "Turn right \(amount)°") : String(localized: "Turn left \(amount)°")
     }
 
     private func guidanceIcon(_ turn: Double) -> String {
@@ -349,20 +349,20 @@ struct CompassView: View {
         timestampFormatter.dateStyle = .medium
         timestampFormatter.timeStyle = .medium
 
-        var lines = ["Date & Time: \(timestampFormatter.string(from: Date()))"]
-        if !locationManager.placeNameNeedsInternet, locationManager.placeName != "Unknown Location" {
-            lines.append("Location: \(locationManager.placeName)")
+        var lines = [String(localized: "Date & Time: \(timestampFormatter.string(from: Date()))")]
+        if !locationManager.placeNameNeedsInternet, locationManager.placeName != String(localized: "Unknown Location") {
+            lines.append(String(localized: "Location: \(locationManager.placeName)"))
         }
-        lines.append("Coordinates: \(coordinatesString(coords))")
-        lines.append("Accuracy: ±\(lengthString(locationManager.accuracy))")
+        lines.append(String(localized: "Coordinates: \(coordinatesString(coords))"))
+        lines.append(String(localized: "Accuracy: ±\(lengthString(locationManager.accuracy))"))
         if locationManager.verticalAccuracy >= 0 {
-            lines.append("Altitude: \(lengthString(locationManager.altitude))")
+            lines.append(String(localized: "Altitude: \(lengthString(locationManager.altitude))"))
         }
         if locationManager.hasHeading {
             let heading = HeadingMath.normalized(locationManager.heading.rounded())
-            lines.append("Facing: \(Int(heading) % 360)° \(HeadingMath.cardinal(heading))")
+            lines.append(String(localized: "Facing: \(Int(heading) % 360)° \(HeadingMath.cardinal(heading))"))
         }
-        lines.append(String(format: "Map: https://maps.google.com/?q=%.6f,%.6f", coords.latitude, coords.longitude))
+        lines.append(String(localized: "Map: \(String(format: "https://maps.google.com/?q=%.6f,%.6f", coords.latitude, coords.longitude))"))
 
         UIPasteboard.general.string = lines.joined(separator: "\n")
         isCopied = true

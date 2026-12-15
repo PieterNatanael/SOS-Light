@@ -25,10 +25,10 @@ enum NearbyPlace: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .hospital: return "Hospital"
-        case .pharmacy: return "Pharmacy"
-        case .police: return "Police station"
-        case .embassy: return "Embassy or consulate"
+        case .hospital: return String(localized: "Hospital")
+        case .pharmacy: return String(localized: "Pharmacy")
+        case .police: return String(localized: "Police station")
+        case .embassy: return String(localized: "Embassy or consulate")
         }
     }
 
@@ -43,10 +43,10 @@ enum NearbyPlace: String, CaseIterable, Identifiable {
 
     var hint: String {
         switch self {
-        case .hospital: return "When you can get there yourself. In an emergency, call first."
-        case .pharmacy: return "Medicines and basic supplies."
-        case .police: return "To report a theft or a lost passport and get a written report."
-        case .embassy: return "Look for your own country's in the results."
+        case .hospital: return String(localized: "When you can get there yourself. In an emergency, call first.")
+        case .pharmacy: return String(localized: "Medicines and basic supplies.")
+        case .police: return String(localized: "To report a theft or a lost passport and get a written report.")
+        case .embassy: return String(localized: "Look for your own country's in the results.")
         }
     }
 
@@ -107,10 +107,10 @@ enum MapsApp: String, CaseIterable, Identifiable {
 }
 
 enum FindNearby {
-    static let title = "Find Nearby"
+    static let title = String(localized: "Find Nearby")
     static let icon = "mappin.circle.fill"
     static let storageKey = "FindNearby.mapsApp"
-    static let summary = "Search your maps app for the nearest hospital, pharmacy, police station or embassy."
+    static let summary = String(localized: "Search your maps app for the nearest hospital, pharmacy, police station or embassy.")
 
     /// Search only, as for guide topics. Never shown.
     private static let keywords = [
@@ -219,7 +219,7 @@ struct FindNearbyView: View {
 
     private var places: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(theme.label("Find the nearest"))
+            Text(theme.label(String(localized: "Find the nearest")))
                 .font(theme.isModern ? .title3.bold() : .caption.bold())
                 .tracking(theme.isModern ? 0 : 1)
                 .foregroundColor(theme.isModern ? theme.textPrimary : theme.textSecondary)
@@ -273,7 +273,7 @@ struct FindNearbyView: View {
 
     private var mapsChoice: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(theme.label("Search in"))
+            Text(theme.label(String(localized: "Search in")))
                 .font(theme.isModern ? .title3.bold() : .caption.bold())
                 .tracking(theme.isModern ? 0 : 1)
                 .foregroundColor(theme.isModern ? theme.textPrimary : theme.textSecondary)
@@ -293,9 +293,9 @@ struct FindNearbyView: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 12) {
-            tip("wifi", "Needs internet, unless you downloaded a map of the area in that maps app before you lost signal.")
-            tip("location.fill", "SOS Light passes your position to the maps app so it searches the right area. With Location off for SOS Light, the maps app may search wherever its map was last showing: check the results are near you.")
-            tip("clock", "Call ahead if you can. Opening hours vary, and not every hospital has an emergency room.")
+            tip("wifi", String(localized: "Needs internet, unless you downloaded a map of the area in that maps app before you lost signal."))
+            tip("location.fill", String(localized: "SOS Light passes your position to the maps app so it searches the right area. With Location off for SOS Light, the maps app may search wherever its map was last showing: check the results are near you."))
+            tip("clock", String(localized: "Call ahead if you can. Opening hours vary, and not every hospital has an emergency room."))
         }
         .themedCard(theme, padding: 14)
     }

@@ -42,7 +42,7 @@ struct TripPlan: Codable, Equatable {
     /// What the screens call it: the user's own words, or a plain name.
     var displayTitle: String {
         let text = destination.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty && isQuick ? "Quick check-in" : text
+        return text.isEmpty && isQuick ? String(localized: "Quick check-in") : text
     }
 
     static func defaultReturn() -> Date {
@@ -140,41 +140,41 @@ final class TripPlanStore: ObservableObject {
 
     static func planMessage(_ trip: TripPlan, emergencyNumber: String) -> String {
         if trip.isQuick { return checkInMessage(trip, emergencyNumber: emergencyNumber) }
-        var lines = ["TRIP PLAN (sent from SOS Light)"]
-        if !trip.destination.isEmpty { lines.append("Going to: \(trip.destination)") }
-        if !trip.activity.isEmpty { lines.append("Activity: \(trip.activity)") }
-        lines.append("People: \(trip.people)")
-        lines.append("Leaving: \(format(trip.start, relative: false))")
-        lines.append("Back by: \(format(trip.returnBy, relative: false))")
-        if !trip.vehicle.isEmpty { lines.append("Vehicle: \(trip.vehicle)") }
-        if !trip.notes.isEmpty { lines.append("Notes: \(trip.notes)") }
+        var lines = [String(localized: "TRIP PLAN (sent from SOS Light)")]
+        if !trip.destination.isEmpty { lines.append(String(localized: "Going to: \(trip.destination)")) }
+        if !trip.activity.isEmpty { lines.append(String(localized: "Activity: \(trip.activity)")) }
+        lines.append(String(localized: "People: \(trip.people)"))
+        lines.append(String(localized: "Leaving: \(format(trip.start, relative: false))"))
+        lines.append(String(localized: "Back by: \(format(trip.returnBy, relative: false))"))
+        if !trip.vehicle.isEmpty { lines.append(String(localized: "Vehicle: \(trip.vehicle)")) }
+        if !trip.notes.isEmpty { lines.append(String(localized: "Notes: \(trip.notes)")) }
         let alarm = format(trip.returnBy.addingTimeInterval(contactAlarmDelay), relative: false)
         lines.append("")
-        lines.append("If you haven't heard from me by \(alarm), please try to call me. If you can't reach me, call emergency services (\(emergencyNumber)) and give them this plan.")
+        lines.append(String(localized: "If you haven't heard from me by \(alarm), please try to call me. If you can't reach me, call emergency services (\(emergencyNumber)) and give them this plan."))
         return lines.joined(separator: "\n")
     }
 
     private static func checkInMessage(_ trip: TripPlan, emergencyNumber: String) -> String {
-        var lines = ["CHECK-IN (sent from SOS Light)"]
-        if !trip.destination.isEmpty { lines.append("What I'm doing: \(trip.destination)") }
-        lines.append("I'll message you by: \(format(trip.returnBy, relative: false))")
+        var lines = [String(localized: "CHECK-IN (sent from SOS Light)")]
+        if !trip.destination.isEmpty { lines.append(String(localized: "What I'm doing: \(trip.destination)")) }
+        lines.append(String(localized: "I'll message you by: \(format(trip.returnBy, relative: false))"))
         let alarm = format(trip.returnBy.addingTimeInterval(quickContactAlarmDelay), relative: false)
         lines.append("")
-        lines.append("If you haven't heard from me by \(alarm), please try to call me. If you can't reach me, call emergency services (\(emergencyNumber)) and tell them what this message says.")
+        lines.append(String(localized: "If you haven't heard from me by \(alarm), please try to call me. If you can't reach me, call emergency services (\(emergencyNumber)) and tell them what this message says."))
         return lines.joined(separator: "\n")
     }
 
     static func updateMessage(_ trip: TripPlan) -> String {
         if trip.isQuick {
-            return "Check-in update: I need a little longer. I'll message you by \(format(trip.returnBy, relative: false))."
+            return String(localized: "Check-in update: I need a little longer. I'll message you by \(format(trip.returnBy, relative: false)).")
         }
-        return "Trip update: I'll be back later than planned, by \(format(trip.returnBy, relative: false)). Same plan otherwise."
+        return String(localized: "Trip update: I'll be back later than planned, by \(format(trip.returnBy, relative: false)). Same plan otherwise.")
     }
 
     static func backMessage(for trip: TripPlan) -> String {
         trip.isQuick
-            ? "I'm safe. No need to worry. Thanks for looking out for me!"
-            : "I'm back safe from my trip. No need to worry. Thanks for looking out for me!"
+            ? String(localized: "I'm safe. No need to worry. Thanks for looking out for me!")
+            : String(localized: "I'm back safe from my trip. No need to worry. Thanks for looking out for me!")
     }
 
     // relative: "today, 7:00 PM" for the app's own screens. Messages use the
@@ -184,7 +184,7 @@ final class TripPlanStore: ObservableObject {
         formatter.locale = Locale.current
         if relative && Calendar.current.isDateInToday(date) {
             formatter.setLocalizedDateFormatFromTemplate("jmm")
-            return "today, " + formatter.string(from: date)
+            return String(localized: "today, \(formatter.string(from: date))")
         }
         formatter.setLocalizedDateFormatFromTemplate("EEEdMMMjmm")
         return formatter.string(from: date)
@@ -193,11 +193,11 @@ final class TripPlanStore: ObservableObject {
     // MARK: Notifications
 
     static func registerCategory(on center: UNUserNotificationCenter, adding existing: [UNNotificationCategory]) {
-        let back = UNNotificationAction(identifier: backActionID, title: "I'm Back Safe", options: [.foreground])
-        let extend = UNNotificationAction(identifier: extendActionID, title: "Extend 1 Hour", options: [])
+        let back = UNNotificationAction(identifier: backActionID, title: String(localized: "I'm Back Safe"), options: [.foreground])
+        let extend = UNNotificationAction(identifier: extendActionID, title: String(localized: "Extend 1 Hour"), options: [])
         let category = UNNotificationCategory(identifier: categoryID, actions: [back, extend], intentIdentifiers: [], options: [])
-        let safe = UNNotificationAction(identifier: safeActionID, title: "I'm Safe", options: [.foreground])
-        let moreTime = UNNotificationAction(identifier: moreTimeActionID, title: "15 More Minutes", options: [])
+        let safe = UNNotificationAction(identifier: safeActionID, title: String(localized: "I'm Safe"), options: [.foreground])
+        let moreTime = UNNotificationAction(identifier: moreTimeActionID, title: String(localized: "15 More Minutes"), options: [])
         let quickCategory = UNNotificationCategory(identifier: quickCategoryID, actions: [safe, moreTime], intentIdentifiers: [], options: [])
         center.setNotificationCategories(Set(existing + [category, quickCategory]))
     }
@@ -222,18 +222,18 @@ final class TripPlanStore: ObservableObject {
 
         let reminders: [(String, Date, String, String)] = trip.isQuick ? [
             (Self.notificationIDs[0], trip.returnBy,
-             "Time to check in",
-             "Tap I'm Safe so nobody worries, or add 15 minutes."),
+             String(localized: "Time to check in"),
+             String(localized: "Tap I'm Safe so nobody worries, or add 15 minutes.")),
             (Self.notificationIDs[1], trip.returnBy.addingTimeInterval(Self.quickOverdueGrace),
-             "You haven't checked in",
-             "If you need help, open SOS Light now. If you're fine, tap I'm Safe.")
+             String(localized: "You haven't checked in"),
+             String(localized: "If you need help, open SOS Light now. If you're fine, tap I'm Safe."))
         ] : [
             (Self.notificationIDs[0], trip.returnBy,
-             "Are you back safe?",
-             "You planned to be back by now. Tap to check in so nobody worries."),
+             String(localized: "Are you back safe?"),
+             String(localized: "You planned to be back by now. Tap to check in so nobody worries.")),
             (Self.notificationIDs[1], trip.returnBy.addingTimeInterval(Self.overdueGrace),
-             "Still out?",
-             "If you need help, open SOS Light now. If you're fine, tap I'm Back Safe or extend your trip.")
+             String(localized: "Still out?"),
+             String(localized: "If you need help, open SOS Light now. If you're fine, tap I'm Back Safe or extend your trip."))
         ]
         for (id, date, title, body) in reminders where date > Date() {
             let content = UNMutableNotificationContent()
@@ -315,9 +315,9 @@ struct TripPlanView: View {
 
     private var pageTitle: String {
         if let trip = store.plan ?? store.justReturned {
-            return trip.isQuick ? "Check-In" : "Trip Plan"
+            return trip.isQuick ? String(localized: "Check-In") : String(localized: "Trip Plan")
         }
-        return quickMode ? "Quick Check-In" : "Trip Plan"
+        return quickMode ? String(localized: "Quick Check-In") : String(localized: "Trip Plan")
     }
 
     // MARK: New plan
@@ -326,7 +326,7 @@ struct TripPlanView: View {
         Form {
             Group {
                 Section {
-                    TactileSegmented(options: [(false, "Trip plan"), (true, "Quick check-in")],
+                    TactileSegmented(options: [(false, String(localized: "Trip plan")), (true, String(localized: "Quick check-in"))],
                                      selection: $quickMode, theme: theme)
                         .accessibilityLabel("Kind of plan")
                 }
@@ -337,7 +337,7 @@ struct TripPlanView: View {
                     Section(footer: Text("For a walk home, a taxi ride or meeting someone new. Tell someone when you'll message them. If they hear nothing, they know to call you. SOS Light reminds you at that time.")) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Check in within")
-                            TactileSegmented(options: TripPlanStore.quickMinutes.map { ($0, "\($0) min") },
+                            TactileSegmented(options: TripPlanStore.quickMinutes.map { ($0, String(localized: "\($0) min")) },
                                              selection: $quickMinutes, theme: theme)
                                 .accessibilityLabel("Check in within")
                         }
@@ -350,8 +350,8 @@ struct TripPlanView: View {
                         TextField("Where are you going? Route, trail, area", text: $draft.destination)
                             .disableAutocorrection(true) // place names aren't dictionary words
                         TextField("Activity (hiking, driving, boating…)", text: $draft.activity)
-                        TactileStepper(title: "People in group", value: $draft.people, range: 1...50, theme: theme)
-                        TactileDateField(title: "Back by", date: $draft.returnBy, minimum: Date(), theme: theme)
+                        TactileStepper(title: String(localized: "People in group"), value: $draft.people, range: 1...50, theme: theme)
+                        TactileDateField(title: String(localized: "Back by"), date: $draft.returnBy, minimum: Date(), theme: theme)
                     }
                     Section(header: Text("Helps searchers")) {
                         TextField("Vehicle and where it's parked", text: $draft.vehicle)
@@ -360,8 +360,8 @@ struct TripPlanView: View {
                     }
                 }
                 Section(header: Text("Send to"), footer: Text(contacts.contacts.isEmpty
-                                                             ? "Add emergency contacts in Send My Location, or choose someone in Messages."
-                                                             : "You'll review the text in Messages before it's sent.")) {
+                                                             ? String(localized: "Add emergency contacts in Send My Location, or choose someone in Messages.")
+                                                             : String(localized: "You'll review the text in Messages before it's sent."))) {
                     if contacts.contacts.isEmpty {
                         Text("Choose in Messages").foregroundColor(theme.textSecondary)
                     } else {
@@ -380,7 +380,7 @@ struct TripPlanView: View {
                 }
                 Section {
                     Button(action: startTrip) {
-                        Label(quickMode ? "Start Check-In & Tell Them" : "Start Trip & Send Plan", systemImage: "paperplane.fill")
+                        Label(quickMode ? String(localized: "Start Check-In & Tell Them") : String(localized: "Start Trip & Send Plan"), systemImage: "paperplane.fill")
                     }
                     .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                     // A check-in can start with nothing typed.
@@ -425,7 +425,7 @@ struct TripPlanView: View {
             Group {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(overdue ? "OVERDUE" : (trip.isQuick ? "CHECK-IN RUNNING" : "TRIP IN PROGRESS"))
+                        Text(overdue ? String(localized: "OVERDUE") : (trip.isQuick ? String(localized: "CHECK-IN RUNNING") : String(localized: "TRIP IN PROGRESS")))
                             .font(.caption.bold())
                             .foregroundColor(overdue ? .black : .secondary)
                             .padding(.horizontal, overdue ? 8 : 0)
@@ -433,13 +433,13 @@ struct TripPlanView: View {
                             .background(overdue ? Color.white : Color.clear)
                             .cornerRadius(4)
                         Text(trip.displayTitle).font(.title3.bold())
-                        Text("\(trip.isQuick ? "Check in by" : "Back by") \(TripPlanStore.format(trip.returnBy))")
+                        Text(trip.isQuick ? String(localized: "Check in by \(TripPlanStore.format(trip.returnBy))") : String(localized: "Back by \(TripPlanStore.format(trip.returnBy))"))
                             .font(.headline)
                         Text(remainingText(trip.returnBy))
                             .font(.subheadline)
                             .foregroundColor(theme.textSecondary)
                         if let name = trip.contactName {
-                            Text(trip.isQuick ? "\(name) is expecting your message" : "Plan for \(name)")
+                            Text(trip.isQuick ? String(localized: "\(name) is expecting your message") : String(localized: "Plan for \(name)"))
                                 .font(.footnote).foregroundColor(theme.textSecondary)
                         }
                     }
@@ -448,17 +448,17 @@ struct TripPlanView: View {
 
                 Section {
                     Button(action: { store.markBack() }) {
-                        Label(trip.isQuick ? "I'm Safe" : "I'm Back Safe", systemImage: "checkmark.circle.fill")
+                        Label(trip.isQuick ? String(localized: "I'm Safe") : String(localized: "I'm Back Safe"), systemImage: "checkmark.circle.fill")
                     }
                     .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
                     Button(action: { extend(trip) }) {
-                        Label(trip.isQuick ? "15 More Minutes" : "Extend 1 Hour", systemImage: "clock.arrow.circlepath")
+                        Label(trip.isQuick ? String(localized: "15 More Minutes") : String(localized: "Extend 1 Hour"), systemImage: "clock.arrow.circlepath")
                     }
                     .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     Button(action: {
                         send(TripPlanStore.planMessage(trip, emergencyNumber: EmergencyNumbers.primaryNumber), to: trip)
                     }) {
-                        Label(trip.isQuick ? "Send Again" : "Send Plan Again", systemImage: "paperplane")
+                        Label(trip.isQuick ? String(localized: "Send Again") : String(localized: "Send Plan Again"), systemImage: "paperplane")
                     }
                     .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                 }
@@ -507,9 +507,9 @@ struct TripPlanView: View {
         let minutes = Int(returnBy.timeIntervalSince(now) / 60)
         if minutes < 0 {
             let late = -minutes
-            return late < 60 ? "\(late) min late" : "\(late / 60) h \(late % 60) min late"
+            return late < 60 ? String(localized: "\(late) min late") : String(localized: "\(late / 60) h \(late % 60) min late")
         }
-        return minutes < 60 ? "\(minutes) min left" : "\(minutes / 60) h \(minutes % 60) min left"
+        return minutes < 60 ? String(localized: "\(minutes) min left") : String(localized: "\(minutes / 60) h \(minutes % 60) min left")
     }
 
     // MARK: Back
@@ -519,7 +519,7 @@ struct TripPlanView: View {
             Group {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label(trip.isQuick ? "Glad you're safe" : "Glad you're back safe", systemImage: "checkmark.circle.fill")
+                        Label(trip.isQuick ? String(localized: "Glad you're safe") : String(localized: "Glad you're back safe"), systemImage: "checkmark.circle.fill")
                             .font(.title3.bold())
                         Text("Check-in reminders are cancelled.")
                             .foregroundColor(theme.textSecondary)
@@ -539,7 +539,7 @@ struct TripPlanView: View {
                         }
                         .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))
                     }
-                    Button(trip.isQuick ? "Start Another" : "Plan Another Trip") {
+                    Button(trip.isQuick ? String(localized: "Start Another") : String(localized: "Plan Another Trip")) {
                         quickMode = trip.isQuick
                         store.justReturned = nil
                         draft = TripPlan(contactName: draft.contactName, contactPhone: draft.contactPhone)
@@ -559,8 +559,10 @@ struct TripPlanView: View {
     }
 
     private func tellThemTitle(_ trip: TripPlan) -> String {
-        let what = trip.isQuick ? "I'm Safe" : "I'm Back"
-        return trip.contactName.map { "Tell \($0) \(what)" } ?? "Tell Them \(what)"
+        if let name = trip.contactName {
+            return trip.isQuick ? String(localized: "Tell \(name) I'm Safe") : String(localized: "Tell \(name) I'm Back")
+        }
+        return trip.isQuick ? String(localized: "Tell Them I'm Safe") : String(localized: "Tell Them I'm Back")
     }
 
     // MARK: Sending

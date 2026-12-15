@@ -13,9 +13,9 @@
 import SwiftUI
 
 enum SafetyTools {
-    static let title = "Safety Tools"
+    static let title = String(localized: "Safety Tools")
     static let icon = "shield.lefthalf.filled"
-    static let summary = "A loud alarm, a fake phone call and a quick check-in, for when you feel unsafe."
+    static let summary = String(localized: "A loud alarm, a fake phone call and a quick check-in, for when you feel unsafe.")
 
     /// Search only, as for guide topics. Never shown.
     private static let keywords = [
@@ -101,13 +101,13 @@ struct SafetyToolsView: View {
     private var alarmCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             heading(LoudAlarm.icon, LoudAlarm.title)
-            paragraph("A siren at full strength, to draw attention and to startle someone who is bothering you. It starts the moment you tap.")
+            paragraph(String(localized: "A siren at full strength, to draw attention and to startle someone who is bothering you. It starts the moment you tap."))
             Button(action: { LoudAlarm.shared.start() }) {
                 Label("Sound Alarm", systemImage: "speaker.wave.3.fill")
             }
             .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
             .accessibilityHint("Starts a loud siren at once")
-            note("Sounds in silent mode. Turn the volume up and unplug headphones first. It stops if you lock the phone or leave SOS Light.")
+            note(String(localized: "Sounds in silent mode. Turn the volume up and unplug headphones first. It stops if you lock the phone or leave SOS Light."))
         }
         .themedCard(theme, padding: 14)
     }
@@ -117,10 +117,10 @@ struct SafetyToolsView: View {
     private var fakeCallCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             heading(FakeCallStore.icon, FakeCallStore.title)
-            paragraph("Your phone rings and shows a caller: a reason to step away, or to look like someone is expecting you.")
+            paragraph(String(localized: "Your phone rings and shows a caller: a reason to step away, or to look like someone is expecting you."))
 
             VStack(alignment: .leading, spacing: 6) {
-                fieldLabel("Caller name")
+                fieldLabel(String(localized: "Caller name"))
                 TextField(FakeCallStore.defaultCaller, text: $fakeCall.callerName)
                     .disableAutocorrection(true)
                     .textInputAutocapitalization(.words)
@@ -132,7 +132,7 @@ struct SafetyToolsView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                fieldLabel("Rings in")
+                fieldLabel(String(localized: "Rings in"))
                 TactileSegmented(options: FakeCallStore.delays.map { ($0, FakeCallStore.delayLabel($0)) },
                                  selection: $fakeCall.delay, theme: theme)
                     .accessibilityLabel("Rings in")
@@ -144,7 +144,7 @@ struct SafetyToolsView: View {
             .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
             .accessibilityHint("Your phone rings after the time you chose")
 
-            note("Nobody is really called. With the phone locked it arrives as a notification, so allow notifications when asked; that ring follows your Ring/Silent switch.")
+            note(String(localized: "Nobody is really called. With the phone locked it arrives as a notification, so allow notifications when asked; that ring follows your Ring/Silent switch."))
         }
         .themedCard(theme, padding: 14)
     }
@@ -153,8 +153,8 @@ struct SafetyToolsView: View {
 
     private var checkInCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            heading("timer", "Quick Check-In")
-            paragraph("Walking home, in a taxi, meeting someone new? Text someone that you'll message them within 15 to 60 minutes. SOS Light reminds you when the time is up.")
+            heading("timer", String(localized: "Quick Check-In"))
+            paragraph(String(localized: "Walking home, in a taxi, meeting someone new? Text someone that you'll message them within 15 to 60 minutes. SOS Light reminds you when the time is up."))
 
             if let plan = trips.plan {
                 HStack(alignment: .top, spacing: 10) {
@@ -169,12 +169,12 @@ struct SafetyToolsView: View {
             }
 
             Button(action: { showCheckIn = true }) {
-                Label(trips.plan == nil ? "Start a Check-In" : (trips.plan?.isQuick == true ? "Open Check-In" : "Open Trip Plan"),
+                Label(trips.plan == nil ? String(localized: "Start a Check-In") : (trips.plan?.isQuick == true ? String(localized: "Open Check-In") : String(localized: "Open Trip Plan")),
                       systemImage: trips.plan == nil ? "timer" : "arrow.right.circle.fill")
             }
             .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
 
-            note("SOS Light can't alert anyone by itself. Your text tells them when to expect your message and what to do if it doesn't come.")
+            note(String(localized: "SOS Light can't alert anyone by itself. Your text tells them when to expect your message and what to do if it doesn't come."))
         }
         .themedCard(theme, padding: 14)
     }
@@ -182,9 +182,9 @@ struct SafetyToolsView: View {
     private func running(_ plan: TripPlan) -> String {
         let time = TripPlanStore.format(plan.returnBy)
         if plan.isQuick {
-            return trips.isOverdue ? "Check-in overdue: you said by \(time)." : "Check-in running: check in by \(time)."
+            return trips.isOverdue ? String(localized: "Check-in overdue: you said by \(time).") : String(localized: "Check-in running: check in by \(time).")
         }
-        return "A trip plan is running (back by \(time)). Finish it before starting a check-in."
+        return String(localized: "A trip plan is running (back by \(time)). Finish it before starting a check-in.")
     }
 
     // MARK: Pieces

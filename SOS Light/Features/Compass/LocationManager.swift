@@ -20,13 +20,13 @@ enum HeadingMath {
 
     /// Eight-point compass name, e.g. 247° → "SW".
     static func cardinal(_ degrees: Double) -> String {
-        let names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        let names = [String(localized: "N", comment: "Compass direction abbreviation"), String(localized: "NE", comment: "Compass direction abbreviation"), String(localized: "E", comment: "Compass direction abbreviation"), String(localized: "SE", comment: "Compass direction abbreviation"), String(localized: "S", comment: "Compass direction abbreviation"), String(localized: "SW", comment: "Compass direction abbreviation"), String(localized: "W", comment: "Compass direction abbreviation"), String(localized: "NW", comment: "Compass direction abbreviation")]
         return names[Int((normalized(degrees) + 22.5) / 45) % 8]
     }
 
     /// Spoken form for VoiceOver, e.g. "south-west".
     static func cardinalWords(_ degrees: Double) -> String {
-        let names = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+        let names = [String(localized: "north", comment: "Compass direction, spoken by VoiceOver"), String(localized: "north-east", comment: "Compass direction, spoken by VoiceOver"), String(localized: "east", comment: "Compass direction, spoken by VoiceOver"), String(localized: "south-east", comment: "Compass direction, spoken by VoiceOver"), String(localized: "south", comment: "Compass direction, spoken by VoiceOver"), String(localized: "south-west", comment: "Compass direction, spoken by VoiceOver"), String(localized: "west", comment: "Compass direction, spoken by VoiceOver"), String(localized: "north-west", comment: "Compass direction, spoken by VoiceOver")]
         return names[Int((normalized(degrees) + 22.5) / 45) % 8]
     }
 
@@ -84,7 +84,7 @@ final class CompassLocationManager: NSObject, ObservableObject {
         hasHeading && (headingAccuracy < 0 || headingAccuracy > 20)
     }
 
-    @Published var placeName: String = "Unknown Location"
+    @Published var placeName: String = String(localized: "Unknown Location")
     @Published var country: String = ""
     @Published var administrativeArea: String = ""
     @Published var subAdministrativeArea: String = ""
@@ -153,7 +153,7 @@ final class CompassLocationManager: NSObject, ObservableObject {
                 DispatchQueue.main.async {
                     self?.lastGeocodeDate = nil
                     self?.lastGeocodedLocation = nil
-                    if self?.placeName == "Unknown Location" {
+                    if self?.placeName == String(localized: "Unknown Location") {
                         self?.placeNameNeedsInternet = true
                     }
                 }
@@ -186,7 +186,7 @@ final class CompassLocationManager: NSObject, ObservableObject {
                     nameParts.append(country)
                 }
 
-                self?.placeName = nameParts.isEmpty ? "Unknown Location" : nameParts.joined(separator: ", ")
+                self?.placeName = nameParts.isEmpty ? String(localized: "Unknown Location") : nameParts.joined(separator: ", ")
             }
         }
     }
