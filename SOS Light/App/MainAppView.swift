@@ -32,8 +32,13 @@ struct MainAppView: View {
         // appear/disappear (the compass stops when you leave it).
         // On a screen clearly wider than tall (iPhone Duo open, iPad on its
         // side) the device turns sideways and each tab uses two columns.
-        GeometryReader { screen in
-        let wide = DeviceShape.isWide(screen.size)
+        // On an iPad the device is drawn at phone size and scaled up as one
+        // piece, so every tab grows (lamp, keys, text) without its own iPad
+        // layout. Phones and the iPhone Duo are drawn 1:1.
+        GeometryReader { outer in
+        let zoom = DeviceShape.zoom(for: outer.size)
+        let canvas = CGSize(width: outer.size.width / zoom, height: outer.size.height / zoom)
+        let wide = DeviceShape.isWide(canvas)
         VStack(spacing: 0) {
             TabView(selection: $selectedTab) {
                 ContentView()
@@ -78,10 +83,12 @@ struct MainAppView: View {
         }
         .background(BeaconBody(theme: theme).opacity(shell ? 1 : 0))
         .overlay(BeaconBody(theme: theme, screwsOnly: true).opacity(shell ? 1 : 0))
-        .frame(maxWidth: shell ? (wide ? 1000 : 440) : .infinity)
+        .frame(maxWidth: shell ? (wide ? 1000 : (zoom > 1 ? 500 : 440)) : .infinity)
         .padding(.horizontal, shell ? 10 : 0)
         .padding(.vertical, shell ? 6 : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: canvas.width, height: canvas.height)
+        .scaleEffect(zoom)
+        .frame(width: outer.size.width, height: outer.size.height)
         }
         .background(barBackdrop.edgesIgnoringSafeArea(.all))
         // The keyboard slides over the keys instead of pushing them up into
@@ -110,6 +117,16 @@ struct MainAppView: View {
 // MARK: - Sideways device
 
 enum DeviceShape {
+    /// How much to scale the device up: 1 on phones and the iPhone Duo,
+    /// more on an iPad so the device fills its screen like it fills a phone.
+    static func zoom(for size: CGSize) -> CGFloat {
+        guard min(size.width, size.height) >= 700 else { return 1 }
+        // Aim for a phone-like canvas height: portrait about 900 pt, on its
+        // side about 680 pt (the open iPhone Duo's height).
+        let target: CGFloat = size.height > size.width ? 900 : 680
+        return max(1, min(size.height / target, 1.8))
+    }
+
     /// Wide enough for two columns: the open iPhone Duo, an iPad on its
     /// side. Phones (portrait only) never are.
     static func isWide(_ size: CGSize) -> Bool {
