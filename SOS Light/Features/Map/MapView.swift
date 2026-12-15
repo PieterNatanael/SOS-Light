@@ -229,6 +229,13 @@ private extension MapView {
                 }
             }
             .padding(8)
+
+            if mapManager.trailCoordinates.isEmpty, !mapManager.isRecordingTrail,
+               mapManager.lastLocation != nil, !isShowingTrailCanvas {
+                StartPointHint()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 40)
+            }
         }
         .clipShape(shape)
         .overlay(shape.strokeBorder(Color.black.opacity(0.55), lineWidth: 1))
@@ -241,7 +248,6 @@ private extension MapView {
     var statusScreen: some View {
         let recording = mapManager.isRecordingTrail
         let hasTrail = !mapManager.trailCoordinates.isEmpty
-        let title = recording ? "Recording trail" : (hasTrail ? "Trail saved" : "Ready")
         let text: String
         if recording {
             text = mapManager.isBackgroundTrackingActive
@@ -250,12 +256,15 @@ private extension MapView {
         } else if hasTrail {
             text = "The arrow on the map points back to your saved location."
         } else {
-            text = "Save your location to find the way back, even offline."
+            text = "▼ Press Start trail to save this spot. The arrow on the map leads you back, even offline."
         }
         return BeaconScreen(palette: palette) {
             VStack(alignment: .leading, spacing: 7) {
-                // The distance is on the map's way-back arrow, not repeated here.
-                BeaconScreenHeader(title: title, lit: recording, palette: palette)
+                // While recording, the header counts time and distance so it's
+                // obvious the trail is running. It refreshes twice a minute.
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    BeaconScreenHeader(title: statusTitle(now: context.date), lit: recording, palette: palette)
+                }
                 Text(text)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .beaconInk(palette, dim: !recording)
@@ -267,7 +276,28 @@ private extension MapView {
         .accessibilityElement(children: .combine)
     }
 
-    /// Save / Stop, settings and delete, in a tray like the SOS tab's keys.
+    private func statusTitle(now: Date) -> String {
+        if mapManager.isRecordingTrail {
+            var parts = ["Recording"]
+            if let start = mapManager.trailStartedAt {
+                parts.append(Self.elapsedText(from: start, to: now))
+            }
+            parts.append(Self.distanceText(mapManager.walkedMeters))
+            return parts.joined(separator: " · ")
+        }
+        return mapManager.trailCoordinates.isEmpty ? "Ready" : "Trail saved"
+    }
+
+    static func elapsedText(from start: Date, to now: Date) -> String {
+        let minutes = max(0, Int(now.timeIntervalSince(start) / 60))
+        return minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min"
+    }
+
+    static func distanceText(_ meters: CLLocationDistance) -> String {
+        meters < 1000 ? "\(Int(meters.rounded())) m" : String(format: "%.1f km", meters / 1000)
+    }
+
+    /// Start / Stop trail, settings and delete, in a tray like the SOS tab's keys.
     var controlsTray: some View {
         let recording = mapManager.isRecordingTrail
         return HStack(spacing: 6) {
@@ -280,29 +310,44 @@ private extension MapView {
                     mapManager.toggleTrailRecording()
                 }
             }) {
-                HStack(spacing: 7) {
-                    Image(systemName: recording ? "stop.fill" : "mappin.and.ellipse")
-                    Text(recording ? "Stop" : "Save my location")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                // The one lit key on this screen: green to start, red to stop,
+                // with a small light that blinks while it waits.
+                HStack(spacing: 10) {
+                    KeyStatusLight(blinking: !recording)
+                    Image(systemName: recording ? "stop.fill" : "figure.walk")
+                        .font(.system(size: 17, weight: .bold))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(recording ? "Stop trail" : "Start trail")
+                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        Text(recording ? "Keeps the trail you walked"
+                             : (mapManager.trailCoordinates.isEmpty ? "Saves this spot · records your way back"
+                                                                    : "Starts a new trail from here"))
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .opacity(0.85)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 }
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 8)
             }
             .buttonStyle(BeaconKeyStyle(palette: palette, latched: false,
-                                        tint: recording ? Color(red: 0.78, green: 0.16, blue: 0.13) : nil))
-            .frame(height: 48 + (palette.flat ? 0 : BeaconKeyStyle.depth))
+                                        tint: recording ? Color(red: 0.78, green: 0.16, blue: 0.13)
+                                                        : Color(red: 0.13, green: 0.55, blue: 0.27)))
+            .frame(height: 58 + (palette.flat ? 0 : BeaconKeyStyle.depth))
+            .accessibilityLabel(recording ? "Stop trail" : "Start trail")
+            .accessibilityHint(recording ? "Stops recording. Your saved spot and trail stay on the map."
+                                         : "Saves where you are now and records your way back.")
             .frame(maxWidth: .infinity)
             .layoutPriority(1)
 
-            BeaconTrayKey(systemImage: "gearshape.fill", palette: palette, height: 48) {
+            BeaconTrayKey(systemImage: "gearshape.fill", palette: palette, height: 58) {
                 showingTrackingSettings = true
             }
             .frame(width: 58)
             .accessibilityLabel("Tracking settings")
 
             if !mapManager.trailCoordinates.isEmpty {
-                BeaconTrayKey(systemImage: "trash.fill", palette: palette, height: 48) {
+                BeaconTrayKey(systemImage: "trash.fill", palette: palette, height: 58) {
                     showingClearTrailConfirmation = true
                 }
                 .frame(width: 58)
@@ -310,6 +355,57 @@ private extension MapView {
             }
         }
         .beaconTray(palette)
+    }
+}
+
+// MARK: - Key status light
+
+/// A small light on a key: blinks slowly while the key waits to be pressed,
+/// stays on while what it started is running.
+private struct KeyStatusLight: View {
+    var blinking: Bool
+    @State private var dim = false
+
+    var body: some View {
+        Circle()
+            .fill(Color.white)
+            .frame(width: 8, height: 8)
+            .shadow(color: .white.opacity(0.9), radius: 3)
+            .opacity(blinking && dim ? 0.25 : 1)
+            .onAppear { pulse() }
+            .onChange(of: blinking) { _ in pulse() }
+            .accessibilityHidden(true)
+    }
+
+    private func pulse() {
+        if blinking {
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
+        } else {
+            withAnimation(.easeOut(duration: 0.2)) { dim = false }
+        }
+    }
+}
+
+// MARK: - Start point hint
+
+/// Before a trail exists: a caption on the map saying the blue dot is where
+/// the trail will start, so the empty map reads as "this is where it starts".
+private struct StartPointHint: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(Color(red: 0.0, green: 0.48, blue: 1.0))
+                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                .frame(width: 12, height: 12)
+            Text("You · your trail starts here")
+        }
+        .font(.system(size: 12, weight: .bold, design: .rounded))
+        .foregroundColor(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Capsule().fill(Color.black.opacity(0.6)))
+        .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -726,7 +822,28 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     // Breadcrumb trail: the path walked since "Save My Location" was tapped
     @Published var isRecordingTrail = false
-    @Published var trailCoordinates: [CLLocationCoordinate2D] = []
+    @Published var trailCoordinates: [CLLocationCoordinate2D] = [] {
+        didSet { walkedMeters = Self.pathLength(trailCoordinates) }
+    }
+    /// How far the trail goes, start to latest point, in metres.
+    @Published private(set) var walkedMeters: CLLocationDistance = 0
+    /// When the current trail was started (kept across launches).
+    @Published private(set) var trailStartedAt: Date? = UserDefaults.standard.object(forKey: MapManager.trailStartedDefaultsKey) as? Date {
+        didSet { UserDefaults.standard.set(trailStartedAt, forKey: Self.trailStartedDefaultsKey) }
+    }
+    private static let trailStartedDefaultsKey = "MapManager.trailStartedAt"
+
+    private static func pathLength(_ points: [CLLocationCoordinate2D]) -> CLLocationDistance {
+        guard points.count > 1 else { return 0 }
+        var total: CLLocationDistance = 0
+        var previous = CLLocation(latitude: points[0].latitude, longitude: points[0].longitude)
+        for point in points.dropFirst() {
+            let next = CLLocation(latitude: point.latitude, longitude: point.longitude)
+            total += next.distance(from: previous)
+            previous = next
+        }
+        return total
+    }
 
     // Bearing/distance from the current location back to the trail's start,
     // so the map can show a small "return arrow" once a trail exists.
@@ -940,6 +1057,7 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         isRecordingTrail.toggle()
         if isRecordingTrail {
             trailCoordinates.removeAll()
+            trailStartedAt = Date()
             if let location = lastLocation {
                 trailCoordinates.append(location.coordinate)
             }
@@ -955,6 +1073,7 @@ class MapManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     func clearTrail() {
         isRecordingTrail = false
         trailCoordinates.removeAll()
+        trailStartedAt = nil
         distanceToStartText = ""
         cancelTrackingReminder()
         updateHeadingUpdates()
