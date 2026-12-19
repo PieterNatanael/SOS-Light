@@ -54835,6 +54835,262 @@
           }
         }
       }
+    },
+    "Fake call" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fake-Anruf"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamada falsa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faux appel"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panggilan palsu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiamata finta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偽の着信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가짜 전화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepoproep"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chamada falsa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "假来电"
+          }
+        }
+      }
+    },
+    "Your phone rings in %@. Nobody is called." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Handy klingelt in %@. Niemand wird angerufen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono sonará en %@. No se llama a nadie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre téléphone sonne dans %@. Personne n'est appelé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponselmu berdering dalam %@. Tidak ada yang ditelepon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono squilla tra %@. Nessuno viene chiamato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@後に電話が鳴ります。実際には誰にも電話しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 후에 전화가 울립니다. 실제로 아무에게도 전화하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je telefoon gaat over over %@. Er wordt niemand gebeld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu celular toca em %@. Ninguém é chamado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@后手机会响起。不会真的拨打给任何人。"
+          }
+        }
+      }
+    },
+    "Fake call: your phone rings soon, so you can step away. Nobody is called." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fake-Anruf: Dein Handy klingelt gleich, damit du gehen kannst. Niemand wird angerufen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamada falsa: tu teléfono suena pronto para que puedas irte. No se llama a nadie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faux appel : votre téléphone sonne bientôt pour vous éclipser. Personne n'est appelé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panggilan palsu: ponselmu segera berdering agar kamu bisa pergi. Tak ada yang ditelepon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiamata finta: il telefono squilla a breve, così puoi andartene. Nessuno viene chiamato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偽の着信：すぐに電話が鳴るので、その場を離れられます。誰にも発信しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가짜 전화: 곧 전화가 울려 자리를 피할 수 있습니다. 실제로 전화하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepoproep: je telefoon gaat zo over, zodat je weg kunt gaan. Er wordt niemand gebeld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chamada falsa: o celular toca logo, para você poder sair. Ninguém é chamado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "假来电：手机很快会响起，方便你离开。不会真的拨打给任何人。"
+          }
+        }
+      }
+    },
+    "The key with the incoming call starts a fake call: your phone rings with a caller after a short wait, 10 seconds unless you change it. Tap Cancel to stop it. Nobody is called. Set the caller's name and the wait in Settings › Safety tools." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Taste mit dem eingehenden Anruf startet einen Fake-Anruf: Dein Handy klingelt nach kurzer Zeit mit einem Anrufer, nach 10 Sekunden, wenn du nichts änderst. Tippe auf Abbrechen, um ihn zu stoppen. Niemand wird angerufen. Name und Wartezeit stellst du unter Einstellungen › Sicherheitstools ein."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla de la llamada entrante inicia una llamada falsa: tu teléfono suena con una llamada tras una breve espera, 10 segundos si no lo cambias. Toca Cancelar para detenerla. No se llama a nadie. Elige el nombre y la espera en Configuración › Herramientas de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche de l'appel entrant lance un faux appel : votre téléphone sonne après un court délai, 10 secondes si vous ne changez rien. Touchez Annuler pour l'arrêter. Personne n'est appelé. Choisissez le nom et le délai dans Réglages › Outils de sécurité."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol panggilan masuk memulai panggilan palsu: ponselmu berdering setelah jeda singkat, 10 detik kecuali kamu mengubahnya. Ketuk Batal untuk menghentikannya. Tidak ada yang ditelepon. Atur nama penelepon dan jedanya di Pengaturan › Alat Keamanan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tasto della chiamata in arrivo avvia una chiamata finta: il telefono squilla dopo una breve attesa, 10 secondi se non la cambi. Tocca Annulla per fermarla. Nessuno viene chiamato. Imposta il nome e l'attesa in Impostazioni › Strumenti di sicurezza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "着信マークのキーで偽の着信を開始します。少し待つと電話が鳴ります（変更しなければ10秒後）。止めるにはキャンセルをタップします。実際には誰にも電話しません。発信者名と待ち時間は「設定」›「安全ツール」で設定できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신 전화 키를 누르면 가짜 전화가 시작됩니다. 잠시 후(바꾸지 않으면 10초 후) 전화가 울립니다. 멈추려면 취소를 탭하세요. 실제로 아무에게도 전화하지 않습니다. 발신자 이름과 대기 시간은 설정 › 안전 도구에서 정할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De toets met de inkomende oproep start een nepoproep: je telefoon gaat na korte tijd over, na 10 seconden als je niets wijzigt. Tik op Annuleer om te stoppen. Er wordt niemand gebeld. Stel de naam en de wachttijd in bij Instellingen › Veiligheidstools."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tecla da chamada recebida inicia uma chamada falsa: seu celular toca depois de um tempo curto, 10 segundos se você não mudar. Toque em Cancelar para parar. Ninguém é chamado. Defina o nome e a espera em Ajustes › Ferramentas de segurança."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带来电图标的按键会启动假来电：稍等片刻手机就会响起（不更改则为 10 秒）。轻点取消即可停止。不会真的拨打给任何人。可在设置 › 安全工具中设置来电人名称和等待时间。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

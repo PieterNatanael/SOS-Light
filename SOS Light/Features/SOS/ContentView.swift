@@ -400,6 +400,7 @@ struct ContentView: View {
         ("location.fill", String(localized: "Send location texts your position and battery to your emergency contacts.")),
         ("phone.fill", String(localized: "The phone key shows your local emergency numbers to call.")),
         ("figure.hiking", String(localized: "Trip plan tells someone where you're going and when you'll be back.")),
+        (FakeCallStore.icon, String(localized: "Fake call: your phone rings soon, so you can step away. Nobody is called.")),
         ("book.fill", String(localized: "The book opens the offline survival guide.")),
         ("gearshape.fill", String(localized: "Settings: your country, contacts, looks and more tools.")),
     ]
@@ -628,7 +629,7 @@ struct ContentView: View {
         .beaconTray(palette)
     }
 
-    /// Send location, call the emergency number (in red), trip plan.
+    /// Send location, call the emergency number (in red), trip plan, fake call.
     private func keysTray(_ size: Sizes) -> some View {
         let overdue = trips.isOverdue
         return HStack(spacing: 6) {
@@ -661,6 +662,15 @@ struct ContentView: View {
             .sheet(isPresented: $showTripPlan) {
                 TripPlanView(isPresented: $showTripPlan)
             }
+
+            // One tap: the call screen opens and counts down with the caller
+            // and wait saved in Safety Tools (10 seconds unless changed), so a
+            // stray tap is one Cancel away.
+            control {
+                trayKey(FakeCallStore.icon, height: size.key) { FakeCallStore.shared.schedule() }
+            }
+            .accessibilityLabel(FakeCallStore.title)
+            .accessibilityHint("Your phone rings in \(FakeCallStore.delayLabel(FakeCallStore.shared.delay)). Nobody is called.")
         }
         .beaconTray(palette)
     }

@@ -579,6 +579,8 @@ enum HelpContent {
              text: String(localized: "A card for paramedics: blood type, allergies, medicines, conditions and languages. Also set up Medical ID in the Health app so it shows on the Lock Screen.")),
         Item(icon: "figure.hiking", title: String(localized: "Trip plan"),
              text: String(localized: "Text someone where you're going and when you'll be back. SOS Light reminds you to check in, and I'm Back Safe lets them know you're OK. For a walk home or a taxi ride, choose Quick check-in: 15 to 60 minutes.")),
+        Item(icon: FakeCallStore.icon, title: String(localized: "Fake call"),
+             text: String(localized: "The key with the incoming call starts a fake call: your phone rings with a caller after a short wait, 10 seconds unless you change it. Tap Cancel to stop it. Nobody is called. Set the caller's name and the wait in Settings › Safety tools.")),
         Item(icon: SafetyTools.icon, title: String(localized: "Safety tools"),
              text: String(localized: "For when you feel unsafe: a loud alarm that starts with one tap, a fake phone call that rings after 10 seconds to 5 minutes, and a quick check-in. The alarm and the call screen only sound while SOS Light is open; with the phone locked the fake call arrives as a notification. None of them calls anyone. Find them here in Settings and in the Survival Guide.")),
         Item(icon: "bed.double.fill", title: String(localized: "Where I'm staying"),
