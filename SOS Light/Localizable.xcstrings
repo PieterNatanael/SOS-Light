@@ -55028,66 +55028,258 @@
         }
       }
     },
-    "The key with the incoming call starts a fake call: your phone rings with a caller after a short wait, 10 seconds unless you change it. Tap Cancel to stop it. Nobody is called. Set the caller's name and the wait in Settings › Safety tools." : {
+    "The key with the incoming call starts a fake call: your phone rings with a caller after a short wait, 30 seconds unless you change it. Tap Cancel to stop it. Nobody is called. Set the caller's name and the wait in Settings › Safety tools." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Taste mit dem eingehenden Anruf startet einen Fake-Anruf: Dein Handy klingelt nach kurzer Zeit mit einem Anrufer, nach 10 Sekunden, wenn du nichts änderst. Tippe auf Abbrechen, um ihn zu stoppen. Niemand wird angerufen. Name und Wartezeit stellst du unter Einstellungen › Sicherheitstools ein."
+            "value" : "Die Taste mit dem eingehenden Anruf startet einen Fake-Anruf: Dein Handy klingelt nach kurzer Zeit mit einem Anrufer, nach 30 Sekunden, wenn du nichts änderst. Tippe auf Abbrechen, um ihn zu stoppen. Niemand wird angerufen. Name und Wartezeit stellst du unter Einstellungen › Sicherheitstools ein."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tecla de la llamada entrante inicia una llamada falsa: tu teléfono suena con una llamada tras una breve espera, 10 segundos si no lo cambias. Toca Cancelar para detenerla. No se llama a nadie. Elige el nombre y la espera en Configuración › Herramientas de seguridad."
+            "value" : "La tecla de la llamada entrante inicia una llamada falsa: tu teléfono suena con una llamada tras una breve espera, 30 segundos si no lo cambias. Toca Cancelar para detenerla. No se llama a nadie. Elige el nombre y la espera en Configuración › Herramientas de seguridad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La touche de l'appel entrant lance un faux appel : votre téléphone sonne après un court délai, 10 secondes si vous ne changez rien. Touchez Annuler pour l'arrêter. Personne n'est appelé. Choisissez le nom et le délai dans Réglages › Outils de sécurité."
+            "value" : "La touche de l'appel entrant lance un faux appel : votre téléphone sonne après un court délai, 30 secondes si vous ne changez rien. Touchez Annuler pour l'arrêter. Personne n'est appelé. Choisissez le nom et le délai dans Réglages › Outils de sécurité."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tombol panggilan masuk memulai panggilan palsu: ponselmu berdering setelah jeda singkat, 10 detik kecuali kamu mengubahnya. Ketuk Batal untuk menghentikannya. Tidak ada yang ditelepon. Atur nama penelepon dan jedanya di Pengaturan › Alat Keamanan."
+            "value" : "Tombol panggilan masuk memulai panggilan palsu: ponselmu berdering setelah jeda singkat, 30 detik kecuali kamu mengubahnya. Ketuk Batal untuk menghentikannya. Tidak ada yang ditelepon. Atur nama penelepon dan jedanya di Pengaturan › Alat Keamanan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tasto della chiamata in arrivo avvia una chiamata finta: il telefono squilla dopo una breve attesa, 10 secondi se non la cambi. Tocca Annulla per fermarla. Nessuno viene chiamato. Imposta il nome e l'attesa in Impostazioni › Strumenti di sicurezza."
+            "value" : "Il tasto della chiamata in arrivo avvia una chiamata finta: il telefono squilla dopo una breve attesa, 30 secondi se non la cambi. Tocca Annulla per fermarla. Nessuno viene chiamato. Imposta il nome e l'attesa in Impostazioni › Strumenti di sicurezza."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "着信マークのキーで偽の着信を開始します。少し待つと電話が鳴ります（変更しなければ10秒後）。止めるにはキャンセルをタップします。実際には誰にも電話しません。発信者名と待ち時間は「設定」›「安全ツール」で設定できます。"
+            "value" : "着信マークのキーで偽の着信を開始します。少し待つと電話が鳴ります（変更しなければ30秒後）。止めるにはキャンセルをタップします。実際には誰にも電話しません。発信者名と待ち時間は「設定」›「安全ツール」で設定できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "수신 전화 키를 누르면 가짜 전화가 시작됩니다. 잠시 후(바꾸지 않으면 10초 후) 전화가 울립니다. 멈추려면 취소를 탭하세요. 실제로 아무에게도 전화하지 않습니다. 발신자 이름과 대기 시간은 설정 › 안전 도구에서 정할 수 있습니다."
+            "value" : "수신 전화 키를 누르면 가짜 전화가 시작됩니다. 잠시 후(바꾸지 않으면 30초 후) 전화가 울립니다. 멈추려면 취소를 탭하세요. 실제로 아무에게도 전화하지 않습니다. 발신자 이름과 대기 시간은 설정 › 안전 도구에서 정할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De toets met de inkomende oproep start een nepoproep: je telefoon gaat na korte tijd over, na 10 seconden als je niets wijzigt. Tik op Annuleer om te stoppen. Er wordt niemand gebeld. Stel de naam en de wachttijd in bij Instellingen › Veiligheidstools."
+            "value" : "De toets met de inkomende oproep start een nepoproep: je telefoon gaat na korte tijd over, na 30 seconden als je niets wijzigt. Tik op Annuleer om te stoppen. Er wordt niemand gebeld. Stel de naam en de wachttijd in bij Instellingen › Veiligheidstools."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tecla da chamada recebida inicia uma chamada falsa: seu celular toca depois de um tempo curto, 10 segundos se você não mudar. Toque em Cancelar para parar. Ninguém é chamado. Defina o nome e a espera em Ajustes › Ferramentas de segurança."
+            "value" : "A tecla da chamada recebida inicia uma chamada falsa: seu celular toca depois de um tempo curto, 30 segundos se você não mudar. Toque em Cancelar para parar. Ninguém é chamado. Defina o nome e a espera em Ajustes › Ferramentas de segurança."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "带来电图标的按键会启动假来电：稍等片刻手机就会响起（不更改则为 10 秒）。轻点取消即可停止。不会真的拨打给任何人。可在设置 › 安全工具中设置来电人名称和等待时间。"
+            "value" : "带来电图标的按键会启动假来电：稍等片刻手机就会响起（不更改则为 30 秒）。轻点取消即可停止。不会真的拨打给任何人。可在设置 › 安全工具中设置来电人名称和等待时间。"
+          }
+        }
+      }
+    },
+    "Loud alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauter Alarm"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma fuerte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme forte"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarm keras"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allarme forte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大音量アラーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "큰 경보음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luid alarm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme alto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大声警报"
+          }
+        }
+      }
+    },
+    "Loud alarm sounds a siren at full volume, even in silent mode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauter Alarm: eine Sirene in voller Lautstärke, auch im Lautlos-Modus."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma fuerte: una sirena a todo volumen, incluso en modo silencio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme forte : une sirène à plein volume, même en mode silencieux."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarm keras: sirine dengan volume penuh, bahkan dalam mode senyap."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allarme forte: una sirena al massimo volume, anche in modalità silenziosa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大音量アラーム：最大音量のサイレンを鳴らします。消音モードでも鳴ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "큰 경보음: 무음 모드에서도 최대 음량으로 사이렌이 울립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luid alarm: een sirene op vol volume, ook in de stille modus."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme alto: uma sirene no volume máximo, mesmo no modo silencioso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大声警报：以最大音量鸣响警笛，静音模式下也会响。"
+          }
+        }
+      }
+    },
+    "The megaphone key sounds a siren at full volume at once, even in silent mode, to draw attention. Tap Stop alarm to end it. It stops if you lock the phone or leave SOS Light." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Megafon-Taste startet sofort eine Sirene in voller Lautstärke, auch im Lautlos-Modus, um Aufmerksamkeit zu erregen. Tippe auf „Alarm stoppen“, um sie zu beenden. Sie stoppt, wenn du das Handy sperrst oder SOS Light verlässt."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla del megáfono hace sonar al instante una sirena a todo volumen, incluso en modo silencio, para llamar la atención. Toca Detener alarma para terminarla. Se detiene si bloqueas el teléfono o sales de SOS Light."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche mégaphone lance aussitôt une sirène à plein volume, même en mode silencieux, pour attirer l'attention. Touchez « Arrêter l'alarme » pour l'arrêter. Elle s'arrête si vous verrouillez le téléphone ou quittez SOS Light."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol megafon langsung membunyikan sirine dengan volume penuh, bahkan dalam mode senyap, untuk menarik perhatian. Ketuk Stop alarm untuk mengakhirinya. Sirine berhenti jika kamu mengunci ponsel atau keluar dari SOS Light."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tasto del megafono avvia subito una sirena al massimo volume, anche in modalità silenziosa, per attirare l'attenzione. Tocca Ferma allarme per fermarla. Si ferma se blocchi il telefono o esci da SOS Light."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メガホンのキーで、最大音量のサイレンがすぐに鳴ります。消音モードでも鳴り、周囲の注意を引きます。止めるには「アラーム停止」をタップします。iPhoneをロックするかSOS Lightを離れると止まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메가폰 키를 누르면 무음 모드에서도 최대 음량의 사이렌이 바로 울려 주변의 주의를 끕니다. 멈추려면 경보 정지를 탭하세요. 휴대폰을 잠그거나 SOS Light를 나가면 멈춥니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De megafoontoets laat meteen een sirene op vol volume klinken, ook in de stille modus, om aandacht te trekken. Tik op Stop alarm om te stoppen. Hij stopt als je de telefoon vergrendelt of SOS Light verlaat."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tecla do megafone toca na hora uma sirene no volume máximo, mesmo no modo silencioso, para chamar atenção. Toque em Parar alarme para parar. Ela para se você bloquear o celular ou sair do SOS Light."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扩音器按键会立即以最大音量鸣响警笛，静音模式下也会响，以引起注意。轻点“停止警报”即可停止。锁定手机或离开 SOS Light 时警笛会停止。"
           }
         }
       }

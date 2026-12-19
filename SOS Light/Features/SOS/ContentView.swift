@@ -396,6 +396,7 @@ struct ContentView: View {
         ("speaker.wave.3.fill", String(localized: "Sound adds a loud tone to the light. It plays even in silent mode.")),
         ("battery.25", String(localized: "Low power: torch only, a dim screen and longer pauses, so the signal lasts longer.")),
         ("bell.fill", String(localized: "Reminders tell you every \(SignalReminderService.intervalMinutes) min, for 3 hours, that it's time to signal.")),
+        (LoudAlarm.icon, String(localized: "Loud alarm sounds a siren at full volume, even in silent mode.")),
         ("flashlight.on.fill", String(localized: "The switch turns the torch on as a plain, steady light.")),
         ("location.fill", String(localized: "Send location texts your position and battery to your emergency contacts.")),
         ("phone.fill", String(localized: "The phone key shows your local emergency numbers to call.")),
@@ -590,6 +591,7 @@ struct ContentView: View {
     // MARK: Trays
 
     /// Sound, Low power and Remind: keys that stay down while they're on.
+    /// Then Loud Alarm, which sounds the siren at once.
     private func modeTray(_ size: Sizes) -> some View {
         HStack(spacing: 6) {
             control {
@@ -625,6 +627,14 @@ struct ContentView: View {
             }
             .accessibilityLabel("Remind \(reminders.isOn ? String(localized: "on") : String(localized: "off"))")
             .accessibilityHint("Notifies you every \(SignalReminderService.intervalMinutes) minutes that it's time to signal, so you can lock your phone in between")
+
+            // At once, like the Safety Tools button: when it's needed there
+            // is no time for a countdown. The alarm screen has Stop alarm.
+            control {
+                trayKey(LoudAlarm.icon, height: size.key) { LoudAlarm.shared.start() }
+            }
+            .accessibilityLabel(LoudAlarm.title)
+            .accessibilityHint("Starts a loud siren at once")
         }
         .beaconTray(palette)
     }
@@ -664,7 +674,7 @@ struct ContentView: View {
             }
 
             // One tap: the call screen opens and counts down with the caller
-            // and wait saved in Safety Tools (10 seconds unless changed), so a
+            // and wait saved in Safety Tools (30 seconds unless changed), so a
             // stray tap is one Cancel away.
             control {
                 trayKey(FakeCallStore.icon, height: size.key) { FakeCallStore.shared.schedule() }

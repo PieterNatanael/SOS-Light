@@ -69,7 +69,8 @@ final class FakeCallStore: ObservableObject {
         let defaults = UserDefaults.standard
         callerName = defaults.string(forKey: Self.nameKey) ?? Self.defaultCaller
         let saved = defaults.integer(forKey: Self.delayKey)
-        delay = Self.delays.contains(saved) ? saved : Self.delays[0]
+        // 30 seconds unless changed: 10 is too soon to look natural.
+        delay = Self.delays.contains(saved) ? saved : 30
         NotificationCenter.default.addObserver(
             forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
         ) { [weak self] _ in
