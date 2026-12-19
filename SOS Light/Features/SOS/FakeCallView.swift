@@ -53,6 +53,9 @@ final class FakeCallStore: ObservableObject {
     @Published private(set) var now = Date()
     @Published private(set) var ringAt: Date?
     @Published private(set) var answeredAt: Date?
+    /// For the rating moment: a possible emergency already happened before this call
+    /// (SOS, Send My Location, alarm, low battery), or Call for Help was used during it.
+    private var emergencyAroundCall = false
     /// False once the user has said no to notifications: the call can then
     /// only arrive while SOS Light is open.
     @Published private(set) var notificationsAllowed: Bool?
@@ -101,7 +104,9 @@ final class FakeCallStore: ObservableObject {
         UserDefaults.standard.set(time, forKey: Self.ringAtKey)
         now = Date()
         phase = .waiting
-        // Someone who needs a fake call isn't asked for a rating afterwards.
+        // Treated as a possible emergency for 6 hours (Relax tab, tip lines). The one
+        // exception is a calm call's rating moment (see end()).
+        emergencyAroundCall = EmergencyContext.isLikelyEmergency
         EmergencyContext.markSOSUsed()
         scheduleNotification(at: time)
         startClock()
@@ -142,8 +147,16 @@ final class FakeCallStore: ObservableObject {
         showScreen()
     }
 
+    /// Call for Help was tapped during the call: no rating moment afterwards.
+    func calledForHelp() { emergencyAroundCall = true }
+
     /// Cancel, decline, hang up or no answer: everything back to nothing.
     func end() {
+        // A calm call: answered, talked through for 30 seconds or more, then End Call,
+        // with no real emergency before or during it. Decline and Cancel never count.
+        let calm = phase == .inCall && !emergencyAroundCall
+            && Date().timeIntervalSince(answeredAt ?? Date()) >= 30
+        emergencyAroundCall = false
         ring.stop()
         timer?.invalidate()
         timer = nil
@@ -156,6 +169,7 @@ final class FakeCallStore: ObservableObject {
         ringingSince = nil
         phase = .idle
         overlay.hide()
+        if calm { GoodMoments.celebrate(afterCalmFakeCall: true) }
     }
 
     /// When the app opens or comes back: pick up a call that was set before
@@ -390,7 +404,7 @@ struct FakeCallView: View {
             .buttonStyle(ThemedPrimaryButtonStyle(theme: theme))
 
             // The way out of pretending: the real numbers.
-            Button(action: { showCall = true }) {
+            Button(action: { store.calledForHelp(); showCall = true }) {
                 Label("Call for Help", systemImage: "phone.fill")
             }
             .buttonStyle(ThemedSecondaryButtonStyle(theme: theme))

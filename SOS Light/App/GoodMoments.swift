@@ -6,7 +6,8 @@
 //
 //  Rules:
 //  • Only right after something positive: finishing a breathing session,
-//    or tapping I'm Back Safe after a trip.
+//    tapping I'm Back Safe after a trip, or a calm fake call (answered, at
+//    least 30 seconds, ended with End Call; see FakeCallStore.end).
 //  • Never during or soon after an emergency (SOS or Send My Location used
 //    in the last 6 hours, or battery below 20%).
 //  • Rarely: a rating request at most every 4 months (iOS adds its own
@@ -30,9 +31,13 @@ enum GoodMoments {
     }
 
     /// Call right after a positive moment. May show Apple's rating prompt.
-    static func celebrate() {
+    /// `afterCalmFakeCall`: the fake call itself marked the last 6 hours as a possible
+    /// emergency, so only the battery is checked; FakeCallStore has already made sure
+    /// no real emergency came before or during the call.
+    static func celebrate(afterCalmFakeCall: Bool = false) {
         defaults.set(Date(), forKey: lastGoodKey)
-        guard !EmergencyContext.isLikelyEmergency,
+        let emergency = afterCalmFakeCall ? EmergencyContext.isBatteryLow : EmergencyContext.isLikelyEmergency
+        guard !emergency,
               defaults.integer(forKey: launchesKey) >= 3,
               daysSince(lastReviewKey) >= 120 else { return }
         defaults.set(Date(), forKey: lastReviewKey)

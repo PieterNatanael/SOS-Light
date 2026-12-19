@@ -608,6 +608,11 @@ enum EmergencyContext {
            Date().timeIntervalSince(last) < window {
             return true
         }
+        return isBatteryLow
+    }
+
+    /// Below 20% and not charging.
+    static var isBatteryLow: Bool {
         let device = UIDevice.current
         device.isBatteryMonitoringEnabled = true
         let charging = device.batteryState == .charging || device.batteryState == .full
