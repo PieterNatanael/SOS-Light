@@ -55283,6 +55283,70 @@
           }
         }
       }
+    },
+    "Don't mute your phone, and turn the volume up. On silent, a locked phone won't ring." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte dein Handy nicht stumm und dreh die Lautstärke auf. Im Lautlos-Modus klingelt ein gesperrtes Handy nicht."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No silencies tu teléfono y sube el volumen. En silencio, un teléfono bloqueado no sonará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne mettez pas votre téléphone en silencieux et montez le volume. En silencieux, un téléphone verrouillé ne sonnera pas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jangan bisukan ponselmu, dan besarkan volumenya. Dalam mode senyap, ponsel yang terkunci tidak akan berdering."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non silenziare il telefono e alza il volume. In modalità silenziosa, un telefono bloccato non squilla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消音モードにせず、音量を上げてください。消音モードだと、ロック中のiPhoneは鳴りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴대폰을 무음으로 하지 말고 음량을 높이세요. 무음 모드에서는 잠긴 휴대폰이 울리지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet je telefoon niet op stil en zet het volume hoger. Op stil gaat een vergrendelde telefoon niet over."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não silencie o celular e aumente o volume. No modo silencioso, um celular bloqueado não toca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请不要将手机静音，并调高音量。静音时，锁定的手机不会响铃。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

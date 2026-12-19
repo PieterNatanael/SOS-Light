@@ -316,6 +316,15 @@ struct FakeCallView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
+            // With the phone locked the call arrives as a notification, and
+            // that follows the Ring/Silent switch: a muted phone stays silent.
+            Label(String(localized: "Don't mute your phone, and turn the volume up. On silent, a locked phone won't ring."),
+                  systemImage: "speaker.wave.2.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(theme.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
             Spacer(minLength: 0)
 
             Button(action: { store.ringNow() }) {
